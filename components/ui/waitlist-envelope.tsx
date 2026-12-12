@@ -34,23 +34,7 @@ const TIP_DY = 3.5;
 const FLAP_PATH = `M0 0 H${WIDTH} L${WIDTH / 2 + TIP_DX} ${FLAP - TIP_DY} Q${WIDTH / 2} ${FLAP} ${WIDTH / 2 - TIP_DX} ${FLAP - TIP_DY} Z`;
 const FLAP_EDGE = `M0 0 L${WIDTH / 2 - TIP_DX} ${FLAP - TIP_DY} Q${WIDTH / 2} ${FLAP} ${WIDTH / 2 + TIP_DX} ${FLAP - TIP_DY} L${WIDTH} 0`;
 const LINING_PATH = `M0 ${FLAP} H${WIDTH} L${WIDTH / 2 + TIP_DX} ${TIP_DY} Q${WIDTH / 2} 0 ${WIDTH / 2 - TIP_DX} ${TIP_DY} Z`;
-const CARD_WIDTH = WIDTH - 12;
 const CARD_HEIGHT = 142;
-// two families of waves in opposite phase braid into the rope pattern printed on certificates
-const GUILLOCHE = Array.from({ length: 26 }, (_, index) => {
-  const row = Math.floor(index / 2);
-  const phase = (index % 2) * Math.PI + row * 0.55;
-  const base = 6 + row * 10.5;
-  const points = Array.from({ length: 58 }, (_, step) => {
-    const x = (step / 57) * CARD_WIDTH;
-    const y =
-      base +
-      4.5 * Math.sin((x / CARD_WIDTH) * Math.PI * 6 + phase) +
-      1.5 * Math.sin((x / CARD_WIDTH) * Math.PI * 2 - row * 0.4);
-    return `${x.toFixed(1)} ${y.toFixed(1)}`;
-  });
-  return `M${points.join(" L")}`;
-});
 // where the field's top edge sits, measured from the envelope's resting top
 const SLOT_LINE = 126;
 const SLOT_SHADOW = 56;
@@ -508,24 +492,6 @@ export function WaitlistEnvelope({
             <svg className="pointer-events-none absolute inset-0 size-full opacity-[0.07] mix-blend-multiply">
               <rect width="100%" height="100%" filter={`url(#${id}-grain)`} />
             </svg>
-            <svg
-              viewBox={`0 0 ${CARD_WIDTH} ${CARD_HEIGHT}`}
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 size-full [mask-image:radial-gradient(ellipse_62%_40%_at_50%_30%,transparent_40%,black_85%)]"
-            >
-              {GUILLOCHE.map((d, index) => (
-                <path
-                  key={index}
-                  d={d}
-                  fill="none"
-                  stroke="#958e80"
-                  strokeOpacity={0.3}
-                  strokeWidth={0.45}
-                />
-              ))}
-            </svg>
-            <div className="pointer-events-none absolute inset-[5px] rounded-[1.5px] border border-black/[0.07]" />
-            <div className="pointer-events-none absolute inset-[7px] rounded-[1px] border border-black/[0.04]" />
             <div className="relative flex flex-col items-center px-7 pt-[19px] text-center">
               <motion.p
                 initial={false}
