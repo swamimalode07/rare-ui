@@ -190,6 +190,20 @@
       ]
     },
     {
+      "name": "waitlist-envelope",
+      "type": "registry:ui",
+      "title": "Waitlist Envelope",
+      "description": "A waitlist email field with an envelope tucked behind it that opens into a letter once you join.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "components/ui/waitlist-envelope.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",

@@ -1108,6 +1108,86 @@ export function Demo() {
 }`,
   },
   {
+    name: "Waitlist envelope",
+    href: "/components/waitlistenvelope",
+    category: "inputs",
+    isNew: true,
+    registry: "waitlist-envelope",
+    description:
+      "A waitlist email field with an envelope tucked behind it that opens into a letter once you join.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/waitlist-envelope.tsx`,
+    dependencies: [
+      {
+        name: "motion",
+        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
+      },
+    ],
+    interaction:
+      "Focus the field and the envelope peeks out of its slot. Once your email looks valid, the moving metal rim turns green and the envelope rises further. Submit a bad address and the rim turns red, the field shakes, and the envelope ducks back down. When you join, the button shows a spinner, your email slides into the envelope, the flap swings open, and a card addressed to you slides out.",
+    props: [
+      {
+        name: "onSubmit",
+        type: "(email: string) => void | Promise<unknown>",
+        description:
+          "Called with the trimmed email on a valid submit. Return a promise to show a loading label; a rejection turns the field red and shakes it.",
+      },
+      {
+        name: "placeholder",
+        type: "string",
+        default: '"Enter your email"',
+        description:
+          "Text shown while the field is empty, also used as its label.",
+      },
+      {
+        name: "buttonLabel",
+        type: "string",
+        default: '"Join waitlist"',
+        description: "Text on the submit button.",
+      },
+      {
+        name: "pendingLabel",
+        type: "string",
+        default: '"Joining…"',
+        description:
+          "Text on the button while onSubmit is still running. The button keeps its width when it swaps.",
+      },
+      {
+        name: "successTitle",
+        type: "string",
+        default: '"You joined the waitlist."',
+        description: "Line printed on the card, under your email.",
+      },
+      {
+        name: "successDescription",
+        type: "string",
+        default: '"We will let you know when it is your turn."',
+        description: "Line shown under the open envelope.",
+      },
+      {
+        name: "className",
+        type: "string",
+        description:
+          "Extra classes for the 320px tall wrapper, which caps at 420px wide.",
+      },
+    ],
+    usage: `import WaitlistEnvelope from "@/components/ui/waitlist-envelope"
+
+export function Demo() {
+  return (
+    <WaitlistEnvelope
+      onSubmit={async (email) => {
+        const res = await fetch("/api/waitlist", {
+          method: "POST",
+          body: JSON.stringify({ email }),
+        })
+        // throwing shakes the field red
+        if (!res.ok) throw new Error("failed")
+      }}
+    />
+  )
+}`,
+  },
+  {
     name: "Theme selector",
     href: "/components/themeselector",
     category: "inputs",
