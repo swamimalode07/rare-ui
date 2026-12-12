@@ -28,13 +28,16 @@ const SIDE_APEX = 82;
 const BOTTOM_APEX = 63;
 const LETTER_RISE = 72;
 const DROP = 46;
-// the flap tip is rounded by easing off each edge a few px before the point
-const TIP_DX = 4.9;
-const TIP_DY = 3.5;
-const FLAP_PATH = `M0 0 H${WIDTH} L${WIDTH / 2 + TIP_DX} ${FLAP - TIP_DY} Q${WIDTH / 2} ${FLAP} ${WIDTH / 2 - TIP_DX} ${FLAP - TIP_DY} Z`;
-const FLAP_EDGE = `M0 0 L${WIDTH / 2 - TIP_DX} ${FLAP - TIP_DY} Q${WIDTH / 2} ${FLAP} ${WIDTH / 2 + TIP_DX} ${FLAP - TIP_DY} L${WIDTH} 0`;
-const LINING_PATH = `M0 ${FLAP} H${WIDTH} L${WIDTH / 2 + TIP_DX} ${TIP_DY} Q${WIDTH / 2} 0 ${WIDTH / 2 - TIP_DX} ${TIP_DY} Z`;
+// flap edges bow slightly outward and the tip is soft, so it reads as folded paper, not a cut triangle
+const TIP_DX = 8;
+const TIP_DY = 6;
+const EDGE_CX = WIDTH * 0.21;
+const EDGE_CY = FLAP * 0.52;
+const FLAP_PATH = `M0 0 H${WIDTH} Q${WIDTH - EDGE_CX} ${EDGE_CY} ${WIDTH / 2 + TIP_DX} ${FLAP - TIP_DY} Q${WIDTH / 2} ${FLAP} ${WIDTH / 2 - TIP_DX} ${FLAP - TIP_DY} Q${EDGE_CX} ${EDGE_CY} 0 0 Z`;
+const FLAP_EDGE = `M0 0 Q${EDGE_CX} ${EDGE_CY} ${WIDTH / 2 - TIP_DX} ${FLAP - TIP_DY} Q${WIDTH / 2} ${FLAP} ${WIDTH / 2 + TIP_DX} ${FLAP - TIP_DY} Q${WIDTH - EDGE_CX} ${EDGE_CY} ${WIDTH} 0`;
+const LINING_PATH = `M0 ${FLAP} H${WIDTH} Q${WIDTH - EDGE_CX} ${FLAP - EDGE_CY} ${WIDTH / 2 + TIP_DX} ${TIP_DY} Q${WIDTH / 2} 0 ${WIDTH / 2 - TIP_DX} ${TIP_DY} Q${EDGE_CX} ${FLAP - EDGE_CY} 0 ${FLAP} Z`;
 const CARD_HEIGHT = 142;
+const CARD_INSET = 6;
 // where the field's top edge sits, measured from the envelope's resting top
 const SLOT_LINE = 126;
 const SLOT_SHADOW = 56;
@@ -327,7 +330,12 @@ export function WaitlistEnvelope({
           }
           transition={motionOf(success ? DROP_TRANSITION : LIFT_SPRING)}
           className="absolute inset-0"
-          style={{ rotate: bodyRotate, perspective: 700 }}
+          // perspective anchored at the hinge, so the tip visibly swings toward the viewer
+          style={{
+            rotate: bodyRotate,
+            perspective: 480,
+            perspectiveOrigin: "50% 0%",
+          }}
         >
           <div
             className="absolute inset-0 rounded-[7px] shadow-[inset_0_8px_14px_-6px_rgba(0,0,0,0.5)]"
@@ -449,9 +457,14 @@ export function WaitlistEnvelope({
                     style={{ stopColor: "var(--we-lining-a)" }}
                   />
                 </linearGradient>
+                {/* trimmed to the card's width, so the open flap's base corners always sit behind the card */}
                 <clipPath id={`${id}-lining-clip`}>
-                  {/* wider than the card's margin, so no sliver of the open flap peeks past its edges */}
-                  <rect y={-20} width={WIDTH} height={FLAP + 20} rx={16} />
+                  <rect
+                    x={CARD_INSET}
+                    y={-20}
+                    width={WIDTH - CARD_INSET * 2}
+                    height={FLAP + 20}
+                  />
                 </clipPath>
               </defs>
               <path
@@ -460,7 +473,7 @@ export function WaitlistEnvelope({
                 clipPath={`url(#${id}-lining-clip)`}
               />
               <path
-                d={`M4 ${FLAP - 0.5} H${WIDTH - 4}`}
+                d={`M${CARD_INSET} ${FLAP - 0.5} H${WIDTH - CARD_INSET}`}
                 strokeWidth={1}
                 strokeOpacity={0.4}
                 style={{ stroke: "var(--we-edge)" }}
@@ -486,8 +499,8 @@ export function WaitlistEnvelope({
               opened ? { y: -LETTER_RISE, scale: 1 } : { y: 0, scale: 0.98 }
             }
             transition={motionOf(LETTER_SPRING)}
-            className="absolute inset-x-1.5 top-[6px] z-[2] overflow-hidden rounded-[3px] bg-[linear-gradient(180deg,#fdfdfb,#f3f2ee)] shadow-[0_0_0_0.5px_rgba(0,0,0,0.1),0_1px_1px_rgba(0,0,0,0.06),0_8px_16px_-8px_rgba(0,0,0,0.35)]"
-            style={{ height: CARD_HEIGHT }}
+            className="absolute top-[6px] z-[2] overflow-hidden rounded-[3px] bg-[linear-gradient(180deg,#fdfdfb,#f3f2ee)] shadow-[0_0_0_0.5px_rgba(0,0,0,0.1),0_1px_1px_rgba(0,0,0,0.06),0_8px_16px_-8px_rgba(0,0,0,0.35)]"
+            style={{ height: CARD_HEIGHT, left: CARD_INSET, right: CARD_INSET }}
           >
             <svg className="pointer-events-none absolute inset-0 size-full opacity-[0.07] mix-blend-multiply">
               <rect width="100%" height="100%" filter={`url(#${id}-grain)`} />
