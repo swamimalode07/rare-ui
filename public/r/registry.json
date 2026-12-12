@@ -204,6 +204,20 @@
       ]
     },
     {
+      "name": "subscription-calendar",
+      "type": "registry:ui",
+      "title": "Subscription Calendar",
+      "description": "A month calendar that marks each renewal day with the service's logo and a colored dot, with a card listing what renews on hover.",
+      "dependencies": ["motion", "lucide-react"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "components/ui/subscription-calendar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",

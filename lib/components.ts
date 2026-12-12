@@ -1385,6 +1385,140 @@ export function Demo() {
     credits: ["Built on Sonner by Emil Kowalski"],
   },
   {
+    name: "Subscription calendar",
+    href: "/components/subscriptioncalendar",
+    category: "display",
+    isNew: true,
+    registry: "subscription-calendar",
+    description:
+      "A month calendar that marks each renewal day with the service's logo and a colored dot, with a card listing what renews on hover.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/subscription-calendar.tsx`,
+    dependencies: [
+      {
+        name: "motion",
+        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
+      },
+      { name: "lucide-react" },
+    ],
+    interaction:
+      "Hover or focus a renewal day and a card shows what renews and what it costs; move to another day and the card glides over to it. On touch, tap the day instead. Escape closes it. The arrows step between months, sliding the grid and rolling the title the way you moved. When selection is on, clicking a day rings it.",
+    props: [
+      {
+        name: "subscriptions",
+        type: "Subscription[]",
+        default: "[]",
+        description:
+          "Each subscription has a date (a Date or a YYYY-MM-DD string) and a name, plus an optional price, icon and color. Days with several renewals show a dot for each, up to three, and the logo of the first.",
+      },
+      {
+        name: "month",
+        type: "Date",
+        description:
+          "The month to show. Pass it with onMonthChange to control navigation yourself; leave it out to let the calendar track its own month.",
+      },
+      {
+        name: "defaultMonth",
+        type: "Date",
+        description:
+          "Starting month when uncontrolled. Defaults to the current month.",
+      },
+      {
+        name: "onMonthChange",
+        type: "(month: Date) => void",
+        description:
+          "Fires with the first day of the new month when an arrow is pressed.",
+      },
+      {
+        name: "selectable",
+        type: "boolean",
+        default: "false",
+        description: "Lets a click select a day and ring it.",
+      },
+      {
+        name: "selected",
+        type: "Date | null",
+        description:
+          "The selected day. Pass it to control selection yourself; leave it out to let the calendar track it.",
+      },
+      {
+        name: "defaultSelected",
+        type: "Date | null",
+        default: "null",
+        description: "Starting selection when uncontrolled.",
+      },
+      {
+        name: "onSelect",
+        type: "(date: Date, subscriptions: Subscription[]) => void",
+        description:
+          "Fires when a day is clicked while selectable is on, with what renews that day.",
+      },
+      {
+        name: "onDayClick",
+        type: "(date: Date, subscriptions: Subscription[]) => void",
+        description:
+          "Fires on every day click, whether or not selection is on.",
+      },
+      {
+        name: "summaryLabel",
+        type: "ReactNode",
+        description:
+          "Small muted line at the top right, like Monthly spend. Hidden when neither summary prop is set.",
+      },
+      {
+        name: "summaryValue",
+        type: "ReactNode",
+        description: "Bold value under the summary label, like a total.",
+      },
+      {
+        name: "showNavigation",
+        type: "boolean",
+        default: "true",
+        description: "Shows the previous and next month arrows.",
+      },
+      {
+        name: "className",
+        type: "string",
+        description:
+          "Extra classes for the 324px wide wrapper. Any other div prop goes to it as well.",
+      },
+    ],
+    usage: `import { useState } from "react"
+import SubscriptionCalendar, {
+  type Subscription,
+} from "@/components/ui/subscription-calendar"
+
+const subscriptions: Subscription[] = [
+  {
+    date: "2026-12-07",
+    name: "Netflix",
+    price: "€7.99",
+    icon: <img src="/logos/netflix.svg" alt="" />,
+    color: "#e50914",
+  },
+  {
+    date: "2026-12-15",
+    name: "Spotify",
+    price: "€6.99",
+    icon: <img src="/logos/spotify.svg" alt="" />,
+    color: "#1ed760",
+  },
+]
+
+export function Demo() {
+  const [month, setMonth] = useState(new Date(2026, 11, 1))
+
+  return (
+    <SubscriptionCalendar
+      subscriptions={subscriptions}
+      month={month}
+      onMonthChange={setMonth}
+      summaryLabel="Monthly spend"
+      summaryValue="€14.98"
+    />
+  )
+}`,
+  },
+  {
     name: "GitHub activity",
     href: "/components/githubactivity",
     category: "display",
