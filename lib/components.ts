@@ -1191,7 +1191,6 @@ export function Demo() {
     name: "Theme selector",
     href: "/components/themeselector",
     category: "inputs",
-    isNew: true,
     registry: "theme-selector",
     description:
       "A row of miniature app previews, one per theme, with a ring that marks the one you pick.",
@@ -1285,7 +1284,6 @@ export function Demo() {
     name: "Toast",
     href: "/components/toast",
     category: "feedback",
-    isNew: true,
     registry: "toast",
     description:
       "A toast notification with animated status icons, built on Sonner.",
@@ -2812,7 +2810,6 @@ export function Status({ step }: { step: string }) {
     name: "AI Prompt Box",
     href: "/components/promptbox",
     category: "ai",
-    isNew: true,
     registry: "prompt-box",
     description:
       "A chat input where how long you hold send sets how hard the AI thinks.",
@@ -2942,7 +2939,6 @@ export function Chat() {
     name: "Streaming Response",
     href: "/components/streamingresponse",
     category: "ai",
-    isNew: true,
     registry: "streaming-response",
     description:
       "An AI reply that develops into focus word by word, with markdown, a quiet caret, and a reply bar.",
