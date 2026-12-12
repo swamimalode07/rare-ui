@@ -72,22 +72,22 @@ const SHEEN_SECONDS = 7;
 const VALID = "#34C759";
 const INVALID = "#FF3B30";
 
-// light mode gets a charcoal envelope and key, dark mode silver ones, so both always contrast
+// the envelope is matte off-white paper in both themes; only the field and key invert per theme
 const PALETTE = [
-  "[--we-flap-a:#424247] [--we-flap-hi:#4c4c51] [--we-flap-b:#2a2a2e]",
-  "[--we-side-a:#3a3a3f] [--we-side-hi:#47474c] [--we-side-b:#1c1c1f]",
-  "[--we-bottom-a:#1e1e21] [--we-bottom-b:#3f3f44]",
-  "[--we-inside-a:#18181a] [--we-inside-b:#0a0a0b] [--we-lining-a:#3a3a3f] [--we-lining-b:#1b1b1e]",
-  "[--we-edge:rgba(255,255,255,0.08)]",
+  "[--we-flap-a:#efede9] [--we-flap-hi:#f0eeea] [--we-flap-b:#e8e6e1]",
+  "[--we-side-a:#eae8e3] [--we-side-hi:#ecebe6] [--we-side-b:#e2e0da]",
+  "[--we-bottom-a:#e4e2dd] [--we-bottom-b:#ecebe6]",
+  "[--we-inside-a:#d9d6cf] [--we-inside-b:#cbc7bf] [--we-lining-a:#e2dfd9] [--we-lining-b:#d6d3cc]",
+  "[--we-edge:rgba(255,255,255,0.7)]",
   "[--wf-edge:#d4d4d8] [--wf-dim:#a1a1aa] [--wf-shine:#ffffff]",
   "[--wg-edge:#9fdcb0] [--wg-dim:#4fb26f] [--wg-shine:#f0fff4] [--wr-edge:#f3a9a4] [--wr-dim:#d9534b] [--wr-shine:#fff2f1]",
   "[--wf-bg-a:#ffffff] [--wf-bg-b:#f6f6f7]",
   "[--wb-a:#4b4b51] [--wb-b:#1c1c1f] [--wb-text:#fafafa] [--wb-sweep:rgba(255,255,255,0.22)]",
-  "dark:[--we-flap-a:#d8d8dc] dark:[--we-flap-hi:#e4e4e7] dark:[--we-flap-b:#b2b2b8]",
-  "dark:[--we-side-a:#c6c6cb] dark:[--we-side-hi:#dcdce0] dark:[--we-side-b:#8a8a90]",
-  "dark:[--we-bottom-a:#929298] dark:[--we-bottom-b:#d8d8dc]",
-  "dark:[--we-inside-a:#8c8c92] dark:[--we-inside-b:#626268] dark:[--we-lining-a:#b9b9be] dark:[--we-lining-b:#8a8a90]",
-  "dark:[--we-edge:rgba(255,255,255,0.28)]",
+  "dark:[--we-flap-a:#e6e4df] dark:[--we-flap-hi:#e8e6e1] dark:[--we-flap-b:#dedcd6]",
+  "dark:[--we-side-a:#e0ded8] dark:[--we-side-hi:#e3e1dc] dark:[--we-side-b:#d6d4ce]",
+  "dark:[--we-bottom-a:#d9d7d1] dark:[--we-bottom-b:#e3e1dc]",
+  "dark:[--we-inside-a:#cbc8c0] dark:[--we-inside-b:#bbb7ae] dark:[--we-lining-a:#d8d5ce] dark:[--we-lining-b:#cac6be]",
+  "dark:[--we-edge:rgba(255,255,255,0.55)]",
   "dark:[--wf-edge:#3a3a3f] dark:[--wf-dim:#1f1f22] dark:[--wf-shine:#e4e4e7]",
   "dark:[--wg-edge:#2c6b41] dark:[--wg-dim:#133a22] dark:[--wg-shine:#a6f5bd] dark:[--wr-edge:#7a2e2a] dark:[--wr-dim:#3d1513] dark:[--wr-shine:#ffb4ad]",
   "dark:[--wf-bg-a:#1a1a1c] dark:[--wf-bg-b:#111113]",
@@ -215,7 +215,7 @@ export function WaitlistEnvelope({
   const bodyRotate = useMotionValue(-4);
   const slotLine = useTransform(bodyY, (y) => SLOT_LINE + BLEED - y);
   const slotFade = useTransform(slotLine, (line) => line - SLOT_SHADOW);
-  const slotShade = useMotionTemplate`linear-gradient(180deg, transparent ${slotFade}px, rgba(0,0,0,0.18) calc(${slotFade}px + ${SLOT_SHADOW * 0.6}px), rgba(0,0,0,0.5) ${slotLine}px)`;
+  const slotShade = useMotionTemplate`linear-gradient(180deg, transparent ${slotFade}px, rgba(0,0,0,0.08) calc(${slotFade}px + ${SLOT_SHADOW * 0.6}px), rgba(0,0,0,0.3) ${slotLine}px)`;
   const slotClip = useTransform(bodyRotate, silhouette);
   const slotY = useTransform(bodyY, (y) => -y);
 
@@ -412,16 +412,16 @@ export function WaitlistEnvelope({
                   <feDropShadow
                     dx="0"
                     dy="1"
-                    stdDeviation="1.2"
+                    stdDeviation="0.6"
                     floodColor="#000"
-                    floodOpacity="0.14"
+                    floodOpacity="0.12"
                   />
                   <feDropShadow
                     dx="0"
-                    dy="4"
-                    stdDeviation="5"
+                    dy="3"
+                    stdDeviation="3.5"
                     floodColor="#000"
-                    floodOpacity="0.14"
+                    floodOpacity="0.07"
                   />
                 </filter>
                 <clipPath id={`${id}-flap-clip`}>
@@ -600,7 +600,7 @@ export function WaitlistEnvelope({
                   />
                 </linearGradient>
                 <radialGradient id={`${id}-light`} cx="0.2" cy="0" r="1">
-                  <stop offset="0" stopColor="#fff" stopOpacity="0.22" />
+                  <stop offset="0" stopColor="#fff" stopOpacity="0.08" />
                   <stop offset="0.6" stopColor="#fff" stopOpacity="0" />
                 </radialGradient>
                 {/* a tight contact line plus a soft occlusion, for every fold that overlaps another */}
@@ -614,23 +614,23 @@ export function WaitlistEnvelope({
                   <feDropShadow
                     dx="0"
                     dy="-0.5"
-                    stdDeviation="1"
+                    stdDeviation="0.5"
                     floodColor="#000"
-                    floodOpacity="0.14"
+                    floodOpacity="0.1"
                   />
                   <feDropShadow
                     dx="0"
-                    dy="-2"
-                    stdDeviation="4"
+                    dy="-1.5"
+                    stdDeviation="2.5"
                     floodColor="#000"
-                    floodOpacity="0.12"
+                    floodOpacity="0.06"
                   />
                 </filter>
                 <filter id={`${id}-grain`}>
                   <feTurbulence
                     type="fractalNoise"
-                    baseFrequency="0.9"
-                    numOctaves="2"
+                    baseFrequency="0.75"
+                    numOctaves="3"
                     stitchTiles="stitch"
                   />
                   <feColorMatrix type="saturate" values="0" />
@@ -661,7 +661,7 @@ export function WaitlistEnvelope({
               <path
                 d={`M0 ${HEIGHT - 0.5} L${WIDTH / 2 - 5} ${BOTTOM_APEX + 3.5} Q${WIDTH / 2} ${BOTTOM_APEX + 0.5} ${WIDTH / 2 + 5} ${BOTTOM_APEX + 3.5} L${WIDTH} ${HEIGHT - 0.5}`}
                 fill="none"
-                strokeWidth={0.75}
+                strokeWidth={0.5}
                 style={{ stroke: "var(--we-edge)" }}
               />
               <rect width={WIDTH} height={HEIGHT} fill={`url(#${id}-light)`} />
@@ -669,8 +669,8 @@ export function WaitlistEnvelope({
                 width={WIDTH}
                 height={HEIGHT}
                 filter={`url(#${id}-grain)`}
-                opacity={0.06}
-                style={{ mixBlendMode: "overlay" }}
+                opacity={0.12}
+                style={{ mixBlendMode: "multiply" }}
               />
             </svg>
           </div>
