@@ -1116,6 +1116,7 @@ export function Demo() {
     description:
       "A waitlist email field with an envelope tucked behind it that opens into a letter once you join.",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/waitlist-envelope.tsx`,
+    preview: "/componentdemos/waitlistenvelope.mp4",
     dependencies: [
       {
         name: "motion",
