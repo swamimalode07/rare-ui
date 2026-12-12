@@ -28,14 +28,17 @@ const SIDE_APEX = 82;
 const BOTTOM_APEX = 63;
 const LETTER_RISE = 72;
 const DROP = 46;
-// flap edges bow slightly outward and the tip is soft, so it reads as folded paper, not a cut triangle
+// a real flap: base narrower than the envelope, sides curving into the hinge, edges bowed, tip soft
 const TIP_DX = 8;
 const TIP_DY = 6;
 const EDGE_CX = WIDTH * 0.21;
 const EDGE_CY = FLAP * 0.52;
-const FLAP_PATH = `M0 0 H${WIDTH} Q${WIDTH - EDGE_CX} ${EDGE_CY} ${WIDTH / 2 + TIP_DX} ${FLAP - TIP_DY} Q${WIDTH / 2} ${FLAP} ${WIDTH / 2 - TIP_DX} ${FLAP - TIP_DY} Q${EDGE_CX} ${EDGE_CY} 0 0 Z`;
-const FLAP_EDGE = `M0 0 Q${EDGE_CX} ${EDGE_CY} ${WIDTH / 2 - TIP_DX} ${FLAP - TIP_DY} Q${WIDTH / 2} ${FLAP} ${WIDTH / 2 + TIP_DX} ${FLAP - TIP_DY} Q${WIDTH - EDGE_CX} ${EDGE_CY} ${WIDTH} 0`;
-const LINING_PATH = `M0 ${FLAP} H${WIDTH} Q${WIDTH - EDGE_CX} ${FLAP - EDGE_CY} ${WIDTH / 2 + TIP_DX} ${TIP_DY} Q${WIDTH / 2} 0 ${WIDTH / 2 - TIP_DX} ${TIP_DY} Q${EDGE_CX} ${FLAP - EDGE_CY} 0 ${FLAP} Z`;
+const SHOULDER = 9;
+const SHOULDER_DX = 5;
+const SHOULDER_DY = 14;
+const FLAP_PATH = `M${SHOULDER} 0 H${WIDTH - SHOULDER} Q${WIDTH - SHOULDER} ${SHOULDER_DY * 0.75} ${WIDTH - SHOULDER - SHOULDER_DX} ${SHOULDER_DY} Q${WIDTH - EDGE_CX} ${EDGE_CY} ${WIDTH / 2 + TIP_DX} ${FLAP - TIP_DY} Q${WIDTH / 2} ${FLAP} ${WIDTH / 2 - TIP_DX} ${FLAP - TIP_DY} Q${EDGE_CX} ${EDGE_CY} ${SHOULDER + SHOULDER_DX} ${SHOULDER_DY} Q${SHOULDER} ${SHOULDER_DY * 0.75} ${SHOULDER} 0 Z`;
+const FLAP_EDGE = `M${SHOULDER} 0 Q${SHOULDER} ${SHOULDER_DY * 0.75} ${SHOULDER + SHOULDER_DX} ${SHOULDER_DY} Q${EDGE_CX} ${EDGE_CY} ${WIDTH / 2 - TIP_DX} ${FLAP - TIP_DY} Q${WIDTH / 2} ${FLAP} ${WIDTH / 2 + TIP_DX} ${FLAP - TIP_DY} Q${WIDTH - EDGE_CX} ${EDGE_CY} ${WIDTH - SHOULDER - SHOULDER_DX} ${SHOULDER_DY} Q${WIDTH - SHOULDER} ${SHOULDER_DY * 0.75} ${WIDTH - SHOULDER} 0`;
+const LINING_PATH = `M${SHOULDER} ${FLAP} H${WIDTH - SHOULDER} Q${WIDTH - SHOULDER} ${FLAP - SHOULDER_DY * 0.75} ${WIDTH - SHOULDER - SHOULDER_DX} ${FLAP - SHOULDER_DY} Q${WIDTH - EDGE_CX} ${FLAP - EDGE_CY} ${WIDTH / 2 + TIP_DX} ${TIP_DY} Q${WIDTH / 2} 0 ${WIDTH / 2 - TIP_DX} ${TIP_DY} Q${EDGE_CX} ${FLAP - EDGE_CY} ${SHOULDER + SHOULDER_DX} ${FLAP - SHOULDER_DY} Q${SHOULDER} ${FLAP - SHOULDER_DY * 0.75} ${SHOULDER} ${FLAP} Z`;
 const CARD_HEIGHT = 142;
 const CARD_INSET = 6;
 // where the field's top edge sits, measured from the envelope's resting top
@@ -402,17 +405,12 @@ export function WaitlistEnvelope({
                     floodOpacity="0.28"
                   />
                 </filter>
-                <clipPath id={`${id}-flap-clip`}>
-                  <rect width={WIDTH} height={FLAP + 20} rx={7} />
-                </clipPath>
               </defs>
-              <g filter={`url(#${id}-flap-shadow)`}>
-                <path
-                  d={FLAP_PATH}
-                  fill={`url(#${id}-flap)`}
-                  clipPath={`url(#${id}-flap-clip)`}
-                />
-              </g>
+              <path
+                d={FLAP_PATH}
+                fill={`url(#${id}-flap)`}
+                filter={`url(#${id}-flap-shadow)`}
+              />
               {/* one stroke that follows the rounded tip, so the edge light never breaks at the point */}
               <path
                 d={FLAP_EDGE}
@@ -420,12 +418,10 @@ export function WaitlistEnvelope({
                 strokeWidth={0.75}
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                clipPath={`url(#${id}-flap-clip)`}
                 style={{ stroke: "var(--we-edge)" }}
               />
               <motion.path
                 d={FLAP_PATH}
-                clipPath={`url(#${id}-flap-clip)`}
                 fill="#000"
                 initial={false}
                 animate={{ opacity: success ? 0.45 : 0 }}
@@ -457,30 +453,16 @@ export function WaitlistEnvelope({
                     style={{ stopColor: "var(--we-lining-a)" }}
                   />
                 </linearGradient>
-                {/* trimmed to the card's width, so the open flap's base corners always sit behind the card */}
-                <clipPath id={`${id}-lining-clip`}>
-                  <rect
-                    x={CARD_INSET}
-                    y={-20}
-                    width={WIDTH - CARD_INSET * 2}
-                    height={FLAP + 20}
-                  />
-                </clipPath>
               </defs>
+              <path d={LINING_PATH} fill={`url(#${id}-flap-in)`} />
               <path
-                d={LINING_PATH}
-                fill={`url(#${id}-flap-in)`}
-                clipPath={`url(#${id}-lining-clip)`}
-              />
-              <path
-                d={`M${CARD_INSET} ${FLAP - 0.5} H${WIDTH - CARD_INSET}`}
+                d={`M${SHOULDER} ${FLAP - 0.5} H${WIDTH - SHOULDER}`}
                 strokeWidth={1}
                 strokeOpacity={0.4}
                 style={{ stroke: "var(--we-edge)" }}
               />
               <motion.path
                 d={LINING_PATH}
-                clipPath={`url(#${id}-lining-clip)`}
                 fill="#000"
                 initial={false}
                 animate={{ opacity: success ? 0 : 0.5 }}
