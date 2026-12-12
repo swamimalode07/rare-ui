@@ -42,6 +42,24 @@ const FLAP_EDGE = `M0 0 Q${EDGE_CX} ${EDGE_CY} ${WIDTH / 2 - TIP_DX} ${FLAP - TI
 const LINING_PATH = `M${SHOULDER} ${FLAP} H${WIDTH - SHOULDER} Q${WIDTH - SHOULDER} ${FLAP - SHOULDER_DY * 0.75} ${WIDTH - SHOULDER - SHOULDER_DX} ${FLAP - SHOULDER_DY} Q${WIDTH - EDGE_CX} ${FLAP - EDGE_CY} ${WIDTH / 2 + TIP_DX} ${TIP_DY} Q${WIDTH / 2} 0 ${WIDTH / 2 - TIP_DX} ${TIP_DY} Q${EDGE_CX} ${FLAP - EDGE_CY} ${SHOULDER + SHOULDER_DX} ${FLAP - SHOULDER_DY} Q${SHOULDER} ${FLAP - SHOULDER_DY * 0.75} ${SHOULDER} ${FLAP} Z`;
 const CARD_HEIGHT = 142;
 const CARD_INSET = 6;
+// pinking-shear teeth along the top and sides; the bottom never leaves the pocket, so it stays straight
+const CARD_EDGE = (() => {
+  const width = WIDTH - CARD_INSET * 2;
+  const step = 2;
+  const depth = 1.6;
+  const points: string[] = [];
+  for (let i = 0; i * step <= width; i++) {
+    points.push(`${i * step} ${i % 2 ? 0 : depth}`);
+  }
+  for (let i = 1; depth + i * step < CARD_HEIGHT; i++) {
+    points.push(`${width - (i % 2 ? 0 : depth)} ${depth + i * step}`);
+  }
+  points.push(`${width} ${CARD_HEIGHT}`, `0 ${CARD_HEIGHT}`);
+  for (let i = Math.floor((CARD_HEIGHT - depth) / step); i >= 1; i--) {
+    points.push(`${i % 2 ? 0 : depth} ${depth + i * step}`);
+  }
+  return `M${points.join(" L")} Z`;
+})();
 // where the field's top edge sits, measured from the envelope's resting top
 const SLOT_LINE = 126;
 const SLOT_SHADOW = 56;
@@ -489,12 +507,17 @@ export function WaitlistEnvelope({
               opened ? { y: -LETTER_RISE, scale: 1 } : { y: 0, scale: 0.98 }
             }
             transition={motionOf(LETTER_SPRING)}
-            className="absolute top-[6px] z-[2] overflow-hidden rounded-[3px] bg-[linear-gradient(180deg,#fdfdfb,#f3f2ee)] shadow-[0_0_0_0.5px_rgba(0,0,0,0.1),0_1px_1px_rgba(0,0,0,0.06),0_8px_16px_-8px_rgba(0,0,0,0.35)]"
+            className="absolute top-[6px] z-[2] [filter:drop-shadow(0_0_0.5px_rgba(0,0,0,0.18))_drop-shadow(0_6px_8px_rgba(0,0,0,0.18))]"
             style={{ height: CARD_HEIGHT, left: CARD_INSET, right: CARD_INSET }}
           >
-            <svg className="pointer-events-none absolute inset-0 size-full opacity-[0.07] mix-blend-multiply">
-              <rect width="100%" height="100%" filter={`url(#${id}-grain)`} />
-            </svg>
+            <div
+              className="absolute inset-0 bg-[linear-gradient(180deg,#fdfdfb,#f3f2ee)]"
+              style={{ clipPath: `path("${CARD_EDGE}")` }}
+            >
+              <svg className="pointer-events-none absolute inset-0 size-full opacity-[0.07] mix-blend-multiply">
+                <rect width="100%" height="100%" filter={`url(#${id}-grain)`} />
+              </svg>
+            </div>
             <div className="relative flex flex-col items-center px-7 pt-[19px] text-center">
               <motion.p
                 initial={false}
