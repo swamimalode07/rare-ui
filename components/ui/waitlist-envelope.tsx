@@ -56,20 +56,20 @@ const INVALID = "#FF3B30";
 
 // light mode gets a charcoal envelope and key, dark mode silver ones, so both always contrast
 const PALETTE = [
-  "[--we-flap-a:#4a4a4f] [--we-flap-hi:#5a5a60] [--we-flap-b:#232326]",
+  "[--we-flap-a:#424247] [--we-flap-hi:#4c4c51] [--we-flap-b:#2a2a2e]",
   "[--we-side-a:#3a3a3f] [--we-side-hi:#47474c] [--we-side-b:#1c1c1f]",
   "[--we-bottom-a:#1e1e21] [--we-bottom-b:#3f3f44]",
   "[--we-inside-a:#18181a] [--we-inside-b:#0a0a0b] [--we-lining-a:#3a3a3f] [--we-lining-b:#1b1b1e]",
-  "[--we-edge:rgba(255,255,255,0.16)]",
+  "[--we-edge:rgba(255,255,255,0.08)]",
   "[--wf-edge:#d4d4d8] [--wf-dim:#a1a1aa] [--wf-shine:#ffffff]",
   "[--wg-edge:#9fdcb0] [--wg-dim:#4fb26f] [--wg-shine:#f0fff4] [--wr-edge:#f3a9a4] [--wr-dim:#d9534b] [--wr-shine:#fff2f1]",
   "[--wf-bg-a:#ffffff] [--wf-bg-b:#f6f6f7]",
   "[--wb-a:#4b4b51] [--wb-b:#1c1c1f] [--wb-text:#fafafa] [--wb-sweep:rgba(255,255,255,0.22)]",
-  "dark:[--we-flap-a:#e6e6e9] dark:[--we-flap-hi:#f6f6f7] dark:[--we-flap-b:#a6a6ac]",
+  "dark:[--we-flap-a:#d8d8dc] dark:[--we-flap-hi:#e4e4e7] dark:[--we-flap-b:#b2b2b8]",
   "dark:[--we-side-a:#c6c6cb] dark:[--we-side-hi:#dcdce0] dark:[--we-side-b:#8a8a90]",
   "dark:[--we-bottom-a:#929298] dark:[--we-bottom-b:#d8d8dc]",
   "dark:[--we-inside-a:#8c8c92] dark:[--we-inside-b:#626268] dark:[--we-lining-a:#b9b9be] dark:[--we-lining-b:#8a8a90]",
-  "dark:[--we-edge:rgba(255,255,255,0.5)]",
+  "dark:[--we-edge:rgba(255,255,255,0.28)]",
   "dark:[--wf-edge:#3a3a3f] dark:[--wf-dim:#1f1f22] dark:[--wf-shine:#e4e4e7]",
   "dark:[--wg-edge:#2c6b41] dark:[--wg-dim:#133a22] dark:[--wg-shine:#a6f5bd] dark:[--wr-edge:#7a2e2a] dark:[--wr-dim:#3d1513] dark:[--wr-shine:#ffb4ad]",
   "dark:[--wf-bg-a:#1a1a1c] dark:[--wf-bg-b:#111113]",
@@ -394,16 +394,16 @@ export function WaitlistEnvelope({
                   <feDropShadow
                     dx="0"
                     dy="1"
-                    stdDeviation="0.8"
+                    stdDeviation="1.2"
                     floodColor="#000"
-                    floodOpacity="0.35"
+                    floodOpacity="0.14"
                   />
                   <feDropShadow
                     dx="0"
                     dy="4"
-                    stdDeviation="4"
+                    stdDeviation="5"
                     floodColor="#000"
-                    floodOpacity="0.28"
+                    floodOpacity="0.14"
                   />
                 </filter>
                 <clipPath id={`${id}-flap-clip`}>
@@ -422,7 +422,7 @@ export function WaitlistEnvelope({
                 d={FLAP_EDGE}
                 clipPath={`url(#${id}-flap-clip)`}
                 fill="none"
-                strokeWidth={0.75}
+                strokeWidth={0.5}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 style={{ stroke: "var(--we-edge)" }}
@@ -591,16 +591,16 @@ export function WaitlistEnvelope({
                   <feDropShadow
                     dx="0"
                     dy="-0.5"
-                    stdDeviation="0.6"
+                    stdDeviation="1"
                     floodColor="#000"
-                    floodOpacity="0.3"
+                    floodOpacity="0.14"
                   />
                   <feDropShadow
                     dx="0"
                     dy="-2"
-                    stdDeviation="3"
+                    stdDeviation="4"
                     floodColor="#000"
-                    floodOpacity="0.22"
+                    floodOpacity="0.12"
                   />
                 </filter>
                 <filter id={`${id}-grain`}>
