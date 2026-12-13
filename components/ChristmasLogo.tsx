@@ -12,7 +12,7 @@ const PETALS = [
 ];
 
 // santa-hat.webp is 200x160; the brim's centre sits at 36% / 47% of it
-const HAT = { width: 165, height: 132, brimX: 0.36, brimY: 0.47 };
+const HAT = { width: 205, height: 164, brimX: 0.36, brimY: 0.47 };
 // the brim straddles the gap between the top and right petals, tipped further than the photo
 const BRIM = { x: 197, y: 30, tilt: 14 };
 
