@@ -8,17 +8,24 @@ import { cn } from "@/lib/utils";
 
 const RADIUS = 24;
 const END_ANGLE = (56 * Math.PI) / 180;
-const DEPTH = 7;
+const BASE = 4;
 const TAPER = 20;
 // snow sinks this far into the pill so it reads as resting on it, not floating above
 const SINK = 2.5;
 const PAD = 12;
 
-// waves out of step so the lumpy edge never visibly repeats
-const lump = (x: number) =>
-  1.6 * Math.sin(x / 7.3) +
-  1.1 * Math.sin(x / 3.1 + 1.7) +
-  0.6 * Math.sin(x / 1.7);
+// deterministic so the clumps don't reshuffle on every resize
+const noise = (n: number) => {
+  const s = Math.sin(n * 12.9898) * 43758.5453;
+  return s - Math.floor(s);
+};
+
+// overlapping rounded clumps, so the top reads as packed snow rather than a jagged ridge
+const clumps = (width: number) =>
+  Array.from({ length: Math.ceil(width / 8) + 2 }, (_, i) => ({
+    cx: i * 8 - 4 + noise(i) * 4,
+    r: 4.5 + noise(i + 50) * 3.5,
+  }));
 
 const surface = (x: number, width: number) => {
   if (x < RADIUS) return RADIUS - Math.sqrt(RADIUS ** 2 - (RADIUS - x) ** 2);
@@ -30,30 +37,44 @@ const surface = (x: number, width: number) => {
 const build = (width: number) => {
   const start = RADIUS - RADIUS * Math.cos(END_ANGLE);
   const end = width - start;
+  const bumps = clumps(width);
   const top: string[] = [];
   const bottom: string[] = [];
-  for (let x = start; x <= end + 0.01; x += 1.5) {
+  for (let x = start; x <= end + 0.01; x += 1) {
     const edge = Math.min(x - start, end - x);
     // smoothstep, so the drift thins out softly onto the curve instead of stopping in a step
     const t = Math.min(1, edge / Math.min(TAPER, (end - start) / 3));
     const taper = t * t * (3 - 2 * t);
+    let rise = 0;
+    for (const b of bumps) {
+      const dx = x - b.cx;
+      if (Math.abs(dx) < b.r)
+        rise = Math.max(rise, Math.sqrt(b.r ** 2 - dx ** 2) * 0.7);
+    }
     const y = surface(x, width);
     top.push(
-      `${(x + PAD).toFixed(1)} ${(y - taper * (DEPTH + lump(x)) + PAD).toFixed(1)}`,
+      `${(x + PAD).toFixed(1)} ${(y - taper * (BASE + rise) + PAD).toFixed(1)}`,
     );
     bottom.unshift(
       `${(x + PAD).toFixed(1)} ${(y + SINK * taper + PAD).toFixed(1)}`,
     );
   }
-  return `M${top.join(" L")} L${bottom.join(" L")} Z`;
+  return {
+    shape: `M${top.join(" L")} L${bottom.join(" L")} Z`,
+    base: `M${[...bottom].reverse().join(" L")}`,
+  };
 };
 
-const FLAKES = [
-  { at: 0.24, drift: -5, delay: 0, size: 3 },
-  { at: 0.5, drift: 4, delay: 0.12, size: 3.5 },
-  { at: 0.72, drift: -3, delay: 0.22, size: 2.5 },
-  { at: 0.38, drift: 6, delay: 0.34, size: 2.5 },
+// what spills off each end when the pill is nudged: a few clumps plus fine powder
+const SPILL = [
+  { size: 4.5, out: 8, drop: 30, delay: 0, spin: 60, clump: true },
+  { size: 3.5, out: 12, drop: 38, delay: 0.09, spin: -45, clump: true },
+  { size: 2.5, out: 5, drop: 26, delay: 0.18, spin: 80, clump: true },
+  { size: 1.6, out: 15, drop: 34, delay: 0.04, spin: 0, clump: false },
+  { size: 1.2, out: 10, drop: 42, delay: 0.14, spin: 0, clump: false },
+  { size: 1, out: 4, drop: 24, delay: 0.24, spin: 0, clump: false },
 ];
+const EDGE = RADIUS - RADIUS * Math.sin(END_ANGLE);
 
 export default function SnowCap({
   shake = false,
@@ -80,7 +101,7 @@ export default function SnowCap({
 
   if (!show) return null;
 
-  const flat = Math.max(0, width - RADIUS * 2);
+  const snow = width >= RADIUS * 2 ? build(width) : null;
 
   return (
     <span
@@ -92,57 +113,107 @@ export default function SnowCap({
         className,
       )}
     >
-      {width >= RADIUS * 2 && (
+      {snow && (
         <svg
           width={width + PAD * 2}
           height={RADIUS + PAD}
           viewBox={`0 0 ${width + PAD * 2} ${RADIUS + PAD}`}
-          className="absolute overflow-visible [filter:drop-shadow(0_1px_1.5px_rgba(15,23,42,0.18))] dark:[filter:drop-shadow(0_1px_1.5px_rgba(0,0,0,0.55))]"
+          className="absolute overflow-visible [filter:drop-shadow(0_0_0.5px_rgba(100,116,139,0.35))] dark:[filter:none]"
           style={{ left: -PAD, top: -PAD }}
         >
           <defs>
             <linearGradient id={`${id}-fill`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#FFFFFF" />
-              <stop offset="1" stopColor="#E4EBF4" />
+              <stop offset="0.35" stopColor="#FFFFFF" />
+              <stop offset="0.75" stopColor="#F1F5FA" />
+              <stop offset="1" stopColor="#C7D5E6" />
             </linearGradient>
+            <filter
+              id={`${id}-soft`}
+              x="-10%"
+              y="-100%"
+              width="120%"
+              height="300%"
+            >
+              <feGaussianBlur stdDeviation="1.6" />
+            </filter>
+            <filter
+              id={`${id}-fine`}
+              x="-10%"
+              y="-100%"
+              width="120%"
+              height="300%"
+            >
+              <feGaussianBlur stdDeviation="0.9" />
+            </filter>
+            <clipPath id={`${id}-clip`}>
+              <path d={snow.shape} />
+            </clipPath>
           </defs>
+
           <path
-            d={build(width)}
-            fill={`url(#${id}-fill)`}
-            stroke="rgba(148,163,184,0.35)"
-            strokeWidth={0.75}
-            strokeLinejoin="round"
+            d={snow.shape}
+            transform="translate(0 2.5)"
+            filter={`url(#${id}-soft)`}
+            className="fill-slate-900/15 dark:fill-black/70"
           />
+          <path d={snow.shape} fill={`url(#${id}-fill)`} />
+          {/* occlusion where the snow presses against the pill */}
+          <g clipPath={`url(#${id}-clip)`}>
+            <path
+              d={snow.base}
+              fill="none"
+              stroke="#8EA4C0"
+              strokeOpacity={0.35}
+              strokeWidth={3}
+              filter={`url(#${id}-fine)`}
+            />
+          </g>
         </svg>
       )}
 
       <AnimatePresence>
-        {shake && !reduceMotion && (
-          <span key="flakes" className="absolute inset-x-0 top-0">
-            {FLAKES.map((flake) => (
-              <motion.span
-                key={flake.at}
-                className="absolute top-0 rounded-full bg-white shadow-[0_0_0_0.5px_rgba(148,163,184,0.5)]"
-                style={{
-                  left: RADIUS + flat * flake.at,
-                  width: flake.size,
-                  height: flake.size,
-                }}
-                initial={{ y: 0, x: 0, opacity: 0 }}
-                animate={{
-                  y: [0, 18, 40],
-                  x: [0, flake.drift, flake.drift / 2],
-                  opacity: [0, 1, 0],
-                }}
-                exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                transition={{
-                  duration: 1.1,
-                  delay: flake.delay,
-                  ease: "easeOut",
-                  times: [0, 0.35, 1],
-                }}
-              />
-            ))}
+        {shake && !reduceMotion && snow && (
+          <span key="spill" className="absolute inset-0">
+            {[-1, 1].flatMap((side) =>
+              SPILL.map((bit, i) => (
+                <motion.span
+                  key={`${side}-${i}`}
+                  className={cn(
+                    "absolute",
+                    bit.clump
+                      ? "rounded-[45%_55%_50%_50%] bg-[radial-gradient(circle_at_35%_30%,#FFFFFF,#D3DEEA)] shadow-[0_1px_1.5px_rgba(15,23,42,0.35)]"
+                      : "rounded-full bg-white/90",
+                  )}
+                  style={{
+                    left: side < 0 ? EDGE : width - EDGE,
+                    top: EDGE - bit.size,
+                    width: bit.size,
+                    height: bit.size * 0.85,
+                    marginLeft: -bit.size / 2,
+                  }}
+                  initial={{ x: -side * 4, y: -2, opacity: 0, rotate: 0 }}
+                  animate={{
+                    x: [-side * 4, 0, side * bit.out],
+                    y: [-2, 1, bit.drop],
+                    opacity: [0, 1, 1, 0],
+                    rotate: [0, 0, bit.spin * side],
+                  }}
+                  exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                  transition={{
+                    delay: bit.delay,
+                    // slides off the edge first, then gravity takes over
+                    x: { duration: 0.9, times: [0, 0.25, 1], ease: "easeOut" },
+                    y: {
+                      duration: 0.9,
+                      times: [0, 0.25, 1],
+                      ease: [0.45, 0, 0.9, 0.6],
+                    },
+                    rotate: { duration: 0.9, times: [0, 0.25, 1] },
+                    opacity: { duration: 0.9, times: [0, 0.1, 0.75, 1] },
+                  }}
+                />
+              )),
+            )}
           </span>
         )}
       </AnimatePresence>
