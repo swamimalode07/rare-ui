@@ -17,7 +17,7 @@ export default function NavLogo({ hovered }: { hovered: boolean }) {
   const diwali = useDiwali(DIWALI_LOGO_ENABLED);
   const halloween = useHalloween(HALLOWEEN_LOGO_ENABLED);
 
-  if (christmas) return <ChristmasLogo hovered={hovered} />;
+  if (christmas) return <ChristmasLogo />;
   if (diwali) return <DiwaliLogo hovered={hovered} />;
   if (halloween) return <HalloweenLogo hovered={hovered} />;
   return <img src="/logos/Rareui.svg" alt="" className="h-5 w-5" />;

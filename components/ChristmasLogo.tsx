@@ -1,7 +1,6 @@
 "use client";
 
 import { useId } from "react";
-import { motion, useReducedMotion } from "motion/react";
 
 const PETALS = [
   "M155.726 142.646C146.149 139.871 142.461 128.258 148.681 120.466L187.804 71.4521C197.894 58.8118 216.188 56.4448 229.162 66.1009L255.614 85.7874C261.744 90.3494 264.325 98.2844 262.053 105.58L251.408 139.759C246.55 155.357 230.105 164.2 214.415 159.653L155.726 142.646Z",
@@ -16,20 +15,15 @@ const HAT = { width: 205, height: 164, brimX: 0.36, brimY: 0.47 };
 // the brim straddles the gap between the top and right petals, tipped further than the photo
 const BRIM = { x: 197, y: 30, tilt: 14 };
 
-export default function ChristmasLogo({ hovered }: { hovered: boolean }) {
-  const reduceMotion = useReducedMotion();
+export default function ChristmasLogo() {
   const id = useId();
-  const playful = hovered && !reduceMotion;
 
   return (
     <span className="relative flex h-5 w-5 items-center justify-center">
-      <motion.svg
+      <svg
         viewBox="0 0 263 252"
         aria-hidden
         className="h-6 w-6 shrink-0 overflow-visible"
-        initial={false}
-        animate={{ scale: playful ? 1.08 : 1 }}
-        transition={{ type: "spring", stiffness: 400, damping: 18 }}
       >
         <defs>
           <filter
@@ -55,14 +49,7 @@ export default function ChristmasLogo({ hovered }: { hovered: boolean }) {
           ))}
         </g>
 
-        {/* hover tips the hat back from the brim, the way a hat sits when someone looks up */}
-        <motion.g
-          initial={false}
-          animate={{ rotate: playful ? [0, -9, -6] : 0 }}
-          transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
-          style={{ originX: `${BRIM.x}px`, originY: `${BRIM.y}px` }}
-          filter={`url(#${id}-cast)`}
-        >
+        <g filter={`url(#${id}-cast)`}>
           <image
             href="/christmas/santa-hat.webp"
             x={BRIM.x - HAT.width * HAT.brimX}
@@ -71,8 +58,8 @@ export default function ChristmasLogo({ hovered }: { hovered: boolean }) {
             height={HAT.height}
             transform={`rotate(${BRIM.tilt} ${BRIM.x} ${BRIM.y})`}
           />
-        </motion.g>
-      </motion.svg>
+        </g>
+      </svg>
     </span>
   );
 }
