@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import NavLogo from "@/components/NavLogo";
+import SnowCap from "@/components/SnowCap";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useStarCount } from "@/lib/use-star-count";
 import { cn } from "@/lib/utils";
@@ -59,6 +60,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
   const [scrolled, setScrolled] = useState(false);
   const [starHovered, setStarHovered] = useState(false);
   const [logoHovered, setLogoHovered] = useState(false);
+  const [linksHovered, setLinksHovered] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const reduceMotion = useReducedMotion();
 
@@ -125,8 +127,9 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
             onMouseLeave={() => setLogoHovered(false)}
             onFocus={() => setLogoHovered(true)}
             onBlur={() => setLogoHovered(false)}
-            className={cn(pill, "flex h-12 items-center gap-2 px-4")}
+            className={cn(pill, "relative flex h-12 items-center gap-2 px-4")}
           >
+            <SnowCap shake={logoHovered} />
             <NavLogo hovered={logoHovered} />
             <span className="font-runde text-md font-semibold text-neutral-900 dark:text-white">
               Rare UI
@@ -137,11 +140,14 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
         <motion.div
           layout={animateLayout}
           transition={spring}
+          onPointerEnter={() => setLinksHovered(true)}
+          onPointerLeave={() => setLinksHovered(false)}
           className={cn(
             pill,
-            "pointer-events-auto hidden h-12 items-center px-2 md:flex",
+            "pointer-events-auto relative hidden h-12 items-center px-2 md:flex",
           )}
         >
+          <SnowCap shake={linksHovered} />
           {LINKS.map((link, i) => (
             <Fragment key={link.href}>
               {i > 0 && (
@@ -178,9 +184,10 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
             onBlur={() => setStarHovered(false)}
             className={cn(
               pill,
-              "flex h-12 items-center transition-colors duration-200 ease-out hover:bg-neutral-100 dark:hover:bg-neutral-800",
+              "relative flex h-12 items-center transition-colors duration-200 ease-out hover:bg-neutral-100 dark:hover:bg-neutral-800",
             )}
           >
+            <SnowCap shake={starHovered} />
             <span className="relative flex h-12 w-12 items-center justify-center">
               <motion.span
                 initial={false}
@@ -267,12 +274,15 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
             )}
           </a>
 
-          <ThemeToggle
-            className={cn(
-              pill,
-              "flex h-12 w-12 items-center justify-center p-0 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white [&_svg]:h-6 [&_svg]:w-6",
-            )}
-          />
+          <span className="relative flex">
+            <ThemeToggle
+              className={cn(
+                pill,
+                "flex h-12 w-12 items-center justify-center p-0 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white [&_svg]:h-6 [&_svg]:w-6",
+              )}
+            />
+            <SnowCap className="inset-x-0 top-0" />
+          </span>
         </motion.div>
 
         <motion.button
@@ -284,9 +294,10 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
           aria-expanded={menuOpen}
           className={cn(
             pill,
-            "pointer-events-auto flex h-12 w-12 items-center justify-center md:hidden",
+            "pointer-events-auto relative flex h-12 w-12 items-center justify-center md:hidden",
           )}
         >
+          <SnowCap />
           <span className="flex h-4 w-5 flex-col justify-between">
             {[0, 1, 2].map((i) => (
               <motion.span
