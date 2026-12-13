@@ -6,14 +6,32 @@ import { useChristmas } from "@/lib/christmas";
 import { CHRISTMAS_SNOWFALL_ENABLED } from "@/lib/site";
 
 const LAYERS = [
-  { density: 0.00005, size: [0.8, 1.6], speed: [12, 20], sway: 6, alpha: 0.35 },
-  { density: 0.00003, size: [1.4, 2.4], speed: [22, 34], sway: 10, alpha: 0.6 },
+  {
+    density: 0.00005,
+    size: [0.8, 1.6],
+    speed: [12, 20],
+    sway: 6,
+    alpha: 0.35,
+    crystals: 0,
+    crystal: [0, 0],
+  },
+  {
+    density: 0.00003,
+    size: [1.4, 2.4],
+    speed: [22, 34],
+    sway: 10,
+    alpha: 0.6,
+    crystals: 0.2,
+    crystal: [2.4, 3.6],
+  },
   {
     density: 0.000012,
     size: [2.2, 3.4],
     speed: [36, 52],
     sway: 16,
     alpha: 0.85,
+    crystals: 0.35,
+    crystal: [3.6, 5.6],
   },
 ];
 const DRIFT_HEIGHT = 34;
@@ -26,22 +44,58 @@ type Flake = {
   sway: number;
   phase: number;
   alpha: number;
+  crystal: boolean;
+  angle: number;
+  spin: number;
 };
 
 const between = ([min, max]: number[]) => min + Math.random() * (max - min);
 
 function makeFlakes(width: number, height: number) {
   return LAYERS.flatMap((layer) =>
-    Array.from({ length: Math.round(width * height * layer.density) }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: between(layer.size),
-      speed: between(layer.speed),
-      sway: layer.sway * (0.6 + Math.random() * 0.8),
-      phase: Math.random() * Math.PI * 2,
-      alpha: layer.alpha,
-    })),
+    Array.from({ length: Math.round(width * height * layer.density) }, () => {
+      const crystal = Math.random() < layer.crystals;
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: between(crystal ? layer.crystal : layer.size),
+        speed: between(layer.speed),
+        sway: layer.sway * (0.6 + Math.random() * 0.8),
+        phase: Math.random() * Math.PI * 2,
+        alpha: layer.alpha,
+        crystal,
+        angle: Math.random() * Math.PI,
+        spin: (Math.random() - 0.5) * 0.9,
+      };
+    }),
   );
+}
+
+// six arms, each with a pair of side branches, like a real ice crystal
+function drawCrystal(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  angle: number,
+) {
+  ctx.lineWidth = Math.max(0.6, r * 0.16);
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = angle + (i * Math.PI) / 3;
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + cos * r, y + sin * r);
+    const bx = x + cos * r * 0.55;
+    const by = y + sin * r * 0.55;
+    for (const side of [-1, 1]) {
+      const b = a + side * 0.8;
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + Math.cos(b) * r * 0.35, by + Math.sin(b) * r * 0.35);
+    }
+  }
+  ctx.stroke();
 }
 
 // low rolling mounds; two waves out of step so the skyline never visibly repeats
@@ -86,17 +140,17 @@ export default function ChristmasSnow() {
     const draw = () => {
       ctx.clearRect(0, 0, size.width, size.height);
       ctx.fillStyle = color;
+      ctx.strokeStyle = color;
+      ctx.lineCap = "round";
       for (const f of flakes) {
+        const x = f.x + Math.sin(time / 1.6 + f.phase) * f.sway;
         ctx.globalAlpha = f.alpha;
-        ctx.beginPath();
-        ctx.arc(
-          f.x + Math.sin(time / 1.6 + f.phase) * f.sway,
-          f.y,
-          f.r,
-          0,
-          Math.PI * 2,
-        );
-        ctx.fill();
+        if (f.crystal) drawCrystal(ctx, x, f.y, f.r, f.angle + time * f.spin);
+        else {
+          ctx.beginPath();
+          ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     };
 

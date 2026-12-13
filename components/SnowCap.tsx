@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 const RADIUS = 24;
 const END_ANGLE = (56 * Math.PI) / 180;
-const BASE = 4;
+const BASE = 3;
 const TAPER = 20;
 // snow sinks this far into the pill so it reads as resting on it, not floating above
 const SINK = 2.5;
@@ -49,7 +49,7 @@ const build = (width: number) => {
     for (const b of bumps) {
       const dx = x - b.cx;
       if (Math.abs(dx) < b.r)
-        rise = Math.max(rise, Math.sqrt(b.r ** 2 - dx ** 2) * 0.7);
+        rise = Math.max(rise, Math.sqrt(b.r ** 2 - dx ** 2) * 0.55);
     }
     const y = surface(x, width);
     top.push(
@@ -61,6 +61,7 @@ const build = (width: number) => {
   }
   return {
     shape: `M${top.join(" L")} L${bottom.join(" L")} Z`,
+    crest: `M${top.join(" L")}`,
     base: `M${[...bottom].reverse().join(" L")}`,
   };
 };
@@ -123,9 +124,18 @@ export default function SnowCap({
         >
           <defs>
             <linearGradient id={`${id}-fill`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0.35" stopColor="#FFFFFF" />
-              <stop offset="0.75" stopColor="#F1F5FA" />
-              <stop offset="1" stopColor="#C7D5E6" />
+              <stop
+                offset="0.3"
+                className="[stop-color:#FFFFFF] dark:[stop-color:#EEF2F7]"
+              />
+              <stop
+                offset="0.7"
+                className="[stop-color:#F2F6FA] dark:[stop-color:#D9E1EB]"
+              />
+              <stop
+                offset="1"
+                className="[stop-color:#C6D3E3] dark:[stop-color:#8C9DB3]"
+              />
             </linearGradient>
             <filter
               id={`${id}-soft`}
@@ -134,7 +144,16 @@ export default function SnowCap({
               width="120%"
               height="300%"
             >
-              <feGaussianBlur stdDeviation="1.6" />
+              <feGaussianBlur stdDeviation="2.4" />
+            </filter>
+            <filter
+              id={`${id}-tight`}
+              x="-10%"
+              y="-100%"
+              width="120%"
+              height="300%"
+            >
+              <feGaussianBlur stdDeviation="0.6" />
             </filter>
             <filter
               id={`${id}-fine`}
@@ -150,11 +169,20 @@ export default function SnowCap({
             </clipPath>
           </defs>
 
+          {/* a wide soft shadow plus a tight dark one right at the contact line */}
           <path
             d={snow.shape}
-            transform="translate(0 2.5)"
+            transform="translate(0 3)"
             filter={`url(#${id}-soft)`}
-            className="fill-slate-900/15 dark:fill-black/70"
+            className="fill-slate-900/10 dark:fill-black/50"
+          />
+          <path
+            d={snow.base}
+            transform="translate(0 0.8)"
+            fill="none"
+            strokeWidth={1.6}
+            filter={`url(#${id}-tight)`}
+            className="stroke-slate-900/25 dark:stroke-black/80"
           />
           <path d={snow.shape} fill={`url(#${id}-fill)`} />
           {/* occlusion where the snow presses against the pill */}
@@ -166,6 +194,14 @@ export default function SnowCap({
               strokeOpacity={0.35}
               strokeWidth={3}
               filter={`url(#${id}-fine)`}
+            />
+            <path
+              d={snow.crest}
+              transform="translate(0 0.6)"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeOpacity={0.9}
+              strokeWidth={1}
             />
           </g>
         </svg>
