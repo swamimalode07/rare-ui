@@ -218,6 +218,20 @@
       ]
     },
     {
+      "name": "orbit-list",
+      "type": "registry:ui",
+      "title": "Orbit List",
+      "description": "A list wrapped around a tuning dial that turns one item at a time, with a pointer that brings each one forward as it lands.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "components/ui/orbit-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",

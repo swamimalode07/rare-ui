@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { components } from "@/lib/components";
+import { activeComponent, components } from "@/lib/components";
 import {
   SITE_ALT_NAMES,
   SITE_DESCRIPTION,
@@ -27,7 +27,7 @@ export const SITE_KEYWORDS = [
 ];
 
 export function componentPageMetadata(href: string): Metadata {
-  const item = components.find((c) => c.href === href);
+  const item = activeComponent(href);
   if (!item) return {};
 
   const name = item.name.toLowerCase();
@@ -50,7 +50,7 @@ export function componentPageMetadata(href: string): Metadata {
 }
 
 export function componentJsonLd(href: string) {
-  const item = components.find((c) => c.href === href);
+  const item = activeComponent(href);
   if (!item) return null;
 
   const url = `${SITE_URL}${item.href}`;

@@ -41,6 +41,10 @@ export type SubscriptionCalendarProps = Omit<
   defaultSelected?: Date | null;
   onSelect?: (date: Date, subscriptions: Subscription[]) => void;
   onDayClick?: (date: Date, subscriptions: Subscription[]) => void;
+  onCancel?: (
+    subscription: Subscription,
+    date: Date,
+  ) => void | Promise<unknown>;
   summaryLabel?: ReactNode;
   summaryValue?: ReactNode;
   showNavigation?: boolean;
@@ -65,7 +69,15 @@ const FADE: Transition = { duration: 0.24, ease: EASE_OUT };
 const LEAVE: Transition = { duration: 0.16, ease: EASE_OUT };
 const POP: Transition = { type: "spring", duration: 0.3, bounce: 0.1 };
 const GLIDE: Transition = { type: "spring", duration: 0.38, bounce: 0.06 };
-const MORPH: Transition = { type: "spring", duration: 0.46, bounce: 0.08 };
+// the day grows with a whisper of overshoot and settles home without any, so closing never wobbles
+const OPEN: Transition = { type: "spring", visualDuration: 0.42, bounce: 0.1 };
+const CLOSE: Transition = { type: "spring", visualDuration: 0.34, bounce: 0 };
+const REVEAL: Transition = { duration: 0.32, ease: EASE_OUT };
+// sheet content rises out of a soft blur; swaps inside a row drift sideways so the change reads as one row turning over
+const HIDDEN = { opacity: 0, y: 6, filter: "blur(4px)" };
+const SHOWN = { opacity: 1, x: 0, y: 0, filter: "blur(0px)" };
+const SWAP_IN = { opacity: 0, x: 8, filter: "blur(3px)" };
+const SWAP_OUT = { opacity: 0, x: -8, filter: "blur(3px)", transition: LEAVE };
 
 const startOfMonth = (date: Date) =>
   new Date(date.getFullYear(), date.getMonth(), 1);
@@ -91,6 +103,7 @@ export function SubscriptionCalendar({
   defaultSelected = null,
   onSelect,
   onDayClick,
+  onCancel,
   summaryLabel,
   summaryValue,
   showNavigation = true,
@@ -108,7 +121,15 @@ export function SubscriptionCalendar({
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [gliding, setGliding] = useState(false);
   const [expanded, setExpanded] = useState<Date | null>(null);
+  const [returning, setReturning] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [cancelling, setCancelling] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [cancelled, setCancelled] = useState<string[]>([]);
+  const root = useRef<HTMLDivElement>(null);
+  const lastConfirm = useRef<string | null>(null);
   const closeTimer = useRef<number>(undefined);
+  const landTimer = useRef<number>(undefined);
   const lastPointer = useRef("mouse");
   const tiles = useRef(new Map<string, HTMLButtonElement>());
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -133,6 +154,10 @@ export function SubscriptionCalendar({
     byDay.set(key, [...(byDay.get(key) ?? []), subscription]);
   }
   const expandedRenewals = expandedKey ? (byDay.get(expandedKey) ?? []) : [];
+  const activeCount = expandedRenewals.filter(
+    (renewal) =>
+      !cancelled.includes(`${expandedKey}:${renewal.id ?? renewal.name}`),
+  ).length;
 
   const leading = visibleMonth.getDay();
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
@@ -144,19 +169,52 @@ export function SubscriptionCalendar({
       : null;
   });
 
-  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(closeTimer.current);
+      window.clearTimeout(landTimer.current);
+    },
+    [],
+  );
 
-  // focus follows the sheet in and back to the day it came from
+  // backing out of a confirmation hands focus back to the button that started it
+  useEffect(() => {
+    if (confirming) {
+      lastConfirm.current = confirming;
+    } else if (lastConfirm.current) {
+      root.current
+        ?.querySelector<HTMLButtonElement>(
+          `[data-cancel="${CSS.escape(lastConfirm.current)}"]`,
+        )
+        ?.focus({ preventScroll: true });
+      lastConfirm.current = null;
+    }
+  }, [confirming]);
+
+  const restoreFocus = (key: string) => {
+    restoring.current = true;
+    tiles.current.get(key)?.focus({ preventScroll: true });
+    restoring.current = false;
+  };
+
+  const land = (key: string) => {
+    window.clearTimeout(landTimer.current);
+    setReturning((current) => (current === key ? null : current));
+    if (returnTo.current === key) {
+      restoreFocus(key);
+      returnTo.current = null;
+    }
+  };
+
+  // focus follows the sheet in; on the way out it waits for the tile to land, so its ring isn't dragged through the morph
   useEffect(() => {
     if (expandedKey) {
       closeButton.current?.focus({ preventScroll: true });
-    } else if (returnTo.current) {
-      restoring.current = true;
-      tiles.current.get(returnTo.current)?.focus({ preventScroll: true });
-      restoring.current = false;
+    } else if (returnTo.current && reduceMotion) {
+      restoreFocus(returnTo.current);
       returnTo.current = null;
     }
-  }, [expandedKey]);
+  }, [expandedKey, reduceMotion]);
 
   const motionOf = (transition: Transition): Transition =>
     reduceMotion ? { duration: 0 } : transition;
@@ -182,8 +240,39 @@ export function SubscriptionCalendar({
   };
 
   const collapse = () => {
-    returnTo.current = expandedKey;
+    // a cancel in flight keeps the sheet open until it settles
+    if (cancelling || !expandedKey) return;
+    const key = expandedKey;
+    returnTo.current = key;
+    if (!reduceMotion) {
+      setReturning(key);
+      // safety net in case the tile's layout animation never reports back
+      window.clearTimeout(landTimer.current);
+      landTimer.current = window.setTimeout(() => land(key), 700);
+    }
+    setConfirming(null);
+    setFailed(null);
     setExpanded(null);
+  };
+
+  const confirmCancel = async (rowKey: string, renewal: Subscription) => {
+    if (!expanded || !onCancel) return;
+    setCancelling(rowKey);
+    setFailed(null);
+    try {
+      await onCancel(renewal, expanded);
+      lastConfirm.current = null;
+      setCancelled((current) => [...current, rowKey]);
+      setConfirming(null);
+      // the row that held focus changes or leaves, so focus waits on the close button once it is enabled again
+      window.requestAnimationFrame(() =>
+        closeButton.current?.focus({ preventScroll: true }),
+      );
+    } catch {
+      setFailed(rowKey);
+    } finally {
+      setCancelling(null);
+    }
   };
 
   const handleDayClick = (
@@ -213,6 +302,7 @@ export function SubscriptionCalendar({
 
   return (
     <div
+      ref={root}
       data-slot="subscription-calendar"
       className={cn(
         "relative w-[324px] select-none font-runde text-black antialiased [--tile:#ffffff] dark:text-white dark:[--tile:#1c1c1e]",
@@ -221,7 +311,11 @@ export function SubscriptionCalendar({
       {...props}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
-          if (expandedKey) collapse();
+          // escape unwinds one layer at a time: the confirmation, then the sheet, then the hover card
+          if (confirming && !cancelling) {
+            setConfirming(null);
+            setFailed(null);
+          } else if (expandedKey) collapse();
           else setOpenKey(null);
         }
         onKeyDown?.(event);
@@ -374,7 +468,11 @@ export function SubscriptionCalendar({
                 return (
                   <div
                     key={key}
-                    className={cn("relative size-[42px]", open && "z-10")}
+                    className={cn(
+                      "relative size-[42px]",
+                      open && "z-10",
+                      returning === key && "z-30",
+                    )}
                   >
                     {/* while its sheet is open the day leaves a quiet slot, so the grid never reflows */}
                     {isExpanded ? (
@@ -427,7 +525,10 @@ export function SubscriptionCalendar({
                           handleDayClick(date, renewals, event.detail > 0)
                         }
                         whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-                        transition={{ ...POP, layout: motionOf(MORPH) }}
+                        onLayoutAnimationComplete={() => {
+                          if (returning === key) land(key);
+                        }}
+                        transition={{ ...POP, layout: motionOf(CLOSE) }}
                         style={{ borderRadius: TILE_RADIUS }}
                         className={cn(
                           // the dots borrow --tile for their outline, so they stay cut cleanly out of the tile in any state
@@ -436,21 +537,19 @@ export function SubscriptionCalendar({
                             "ring-2 ring-black/80 dark:ring-white/85",
                         )}
                       >
-                        {/* fades back in once the tile has shrunk home, so nothing is seen stretching */}
+                        {/* hidden while the tile shrinks home, then faded in, so the day lands empty and fills */}
                         <motion.span
-                          initial={
-                            expandOnClick && !reduceMotion
-                              ? { opacity: 0 }
-                              : false
+                          initial={false}
+                          animate={{ opacity: returning === key ? 0 : 1 }}
+                          transition={
+                            returning === key ? { duration: 0 } : motionOf(FADE)
                           }
-                          animate={{ opacity: 1 }}
-                          transition={{ ...FADE, delay: 0.26 }}
                           className="absolute inset-0"
                         >
                           {renewals[0]?.icon && (
                             <span
                               aria-hidden
-                              className="absolute left-1/2 top-[7px] size-[15px] -translate-x-1/2 transition-transform duration-200 ease-out group-hover:scale-[1.08] [&>*]:absolute [&>*]:inset-0 [&>*]:size-full [&>*]:object-contain"
+                              className="absolute left-[13.5px] top-[7px] size-[15px] transition-[scale] duration-200 ease-out group-hover:scale-[1.08] [&>*]:absolute [&>*]:inset-0 [&>*]:size-full [&>*]:object-contain"
                             >
                               {renewals[0].icon}
                             </span>
@@ -590,91 +689,314 @@ export function SubscriptionCalendar({
           layoutId={reduceMotion ? undefined : `${id}-${expandedKey}`}
           initial={reduceMotion ? { opacity: 0 } : false}
           animate={{ opacity: 1 }}
-          transition={{ layout: motionOf(MORPH), opacity: { duration: 0.15 } }}
+          transition={{ layout: motionOf(OPEN), opacity: { duration: 0.15 } }}
           style={{ borderRadius: SHEET_RADIUS }}
           className="absolute -inset-2 z-20 overflow-hidden bg-[var(--tile)] shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_24px_48px_-16px_rgba(0,0,0,0.25)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.07),0_24px_48px_-16px_rgba(0,0,0,0.8)]"
         >
-          {/* waits for the morph to mostly land, so the sheet reads as the day growing, not text stretching */}
+          {/* counter-scaled while the sheet grows, so nothing inside is ever seen stretching */}
           <motion.div
             layout={reduceMotion ? false : "position"}
-            initial={reduceMotion ? false : { opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={motionOf({ ...FADE, delay: 0.16 })}
             className="flex h-full flex-col p-5"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-medium text-black/45 dark:text-white/45">
+                <motion.p
+                  initial={reduceMotion ? false : HIDDEN}
+                  animate={SHOWN}
+                  transition={motionOf({ ...REVEAL, delay: 0.1 })}
+                  className="text-xs font-medium text-black/45 dark:text-white/45"
+                >
                   {expanded.toLocaleDateString("en-US", { weekday: "long" })}
-                </p>
-                <p className="mt-1.5 flex items-baseline gap-2">
-                  <span className="text-[44px] font-bold leading-[0.85] tabular-nums tracking-[-0.04em]">
+                </motion.p>
+                <p className="mt-2 flex items-baseline gap-2">
+                  <motion.span
+                    initial={reduceMotion ? false : HIDDEN}
+                    animate={SHOWN}
+                    transition={motionOf({ ...REVEAL, delay: 0.12 })}
+                    className="block text-[44px] font-bold leading-none tracking-[-0.04em] tabular-nums"
+                  >
                     {String(expanded.getDate()).padStart(2, "0")}
-                  </span>
-                  <span className="text-[15px] font-semibold tracking-[-0.01em] text-black/40 dark:text-white/40">
+                  </motion.span>
+                  <motion.span
+                    initial={reduceMotion ? false : HIDDEN}
+                    animate={SHOWN}
+                    transition={motionOf({ ...REVEAL, delay: 0.14 })}
+                    className="text-[15px] font-semibold tracking-[-0.01em] text-black/40 dark:text-white/40"
+                  >
                     {expanded.toLocaleDateString("en-US", {
                       month: "long",
                       year: "numeric",
                     })}
-                  </span>
+                  </motion.span>
                 </p>
               </div>
-              <button
+              <motion.button
                 ref={closeButton}
                 type="button"
                 aria-label="Close"
                 onClick={collapse}
-                className="relative grid size-7 shrink-0 place-items-center rounded-full bg-black/[0.05] text-black/55 outline-none transition-[background-color,color,scale] duration-150 ease-out before:absolute before:-inset-1.5 hover:bg-black/[0.09] hover:text-black focus-visible:ring-2 focus-visible:ring-black/20 active:scale-[0.97] dark:bg-white/[0.07] dark:text-white/60 dark:hover:bg-white/[0.12] dark:hover:text-white dark:focus-visible:ring-white/25"
+                disabled={cancelling !== null}
+                initial={reduceMotion ? false : { opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={motionOf({ ...POP, delay: 0.12 })}
+                className="relative grid size-7 shrink-0 place-items-center rounded-full bg-black/[0.05] text-black/55 outline-none transition-[background-color,color,opacity] duration-150 ease-out before:absolute before:-inset-1.5 hover:bg-black/[0.09] hover:text-black focus-visible:ring-2 focus-visible:ring-black/20 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 dark:bg-white/[0.07] dark:text-white/60 dark:hover:bg-white/[0.12] dark:hover:text-white dark:focus-visible:ring-white/25"
               >
                 <X className="size-3.5" strokeWidth={2.5} />
-              </button>
+              </motion.button>
             </div>
 
-            <p className="mb-2.5 mt-5 text-[11px] font-semibold uppercase tracking-[0.05em] text-black/40 dark:text-white/40">
-              {expandedRenewals.length === 0
+            <motion.p
+              initial={reduceMotion ? false : HIDDEN}
+              animate={SHOWN}
+              transition={motionOf({ ...REVEAL, delay: 0.16 })}
+              className="mb-2.5 mt-5 text-[11px] font-semibold uppercase tracking-[0.05em] text-black/40 dark:text-white/40"
+            >
+              {activeCount === 0
                 ? "Renewals"
-                : expandedRenewals.length === 1
+                : activeCount === 1
                   ? "1 renewal"
-                  : `${expandedRenewals.length} renewals`}
-            </p>
+                  : `${activeCount} renewals`}
+            </motion.p>
 
             {expandedRenewals.length === 0 ? (
-              <p className="grid flex-1 place-items-center rounded-2xl bg-black/[0.03] text-[13px] text-black/45 dark:bg-white/[0.03] dark:text-white/45">
+              <motion.p
+                initial={reduceMotion ? false : HIDDEN}
+                animate={SHOWN}
+                transition={motionOf({ ...REVEAL, delay: 0.18 })}
+                className="grid flex-1 place-items-center rounded-2xl bg-black/[0.03] text-[13px] text-black/45 dark:bg-white/[0.03] dark:text-white/45"
+              >
                 Nothing renews this day.
-              </p>
+              </motion.p>
             ) : (
-              <ul className="-mx-1 flex flex-col gap-1 overflow-y-auto px-1">
-                {expandedRenewals.map((renewal, item) => (
-                  <motion.li
-                    key={renewal.id ?? item}
-                    initial={reduceMotion ? false : { opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={motionOf({
-                      ...FADE,
-                      delay: 0.2 + item * 0.04,
-                    })}
-                    className="flex items-center gap-3 rounded-2xl bg-black/[0.03] p-2.5 pr-3.5 dark:bg-white/[0.04]"
-                  >
-                    <span className="relative size-10 shrink-0 rounded-xl bg-[var(--tile)] shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] [&>img]:absolute [&>img]:left-[10px] [&>img]:top-[10px] [&>img]:size-5 [&>img]:object-contain [&>svg]:absolute [&>svg]:left-[10px] [&>svg]:top-[10px] [&>svg]:size-5">
-                      {renewal.icon}
-                    </span>
-                    <span className="flex min-w-0 flex-1 items-center gap-2">
-                      <span className="truncate text-[14px] font-semibold tracking-[-0.01em]">
-                        {renewal.name}
-                      </span>
-                      <span
-                        aria-hidden
-                        className="size-[6px] shrink-0 rounded-full"
-                        style={{ background: renewal.color ?? DEFAULT_DOT }}
-                      />
-                    </span>
-                    {renewal.price && (
-                      <span className="shrink-0 text-[14px] font-semibold tabular-nums tracking-[-0.01em]">
-                        {renewal.price}
-                      </span>
-                    )}
-                  </motion.li>
-                ))}
+              <ul className="-mx-1 flex min-h-0 flex-col gap-1.5 overflow-y-auto px-1 pb-1">
+                <AnimatePresence initial={false} mode="popLayout">
+                  {expandedRenewals.map((renewal, item) => {
+                    const rowKey = `${expandedKey}:${renewal.id ?? renewal.name}`;
+                    const state =
+                      cancelling === rowKey
+                        ? "cancelling"
+                        : confirming === rowKey
+                          ? "confirm"
+                          : cancelled.includes(rowKey)
+                            ? "cancelled"
+                            : "idle";
+                    return (
+                      <motion.li
+                        key={rowKey}
+                        layout={!reduceMotion}
+                        exit={
+                          reduceMotion
+                            ? { opacity: 0 }
+                            : {
+                                opacity: 0,
+                                scale: 0.96,
+                                filter: "blur(4px)",
+                                transition: LEAVE,
+                              }
+                        }
+                        transition={{ layout: motionOf(SLIDE) }}
+                        className={cn(
+                          "relative flex h-[60px] shrink-0 items-center gap-3 rounded-2xl pl-2.5 pr-2 transition-[background-color] duration-200 ease-out",
+                          state === "confirm" || state === "cancelling"
+                            ? "bg-[#ff3b30]/[0.07] dark:bg-[#ff453a]/[0.1]"
+                            : "bg-black/[0.03] dark:bg-white/[0.04]",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "relative size-10 shrink-0 rounded-xl bg-[var(--tile)] shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_1px_2px_rgba(0,0,0,0.05)] transition-opacity duration-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]",
+                            state === "cancelled" && "opacity-50",
+                          )}
+                        >
+                          <motion.span
+                            initial={
+                              reduceMotion ? false : { opacity: 0, scale: 0.7 }
+                            }
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={motionOf({
+                              ...POP,
+                              delay: 0.18 + item * 0.05,
+                            })}
+                            className="absolute left-[10px] top-[10px] size-5 [&>*]:absolute [&>*]:inset-0 [&>*]:size-full [&>*]:object-contain"
+                          >
+                            {renewal.icon}
+                          </motion.span>
+                        </span>
+
+                        <motion.div
+                          initial={reduceMotion ? false : HIDDEN}
+                          animate={SHOWN}
+                          transition={motionOf({
+                            ...REVEAL,
+                            delay: 0.18 + item * 0.05,
+                          })}
+                          className="relative flex h-full min-w-0 flex-1 items-center"
+                        >
+                          <AnimatePresence initial={false} mode="popLayout">
+                            {state === "idle" || state === "cancelled" ? (
+                              <motion.div
+                                key="idle"
+                                initial={reduceMotion ? false : SWAP_IN}
+                                animate={SHOWN}
+                                exit={reduceMotion ? { opacity: 0 } : SWAP_OUT}
+                                transition={motionOf(FADE)}
+                                className="flex min-w-0 flex-1 items-center gap-2"
+                              >
+                                <span className="min-w-0 flex-1">
+                                  <span className="flex items-center gap-1.5">
+                                    <span
+                                      className={cn(
+                                        "truncate text-[14px] font-semibold tracking-[-0.01em]",
+                                        state === "cancelled" &&
+                                          "text-black/40 line-through decoration-black/30 dark:text-white/40 dark:decoration-white/30",
+                                      )}
+                                    >
+                                      {renewal.name}
+                                    </span>
+                                    {state === "idle" && (
+                                      <span
+                                        aria-hidden
+                                        className="size-[6px] shrink-0 rounded-full"
+                                        style={{
+                                          background:
+                                            renewal.color ?? DEFAULT_DOT,
+                                        }}
+                                      />
+                                    )}
+                                  </span>
+                                  {onCancel && (
+                                    <span className="mt-0.5 block truncate text-[12px] tabular-nums text-black/45 dark:text-white/45">
+                                      {state === "cancelled"
+                                        ? "Cancelled, won't renew"
+                                        : renewal.price}
+                                    </span>
+                                  )}
+                                </span>
+                                {onCancel
+                                  ? state === "idle" && (
+                                      <button
+                                        type="button"
+                                        data-cancel={rowKey}
+                                        onClick={() => {
+                                          setFailed(null);
+                                          setConfirming(rowKey);
+                                        }}
+                                        className="relative h-7 shrink-0 rounded-full bg-black/[0.05] px-3 text-[12px] font-semibold text-black/60 outline-none transition-[background-color,color,scale] duration-150 ease-out before:absolute before:-inset-x-1 before:-inset-y-1.5 hover:bg-[#ff3b30]/10 hover:text-[#e5281e] focus-visible:ring-2 focus-visible:ring-black/20 active:scale-[0.97] dark:bg-white/[0.07] dark:text-white/65 dark:hover:bg-[#ff453a]/15 dark:hover:text-[#ff6961] dark:focus-visible:ring-white/25"
+                                      >
+                                        Cancel
+                                      </button>
+                                    )
+                                  : renewal.price && (
+                                      <span className="shrink-0 pr-1.5 text-[14px] font-semibold tabular-nums tracking-[-0.01em]">
+                                        {renewal.price}
+                                      </span>
+                                    )}
+                              </motion.div>
+                            ) : (
+                              <motion.div
+                                key="confirm"
+                                initial={reduceMotion ? false : SWAP_IN}
+                                animate={SHOWN}
+                                exit={reduceMotion ? { opacity: 0 } : SWAP_OUT}
+                                transition={motionOf(FADE)}
+                                className="flex min-w-0 flex-1 items-center gap-2"
+                              >
+                                <span className="min-w-0 flex-1">
+                                  <span className="block truncate text-[13px] font-semibold tracking-[-0.01em]">
+                                    Cancel plan?
+                                  </span>
+                                  <span
+                                    aria-live="polite"
+                                    className={cn(
+                                      "mt-0.5 block truncate text-[11.5px]",
+                                      failed === rowKey
+                                        ? "text-[#e5281e] dark:text-[#ff6961]"
+                                        : "text-black/45 dark:text-white/45",
+                                    )}
+                                  >
+                                    {failed === rowKey
+                                      ? "Couldn't cancel"
+                                      : `Ends ${expanded.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`}
+                                  </span>
+                                </span>
+                                <button
+                                  type="button"
+                                  autoFocus
+                                  disabled={state === "cancelling"}
+                                  onClick={() => {
+                                    setFailed(null);
+                                    setConfirming(null);
+                                  }}
+                                  className="h-7 shrink-0 rounded-full px-2.5 text-[12px] font-semibold text-black/55 outline-none transition-[background-color,color,opacity,scale] duration-150 ease-out hover:bg-black/[0.06] hover:text-black focus-visible:ring-2 focus-visible:ring-black/20 active:scale-[0.97] disabled:opacity-40 dark:text-white/60 dark:hover:bg-white/[0.08] dark:hover:text-white dark:focus-visible:ring-white/25"
+                                >
+                                  Keep
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={state === "cancelling"}
+                                  aria-busy={state === "cancelling"}
+                                  onClick={() => confirmCancel(rowKey, renewal)}
+                                  className="relative grid h-7 shrink-0 place-items-center rounded-full bg-[#ff3b30] px-3 text-[12px] font-semibold text-white shadow-[0_1px_2px_rgba(255,59,48,0.3),inset_0_1px_0_rgba(255,255,255,0.18)] outline-none transition-[background-color,scale] duration-150 ease-out hover:bg-[#f2342a] focus-visible:ring-2 focus-visible:ring-[#ff3b30]/40 focus-visible:ring-offset-1 active:scale-[0.97] disabled:cursor-default dark:bg-[#ff453a] dark:hover:bg-[#ff5147] dark:focus-visible:ring-offset-[#1c1c1e]"
+                                >
+                                  {/* both labels hold the same cell, so the button keeps its width while it spins */}
+                                  <span
+                                    className={cn(
+                                      "col-start-1 row-start-1 transition-opacity duration-150",
+                                      state === "cancelling" && "opacity-0",
+                                    )}
+                                  >
+                                    Cancel
+                                  </span>
+                                  <motion.svg
+                                    aria-hidden
+                                    viewBox="0 0 16 16"
+                                    animate={
+                                      state === "cancelling" && !reduceMotion
+                                        ? { rotate: 360 }
+                                        : { rotate: 0 }
+                                    }
+                                    transition={
+                                      state === "cancelling"
+                                        ? {
+                                            duration: 0.7,
+                                            ease: "linear",
+                                            repeat: Infinity,
+                                          }
+                                        : { duration: 0 }
+                                    }
+                                    className={cn(
+                                      "col-start-1 row-start-1 size-3.5 transition-opacity duration-150",
+                                      state === "cancelling"
+                                        ? "opacity-100"
+                                        : "opacity-0",
+                                    )}
+                                  >
+                                    <circle
+                                      cx="8"
+                                      cy="8"
+                                      r="6"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeOpacity={0.3}
+                                      strokeWidth={2}
+                                    />
+                                    <path
+                                      d="M8 2a6 6 0 0 1 6 6"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth={2}
+                                      strokeLinecap="round"
+                                    />
+                                  </motion.svg>
+                                </button>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </motion.div>
+                      </motion.li>
+                    );
+                  })}
+                </AnimatePresence>
               </ul>
             )}
           </motion.div>

@@ -1,5 +1,6 @@
 import { createElement, type ReactNode } from "react";
 import { MotionIcon } from "@/components/Description/icons";
+import { isReleased } from "@/lib/flags";
 
 export type Dependency = {
   name: string;
@@ -80,7 +81,7 @@ export const PANEL_INFO = {
   ],
 } as const;
 
-export const components: ComponentItem[] = [
+const allComponents: ComponentItem[] = [
   {
     name: "Folder component",
     href: "/components/foldercomponent",
@@ -1401,7 +1402,7 @@ export function Demo() {
       { name: "lucide-react" },
     ],
     interaction:
-      "Hover or focus a renewal day and a card shows what renews and what it costs; move to another day and the card glides over to it. Click a day and its tile grows into a sheet the size of the calendar, listing every renewal that day; the close button or Escape shrinks it back into the tile. The arrows step between months, sliding the grid and rolling the title the way you moved. When selection is on, clicking a day also rings it.",
+      "Hover or focus a renewal day and a card shows what renews and what it costs; move to another day and the card glides over to it. Click a day and its tile grows into a sheet the size of the calendar, listing every renewal that day; the close button or Escape shrinks it back into the tile. With cancelling on, each renewal has a Cancel button that turns the row into a confirmation; confirm and it shows a spinner until the request settles, or press Keep or Escape to back out. The arrows step between months, sliding the grid and rolling the title the way you moved. When selection is on, clicking a day also rings it.",
     props: [
       {
         name: "subscriptions",
@@ -1466,6 +1467,12 @@ export function Demo() {
           "Fires on every day click, whether or not selection is on.",
       },
       {
+        name: "onCancel",
+        type: "(subscription: Subscription, date: Date) => void | Promise<unknown>",
+        description:
+          "Adds a Cancel button to each renewal in the day sheet. Return a promise to keep the row spinning until it settles; a rejection shows an error and lets the user retry. Drop the subscription from your list to remove its row, or keep it and the row stays struck through.",
+      },
+      {
         name: "summaryLabel",
         type: "ReactNode",
         description:
@@ -1522,6 +1529,111 @@ export function Demo() {
       summaryLabel="Monthly spend"
       summaryValue="€14.98"
     />
+  )
+}`,
+  },
+  {
+    name: "Orbit list",
+    href: "/components/orbitlist",
+    category: "display",
+    isNew: true,
+    registry: "orbit-list",
+    description:
+      "A list wrapped around a tuning dial that turns one item at a time, with a pointer that brings each one forward as it lands.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/orbit-list.tsx`,
+    dependencies: [
+      {
+        name: "motion",
+        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
+      },
+    ],
+    interaction:
+      "The dial turns on its own. The item that reaches the pointer brightens and slides forward, its tick lights up, and its meta fades in beside it. Hover or focus to pause. Drag, scroll, or use the arrow keys to spin it yourself, and flick to send it further; it always settles on an item. Home and End jump to the first and last item. Click any item to bring it to the pointer. The pointer leans against the spin and swings back when it stops.",
+    props: [
+      {
+        name: "items",
+        type: "(string | OrbitListItem)[]",
+        required: true,
+        description:
+          "The entries around the wheel. Each is a label, or an object with a label, an optional id and optional meta shown beside it when it lands. Short lists repeat to fill the arc.",
+      },
+      {
+        name: "value",
+        type: "number",
+        description:
+          "Index of the item at the pointer. Pass it with onValueChange to control the dial yourself.",
+      },
+      {
+        name: "defaultValue",
+        type: "number",
+        default: "0",
+        description: "Starting index when uncontrolled.",
+      },
+      {
+        name: "onValueChange",
+        type: "(index: number) => void",
+        description:
+          "Fires with the index of the item the wheel is settling on.",
+      },
+      {
+        name: "autoPlay",
+        type: "boolean",
+        default: "true",
+        description:
+          "Turns the wheel by one item every interval. Off when the user prefers reduced motion.",
+      },
+      {
+        name: "interval",
+        type: "number",
+        default: "2400",
+        description: "Milliseconds between automatic turns.",
+      },
+      {
+        name: "itemHeight",
+        type: "number",
+        default: "23",
+        description:
+          "Spacing between items along the arc, in pixels. The pointer and ticks scale with it, so pair it with your font size.",
+      },
+      {
+        name: "radius",
+        type: "number",
+        default: "490",
+        description:
+          "Radius of the wheel in pixels. Smaller values curve the list harder.",
+      },
+      {
+        name: "shift",
+        type: "number",
+        default: "48",
+        description: "How far the landed item slides out, in pixels.",
+      },
+      {
+        name: "accent",
+        type: "string",
+        default: '"#fc4c01"',
+        description: "Color of the pointer, the active tick and the meta.",
+      },
+      {
+        name: "className",
+        type: "string",
+        description:
+          "Extra classes for the 440px tall wrapper; set a height or text size here. Any other div prop goes to it as well.",
+      },
+    ],
+    usage: `import { OrbitList } from "@/components/ui/orbit-list"
+
+const cities = [
+  { label: "Auckland, New Zealand", meta: "09:41" },
+  { label: "Sydney, Australia", meta: "07:41" },
+  { label: "New York, USA", meta: "15:41" },
+  { label: "Berlin, Germany", meta: "21:41" },
+  { label: "Tokyo, Japan", meta: "05:41" },
+]
+
+export function Demo() {
+  return (
+    <OrbitList items={cities} aria-label="World clocks" className="h-[520px]" />
   )
 }`,
   },
@@ -3249,6 +3361,12 @@ export function Toolbar() {
   },
 ];
 
+export const components = allComponents.filter((c) => isReleased(c.href));
+
+// unreleased pages stay reachable by url in dev so they can still be worked on
+const reachableComponents =
+  process.env.NODE_ENV === "development" ? allComponents : components;
+
 export type PackageManager = "npm" | "pnpm" | "yarn" | "bun";
 
 const PM_EXECUTORS: Record<PackageManager, string> = {
@@ -3297,7 +3415,7 @@ export const gallerySections: ComponentSection[] = [
 ].filter((section) => section.items.length > 0);
 
 export function activeComponent(pathname: string): ComponentItem | undefined {
-  return components.find((c) => c.href === pathname);
+  return reachableComponents.find((c) => c.href === pathname);
 }
 
 export function registryComponent(name: string): ComponentItem | undefined {

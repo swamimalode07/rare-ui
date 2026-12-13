@@ -87,20 +87,19 @@ const euro = new Intl.NumberFormat("en-IE", {
   currency: "EUR",
 });
 
-const total = euro.format(PLANS.reduce((sum, plan) => sum + plan.amount, 0));
-
 export default function SubscriptionCalendarPage() {
   const [month, setMonth] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
+  const [plans, setPlans] = useState(PLANS);
 
   const lastDay = new Date(
     month.getFullYear(),
     month.getMonth() + 1,
     0,
   ).getDate();
-  const subscriptions: Subscription[] = PLANS.map((plan) => ({
+  const subscriptions: Subscription[] = plans.map((plan) => ({
     id: plan.name,
     // a renewal on the 30th lands on the last day of shorter months
     date: new Date(
@@ -113,6 +112,7 @@ export default function SubscriptionCalendarPage() {
     icon: plan.icon,
     color: plan.color,
   }));
+  const total = plans.reduce((sum, plan) => sum + plan.amount, 0);
 
   return (
     <div className="relative flex h-full items-center justify-center px-6">
@@ -120,8 +120,17 @@ export default function SubscriptionCalendarPage() {
         subscriptions={subscriptions}
         month={month}
         onMonthChange={setMonth}
+        onCancel={async (subscription) => {
+          // stands in for the request to your billing api
+          const { promise, resolve } = Promise.withResolvers<void>();
+          setTimeout(resolve, 900);
+          await promise;
+          setPlans((current) =>
+            current.filter((plan) => plan.name !== subscription.id),
+          );
+        }}
         summaryLabel="Monthly spend"
-        summaryValue={total}
+        summaryValue={euro.format(total)}
       />
     </div>
   );
