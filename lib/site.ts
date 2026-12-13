@@ -17,3 +17,5 @@ export const HALLOWEEN_LOGO_ENABLED = true;
 export const HALLOWEEN_WEBS_ENABLED = true;
 export const DIWALI_LOGO_ENABLED = true;
 export const DIWALI_LIGHTS_ENABLED = true;
+export const CHRISTMAS_LOGO_ENABLED = true;
+export const CHRISTMAS_SNOW_ENABLED = true;
