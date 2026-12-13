@@ -1,13 +1,24 @@
 import { NextResponse } from "next/server";
 import type { NextFetchEvent, NextRequest } from "next/server";
+import { isReleased } from "@/lib/flags";
 import { installerId, trackInstall } from "@/lib/installs";
 
 export const config = {
-  matcher: "/r/:path*",
+  matcher: ["/r/:path*", "/components/:slug"],
 };
 
 export function proxy(request: NextRequest, event: NextFetchEvent) {
-  const component = requestedComponent(request.nextUrl.pathname);
+  const { pathname } = request.nextUrl;
+
+  if (pathname.startsWith("/components/")) {
+    if (process.env.NODE_ENV === "development" || isReleased(pathname)) {
+      return NextResponse.next();
+    }
+    // the catch-all slug page renders the docs not-found with a 404
+    return NextResponse.rewrite(new URL("/components/unreleased", request.url));
+  }
+
+  const component = requestedComponent(pathname);
   const agent = request.headers.get("user-agent") ?? "";
 
   // the cli names itself; browsers and crawlers hit the same urls and are not installs

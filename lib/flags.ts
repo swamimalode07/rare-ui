@@ -1,0 +1,10 @@
+// flip a component to true to ship it; while false it is left out of every listing and its page 404s in production
+export const COMPONENT_FLAGS: Record<string, boolean> = {
+  "/components/orbitlist": false,
+  "/components/subscriptioncalendar": false,
+  "/components/waitlistenvelope": false,
+};
+
+export function isReleased(href: string) {
+  return COMPONENT_FLAGS[href] !== false;
+}

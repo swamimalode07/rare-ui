@@ -204,6 +204,34 @@
       ]
     },
     {
+      "name": "subscription-calendar",
+      "type": "registry:ui",
+      "title": "Subscription Calendar",
+      "description": "A month calendar that marks each renewal day with the service's logo and a colored dot, with a card listing what renews on hover.",
+      "dependencies": ["motion", "lucide-react"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "components/ui/subscription-calendar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "orbit-list",
+      "type": "registry:ui",
+      "title": "Orbit List",
+      "description": "A list wrapped around a tuning dial that turns one item at a time, with a pointer that brings each one forward as it lands.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "components/ui/orbit-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
