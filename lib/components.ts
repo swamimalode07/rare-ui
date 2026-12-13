@@ -1401,7 +1401,7 @@ export function Demo() {
       { name: "lucide-react" },
     ],
     interaction:
-      "Hover or focus a renewal day and a card shows what renews and what it costs; move to another day and the card glides over to it. On touch, tap the day instead. Escape closes it. The arrows step between months, sliding the grid and rolling the title the way you moved. When selection is on, clicking a day rings it.",
+      "Hover or focus a renewal day and a card shows what renews and what it costs; move to another day and the card glides over to it. Click a day and its tile grows into a sheet the size of the calendar, listing every renewal that day; the close button or Escape shrinks it back into the tile. The arrows step between months, sliding the grid and rolling the title the way you moved. When selection is on, clicking a day also rings it.",
     props: [
       {
         name: "subscriptions",
@@ -1427,6 +1427,13 @@ export function Demo() {
         type: "(month: Date) => void",
         description:
           "Fires with the first day of the new month when an arrow is pressed.",
+      },
+      {
+        name: "expandOnClick",
+        type: "boolean",
+        default: "true",
+        description:
+          "Clicking a day grows it into a full-size sheet. Turn it off to keep clicks for selection and onDayClick only; taps on touch then open the hover card instead.",
       },
       {
         name: "selectable",
