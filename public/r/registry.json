@@ -232,6 +232,21 @@
       ]
     },
     {
+      "name": "glow-orb",
+      "type": "registry:ui",
+      "title": "Glow Orb",
+      "description": "A white voice orb with a warm, grainy glow that blooms out from behind its edge as it idles, listens, thinks and speaks.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/glow-orb.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
