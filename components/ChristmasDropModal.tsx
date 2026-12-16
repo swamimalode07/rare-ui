@@ -25,55 +25,20 @@ const DELAY = 1_200;
 const EVERY_LOAD = process.env.NODE_ENV === "development";
 // the shake doubles as the loader, so it runs long enough to read as one before the pop
 const SHAKE_MS = 1_100;
-// long enough to watch the box tear and the confetti land before the page changes
+// long enough to watch the box tear apart before the page changes
 const POP_MS = 900;
 
 const PANEL = { type: "spring", stiffness: 380, damping: 30 } as const;
 
 // one jagged rip down the middle, shared by both halves so they meet without a seam
-const TEAR = Array.from({ length: 13 }, (_, i) => {
-  const x = i === 0 || i === 12 ? 50 : i % 2 ? 45 : 55;
-  return `${x}% ${(i / 12) * 100}%`;
+const TEAR = Array.from({ length: 19 }, (_, i) => {
+  const x = i === 0 || i === 18 ? 50 : i % 2 ? 46.5 : 53.5;
+  return `${x}% ${(i / 18) * 100}%`;
 });
 const LEFT_CLIP = `polygon(0 0, ${TEAR.join(", ")}, 0 100%)`;
 const RIGHT_CLIP = `polygon(100% 0, ${TEAR.join(", ")}, 100% 100%)`;
-const BURST_DELAY = 0.14;
+const TEAR_DELAY = 0.05;
 const SNAP = [0.2, 0.8, 0.3, 1] as const;
-
-// a fixed pseudo-random spread, so the burst looks scattered but never changes between renders
-const scatter = (seed: number) => {
-  const v = Math.sin(seed * 12.9898) * 43758.5453;
-  return v - Math.floor(v);
-};
-
-type FleckKind = "snow" | "sparkle" | "paper";
-
-// mostly thrown upward out of the tear, then pulled down as they fade
-const FLECKS = Array.from({ length: 24 }, (_, i) => {
-  const kind: FleckKind =
-    i % 3 === 0 ? "sparkle" : i % 3 === 1 ? "paper" : "snow";
-  const angle = -Math.PI / 2 + (scatter(i + 1) - 0.5) * Math.PI * 1.5;
-  const distance = 70 + scatter(i + 7) * 90;
-  return {
-    kind,
-    x: Math.cos(angle) * distance,
-    y: Math.sin(angle) * distance,
-    fall: 40 + scatter(i + 13) * 50,
-    spin: (scatter(i + 19) - 0.5) * 540,
-    size: kind === "paper" ? 5 + scatter(i + 3) * 3 : 4 + scatter(i + 5) * 4,
-    color: kind === "paper" ? (i % 2 ? "#c8102e" : "#e8b84a") : undefined,
-    duration: 0.95 + scatter(i + 23) * 0.35,
-  };
-});
-
-const Sparkle = ({ size }: { size: number }) => (
-  <svg viewBox="0 0 10 10" width={size * 1.8} height={size * 1.8} aria-hidden>
-    <path
-      d="M5 0 C5.4 3.6 6.4 4.6 10 5 C6.4 5.4 5.4 6.4 5 10 C4.6 6.4 3.6 5.4 0 5 C3.6 4.6 4.6 3.6 5 0 Z"
-      fill="#f3c55a"
-    />
-  </svg>
-);
 
 type Phase = "wrapped" | "shaking" | "popping";
 
@@ -94,15 +59,9 @@ const GIFT_MOTION: Record<
     animate: { rotate: [0, -8, 7, -6, 6, -4, 0], y: [0, -5, 0, -4, 0, -2, 0] },
     transition: { duration: 0.5, ease: "easeInOut", repeat: Infinity },
   },
-  // a quick squash, as if the wrapping is about to give
   popping: {
-    animate: {
-      scaleX: [1, 1.1, 0.98, 1],
-      scaleY: [1, 0.86, 1.04, 1],
-      rotate: 0,
-      y: 0,
-    },
-    transition: { duration: 0.26, ease: "easeOut" },
+    animate: { rotate: 0, y: 0 },
+    transition: { duration: 0.15, ease: "easeOut" },
   },
 };
 
@@ -280,21 +239,20 @@ export function ChristmasDropModal() {
                         phase !== "popping"
                           ? { x: 0, y: 0, rotate: 0, opacity: 1 }
                           : {
-                              x: [0, side * 6, side * 70],
-                              y: [0, -4, 46],
-                              rotate: [0, side * 3, side * 26],
-                              opacity: [1, 1, 0],
+                              x: [0, side * 3, side * 16],
+                              rotate: [0, side * 4, side * 22],
+                              opacity: [1, 1, 1, 0],
                             }
                       }
                       transition={{
-                        duration: 0.75,
+                        duration: 0.7,
                         ease: SNAP,
-                        delay: BURST_DELAY,
-                        times: [0, 0.15, 1],
+                        delay: TEAR_DELAY,
+                        times: [0, 0.3, 1],
                         opacity: {
-                          duration: 0.75,
-                          delay: BURST_DELAY,
-                          times: [0, 0.55, 1],
+                          duration: 0.8,
+                          delay: TEAR_DELAY,
+                          times: [0, 0.5, 0.75, 1],
                         },
                       }}
                       style={{
@@ -314,83 +272,6 @@ export function ChristmasDropModal() {
                   ))}
                 </span>
               </motion.span>
-
-              {phase === "popping" && (
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute left-1/2 top-[45%]"
-                >
-                  <motion.span
-                    className="absolute -left-24 -top-24 size-48 rounded-full bg-[radial-gradient(circle,rgba(255,236,190,0.95),rgba(255,200,110,0.35)_40%,transparent_70%)]"
-                    initial={{ scale: 0.3, opacity: 0 }}
-                    animate={{ scale: 1.5, opacity: [0, 1, 0] }}
-                    transition={{
-                      duration: 0.6,
-                      ease: "easeOut",
-                      delay: BURST_DELAY,
-                    }}
-                  />
-                  <motion.span
-                    className="absolute -left-14 -top-14 size-28 rounded-full border-2 border-[#f3c55a]/70"
-                    initial={{ scale: 0.3, opacity: 0.9 }}
-                    animate={{ scale: 2.2, opacity: 0 }}
-                    transition={{
-                      duration: 0.65,
-                      ease: SNAP,
-                      delay: BURST_DELAY + 0.04,
-                    }}
-                  />
-                  {FLECKS.map((fleck, i) => (
-                    <motion.span
-                      key={i}
-                      className="absolute -translate-x-1/2 -translate-y-1/2"
-                      initial={{
-                        x: 0,
-                        y: 0,
-                        opacity: 0,
-                        rotate: 0,
-                        scale: 0.4,
-                      }}
-                      animate={{
-                        x: [0, fleck.x, fleck.x * 1.15],
-                        y: [0, fleck.y, fleck.y + fleck.fall],
-                        rotate: [0, fleck.spin * 0.6, fleck.spin],
-                        opacity: [0, 1, 1, 0],
-                        scale: [0.4, 1, 0.9],
-                      }}
-                      transition={{
-                        duration: fleck.duration,
-                        delay: BURST_DELAY + 0.02,
-                        ease: "easeOut",
-                        times: [0, 0.45, 1],
-                        opacity: {
-                          duration: fleck.duration,
-                          delay: BURST_DELAY + 0.02,
-                          times: [0, 0.1, 0.65, 1],
-                        },
-                      }}
-                    >
-                      {fleck.kind === "sparkle" ? (
-                        <Sparkle size={fleck.size} />
-                      ) : fleck.kind === "paper" ? (
-                        <span
-                          className="block rounded-[1px]"
-                          style={{
-                            width: fleck.size * 0.6,
-                            height: fleck.size * 1.4,
-                            background: fleck.color,
-                          }}
-                        />
-                      ) : (
-                        <span
-                          className="block rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.9)] ring-1 ring-black/5"
-                          style={{ width: fleck.size, height: fleck.size }}
-                        />
-                      )}
-                    </motion.span>
-                  ))}
-                </span>
-              )}
             </button>
 
             <motion.div
