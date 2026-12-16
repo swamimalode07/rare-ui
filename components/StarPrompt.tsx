@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Squircle } from "@squircle-js/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { GithubLogo, RareuiLogo, XLogo } from "@/components/logos";
+import { DROP_SHOWING_KEY } from "@/components/ChristmasDropModal";
 import { SITE_REPO } from "@/lib/site";
 import { TIERS_HREF } from "@/lib/sponsors";
 
@@ -48,6 +49,7 @@ export function StarPrompt({ monthlyViews }: { monthlyViews: string }) {
     const shown = readShown();
     if (shown.count >= MAX_SHOWS || Date.now() - shown.last < GAP) return;
     const timer = setTimeout(() => {
+      if (sessionStorage.getItem(DROP_SHOWING_KEY)) return;
       localStorage.setItem(
         SHOWN_KEY,
         JSON.stringify({ count: shown.count + 1, last: Date.now() }),

@@ -2,50 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Squircle } from "@squircle-js/react";
 import { motion, useReducedMotion } from "motion/react";
-import useMeasure from "react-use-measure";
 import CopyButton from "@/components/CopyButton";
+import StretchSquircleBg, {
+  STRETCH_SIDE_SHIFT as SIDE_SHIFT,
+  STRETCH_SPRING as spring,
+} from "@/components/StretchSquircleBg";
 import { REGISTRY_REPO } from "@/lib/components";
-import { cn } from "@/lib/utils";
 
 const INSTALL_COMMAND = `npx shadcn@latest add ${REGISTRY_REPO}/fluid-orb`;
-
-const spring = { type: "spring", stiffness: 300, damping: 22 } as const;
-
-const GROW_PX = 18;
-const SIDE_SHIFT = GROW_PX / 2;
-
-function StretchSquircleBg({
-  hovered,
-  className,
-  bgClassName,
-}: {
-  hovered: boolean;
-  className?: string;
-  bgClassName: string;
-}) {
-  const reduceMotion = useReducedMotion();
-  const [ref, bounds] = useMeasure();
-  const scaleX =
-    hovered && !reduceMotion && bounds.width > 0
-      ? (bounds.width + GROW_PX) / bounds.width
-      : 1;
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={false}
-      animate={{ scaleX }}
-      transition={spring}
-      className={cn("absolute inset-0", className)}
-    >
-      <Squircle asChild cornerRadius={16} cornerSmoothing={1}>
-        <div className={cn("size-full", bgClassName)} />
-      </Squircle>
-    </motion.div>
-  );
-}
 
 export default function HeroCta() {
   const reduceMotion = useReducedMotion();

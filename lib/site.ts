@@ -20,3 +20,4 @@ export const DIWALI_LIGHTS_ENABLED = true;
 export const CHRISTMAS_LOGO_ENABLED = true;
 export const CHRISTMAS_SNOW_ENABLED = true;
 export const CHRISTMAS_SNOWFALL_ENABLED = true;
+export const CHRISTMAS_DROP_MODAL_ENABLED = true;
