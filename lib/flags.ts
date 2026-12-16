@@ -3,6 +3,7 @@ export const COMPONENT_FLAGS: Record<string, boolean> = {
   "/components/orbitlist": true,
   "/components/subscriptioncalendar": true,
   "/components/waitlistenvelope": true,
+  "/components/gloworb": true,
 };
 
 export function isReleased(href: string) {

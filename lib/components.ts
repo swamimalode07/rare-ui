@@ -1638,6 +1638,88 @@ export function Demo() {
 }`,
   },
   {
+    name: "Glow Orb",
+    href: "/components/gloworb",
+    category: "ai",
+    isNew: true,
+    registry: "glow-orb",
+    description:
+      "A white voice orb with a warm, grainy glow that blooms out from behind its edge as it idles, listens, thinks and speaks.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/glow-orb.tsx`,
+    interaction:
+      "Use the controls to switch states. Idle breathes softly. Listening pushes the glow out unevenly with the voice. Thinking gathers the colors into one bright arc that sweeps around the orb. Speaking pulses the glow evenly all round and the orb beats with each syllable. Every change blends smoothly from wherever the glow is.",
+    props: [
+      {
+        name: "state",
+        type: '"idle" | "listening" | "thinking" | "speaking"',
+        default: '"idle"',
+        options: ["idle", "listening", "thinking", "speaking"],
+        description: "Which animation the orb plays.",
+      },
+      {
+        name: "level",
+        type: "number",
+        description:
+          "How far the glow blooms while listening or speaking, 0 to 1. Pass your mic or audio level; without it a built-in envelope plays.",
+      },
+      {
+        name: "size",
+        type: "number",
+        default: "200",
+        description:
+          "Diameter of the white orb in pixels. The glow spreads past it, so leave room around it.",
+      },
+      {
+        name: "colors",
+        type: "string[]",
+        default: '["#ff9a2e", "#ffe83d", "#ff5fb4"]',
+        description:
+          "The glow colors, one drifting lobe each, starting at the top left and going clockwise.",
+      },
+      {
+        name: "rim",
+        type: "string",
+        default: '"#ff5a0a"',
+        description: "Color of the tight ring hugging the orb's edge.",
+      },
+      {
+        name: "labels",
+        type: "Partial<Record<GlowOrbState, string>>",
+        description: "Text announced to screen readers for each state.",
+      },
+      {
+        name: "children",
+        type: "ReactNode",
+        description: "Content centered on the orb, such as an icon.",
+      },
+      {
+        name: "className",
+        type: "string",
+        description:
+          'Extra classes merged onto the root element (data-slot="glow-orb").',
+      },
+    ],
+    usage: `"use client"
+
+import { useState } from "react"
+import { GlowOrb, type GlowOrbState } from "@/components/ui/glow-orb"
+
+export function Demo() {
+  const [state, setState] = useState<GlowOrbState>("idle")
+
+  return (
+    <GlowOrb
+      state={state}
+      onClick={() => setState(state === "idle" ? "listening" : "idle")}
+      className="cursor-pointer"
+    />
+  )
+}
+
+// drive the bloom from your own audio level, 0 to 1
+// <GlowOrb state="speaking" level={level} />`,
+  },
+  {
     name: "GitHub activity",
     href: "/components/githubactivity",
     category: "display",
