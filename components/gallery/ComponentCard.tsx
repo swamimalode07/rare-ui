@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import type { ComponentItem } from "@/lib/components";
 import { cn } from "@/lib/utils";
+import ChristmasPill from "./ChristmasPill";
 import PreviewFallback from "./PreviewFallback";
 import PreviewVideo from "./PreviewVideo";
 
@@ -68,17 +69,15 @@ export default function ComponentCard({
         ) : (
           <PreviewFallback />
         )}
+        {item.isNew && (
+          <ChristmasPill className="pointer-events-none absolute right-3 top-3 z-10" />
+        )}
       </div>
 
       <div className="flex items-center justify-between gap-3 px-3 pb-1 pt-2">
         <div className="min-w-0">
           <h3 className="flex items-center gap-2 font-runde text-base font-semibold tracking-tight">
             {item.name}
-            {item.isNew && (
-              <span className="rounded-full bg-[#FC4C01]/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[#FC4C01]">
-                New
-              </span>
-            )}
           </h3>
           {/* {item.description && (
             <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
