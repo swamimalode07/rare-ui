@@ -1392,7 +1392,7 @@ export function Demo() {
     isNew: true,
     registry: "subscription-calendar",
     description:
-      "A month calendar that marks each renewal day with the service's logo and a colored dot, with a card listing what renews on hover.",
+      "A month calendar that marks each renewal day with the service's logo and a colored dot, and opens a sheet listing what renews on that day.",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/subscription-calendar.tsx`,
     dependencies: [
       {
@@ -1402,7 +1402,7 @@ export function Demo() {
       { name: "lucide-react" },
     ],
     interaction:
-      "Hover or focus a renewal day and a card shows what renews and what it costs; move to another day and the card glides over to it. Click a day and its tile grows into a sheet the size of the calendar, listing every renewal that day; the close button or Escape shrinks it back into the tile. With cancelling on, each renewal has a Cancel button that turns the row into a confirmation; confirm and it shows a spinner until the request settles, or press Keep or Escape to back out. The arrows step between months, sliding the grid and rolling the title the way you moved. When selection is on, clicking a day also rings it.",
+      "Click a day and a sheet the size of the calendar fades in from it, listing every renewal that day; the close button or Escape fades it away. With cancelling on, each renewal has a Cancel button that turns the row into a confirmation; confirm and it shows a spinner until the request settles, or press Keep or Escape to back out. The arrows step between months, sliding the grid and rolling the title the way you moved. When selection is on, clicking a day also rings it.",
     props: [
       {
         name: "subscriptions",
@@ -1434,7 +1434,7 @@ export function Demo() {
         type: "boolean",
         default: "true",
         description:
-          "Clicking a day grows it into a full-size sheet. Turn it off to keep clicks for selection and onDayClick only; taps on touch then open the hover card instead.",
+          "Clicking a day opens a full-size sheet listing its renewals. Turn it off to keep clicks for selection and onDayClick only.",
       },
       {
         name: "selectable",

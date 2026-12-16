@@ -207,7 +207,7 @@
       "name": "subscription-calendar",
       "type": "registry:ui",
       "title": "Subscription Calendar",
-      "description": "A month calendar that marks each renewal day with the service's logo and a colored dot, with a card listing what renews on hover.",
+      "description": "A month calendar that marks each renewal day with the service's logo and a colored dot, and opens a sheet listing what renews on that day.",
       "dependencies": ["motion", "lucide-react"],
       "registryDependencies": ["utils"],
       "files": [
