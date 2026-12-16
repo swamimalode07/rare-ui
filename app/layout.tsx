@@ -3,6 +3,7 @@ import { Inter, Geist_Mono, Cal_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import { ThemeProvider } from "@/components/theme-provider";
 import { StarPrompt } from "@/components/StarPrompt";
+import { ChristmasDropModal } from "@/components/ChristmasDropModal";
 import { fetchPageviews } from "@/lib/databuddy";
 import { formatViews, MONTHLY_PAGEVIEWS } from "@/lib/sponsors";
 import { CommandMenuLoader } from "@/components/CommandMenuLoader";
@@ -142,6 +143,7 @@ export default async function RootLayout({
           <StarPrompt
             monthlyViews={formatViews(pageviews.lastMonth, MONTHLY_PAGEVIEWS)}
           />
+          <ChristmasDropModal />
           <CommandMenuLoader />
           <Databuddy
             clientId={process.env.NEXT_PUBLIC_DATABUDDY_CLIENT_ID!}
