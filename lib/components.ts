@@ -1394,6 +1394,7 @@ export function Demo() {
     description:
       "A month calendar that marks each renewal day with the service's logo and a colored dot, and opens a sheet listing what renews on that day.",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/subscription-calendar.tsx`,
+    preview: "/componentdemos/subcalendar.mp4",
     dependencies: [
       {
         name: "motion",
@@ -1541,6 +1542,7 @@ export function Demo() {
     description:
       "A list wrapped around a tuning dial that turns one item at a time, with a pointer that brings each one forward as it lands.",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/orbit-list.tsx`,
+    preview: "/componentdemos/timeroller.mp4",
     dependencies: [
       {
         name: "motion",
@@ -1646,6 +1648,7 @@ export function Demo() {
     description:
       "A white voice orb with a warm, grainy glow that blooms out from behind its edge as it idles, listens, thinks and speaks.",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/glow-orb.tsx`,
+    preview: "/componentdemos/gloworb.mp4",
     interaction:
       "Use the controls to switch states. Idle breathes softly. Listening pushes the glow out unevenly with the voice. Thinking gathers the colors into one bright arc that sweeps around the orb. Speaking pulses the glow evenly all round and the orb beats with each syllable. Every change blends smoothly from wherever the glow is.",
     props: [
@@ -2898,7 +2901,6 @@ export function Demo() {
     name: "Web Search",
     href: "/components/websearch",
     category: "ai",
-    isNew: true,
     registry: "web-search",
     description:
       "The sources behind an AI answer, shown as a search pill, source cards, a streaming answer, and inline citations.",
@@ -3374,7 +3376,6 @@ export function Reply({ text, done, onRetry }: { text: string; done: boolean; on
     name: "Model Picker",
     href: "/components/modelpicker",
     category: "ai",
-    isNew: true,
     registry: "model-picker",
     description:
       "A model switcher for AI chat inputs that unfolds out of its own pill into a searchable list.",
@@ -3485,8 +3486,8 @@ export const gallerySections: ComponentSection[] = [
       .reverse()
       .sort(
         (a, b) =>
-          Number(b.href === "/components/toast") -
-          Number(a.href === "/components/toast"),
+          Number(b.href === "/components/waitlistenvelope") -
+          Number(a.href === "/components/waitlistenvelope"),
       ),
   },
   ...CATEGORY_ORDER.map((id) => ({

@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { OrbitList, type OrbitListItem } from "@/components/ui/orbit-list";
+import { useIsMobile } from "@/lib/use-media-query";
 
 const CITIES = [
   { label: "Auckland, New Zealand", zone: "Pacific/Auckland" },
@@ -35,6 +36,7 @@ const subscribe = (tick: () => void) => {
 };
 
 export default function OrbitListPage() {
+  const isMobile = useIsMobile();
   // null on the server so the clocks never disagree with hydration
   const minute = useSyncExternalStore(
     subscribe,
@@ -43,19 +45,24 @@ export default function OrbitListPage() {
   );
 
   const items: OrbitListItem[] = CITIES.map((city, i) => ({
-    label: city.label,
+    // a phone is too narrow for the country and the time side by side
+    label: isMobile ? city.label.split(",")[0] : city.label,
     meta: minute === null ? undefined : CLOCKS[i].format(minute * 60000),
   }));
 
   return (
-    <div className="flex h-full items-center justify-center px-6">
+    <div className="flex h-full items-center justify-center px-3 md:px-6">
       <OrbitList
         items={items}
         aria-label="World clocks"
-        itemHeight={37}
-        radius={790}
-        shift={78}
-        className="h-[min(760px,88vh)] max-w-[820px] text-[32px]"
+        itemHeight={isMobile ? 24 : 37}
+        radius={isMobile ? 900 : 790}
+        shift={isMobile ? 18 : 78}
+        className={
+          isMobile
+            ? "h-[min(520px,70vh)] text-[18px]"
+            : "h-[min(760px,88vh)] max-w-[820px] text-[32px]"
+        }
       />
     </div>
   );

@@ -14,7 +14,7 @@ import {
 } from "@/lib/components";
 import { cn } from "@/lib/utils";
 import { OPEN_EVENT, SearchIcon } from "./CommandMenuTrigger";
-
+import ChristmasPill from "./gallery/ChristmasPill";
 
 // card radius = field radius + padding, so the corners stay concentric
 const PADDING = 8;
@@ -25,7 +25,6 @@ const FADE = 28;
 const VIDEO_DELAY = 150;
 
 const spring = { type: "spring", stiffness: 420, damping: 32 } as const;
-
 
 const rankCategory = (item: ComponentItem) => {
   const index = CATEGORY_ORDER.indexOf(item.category);
@@ -133,11 +132,7 @@ const Preview = ({ item }: { item: ComponentItem }) => {
       <div className="mt-3.5 shrink-0 px-1 pb-1">
         <h3 className="flex items-center gap-2 text-[15px] font-semibold leading-5 tracking-[-0.01em] text-black dark:text-white">
           {item.name}
-          {item.isNew && (
-            <span className="rounded-full bg-[#FC4C01]/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[#FC4C01]">
-              New
-            </span>
-          )}
+          {item.isNew && <ChristmasPill />}
         </h3>
         {item.description && (
           <p className="mt-1 line-clamp-3 text-[13px] font-medium leading-[18px] text-[#868593]">
