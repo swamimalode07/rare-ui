@@ -17,7 +17,8 @@ import { CHRISTMAS_DROP_MODAL_ENABLED } from "@/lib/site";
 
 // read by the star prompt so the two never stack on the same visit
 export const DROP_SHOWING_KEY = "rareui:christmas-drop-showing";
-const SEEN_KEY = "rareui:christmas-drop-2026-seen";
+const SEEN_KEY = "rareui:christmas-drop-2026-shown";
+const MAX_SHOWS = 2;
 const DROP_HREF = "/components#new";
 const DELAY = 1_200;
 // shows on every load while developing, so it can be tested without clearing storage
@@ -119,10 +120,11 @@ export function ChristmasDropModal() {
 
   useEffect(() => {
     if (!show || onSponsors) return;
-    if (!EVERY_LOAD && localStorage.getItem(SEEN_KEY)) return;
+    const shown = Number(localStorage.getItem(SEEN_KEY)) || 0;
+    if (!EVERY_LOAD && shown >= MAX_SHOWS) return;
     sessionStorage.setItem(DROP_SHOWING_KEY, "1");
     const timer = setTimeout(() => {
-      localStorage.setItem(SEEN_KEY, "1");
+      localStorage.setItem(SEEN_KEY, String(shown + 1));
       returnFocus.current = document.activeElement as HTMLElement | null;
       setOpen(true);
     }, DELAY);
