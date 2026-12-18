@@ -221,7 +221,6 @@ export function ChristmasDropModal() {
                 className="absolute bottom-6 h-5 w-36 rounded-[50%] bg-black/20 blur-md dark:bg-black/60"
               />
               <motion.span
-                key={phase}
                 className="relative block"
                 animate={reduceMotion ? undefined : gift.animate}
                 transition={gift.transition}
