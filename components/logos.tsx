@@ -110,6 +110,23 @@ export function XLogo({ className }: LogoProps) {
   );
 }
 
+export function BuyMeACoffeeLogo({ className }: LogoProps) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="66 66 380 380" fill="none" className={className}>
+      <rect x="66" y="66" width="380" height="380" rx="72" fill="#FFDD00" />
+      <path
+        d="M194 266c57 9 83-25 127-16l-13 128c-2 14-10 21-24 21h-52c-15 0-24-8-26-23Z"
+        fill="#fff"
+      />
+      <g stroke="#0D0C22" strokeWidth="18" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M298 131c-42 8-119 3-119-12 0-19 132-19 148-1 3 4 6 26 9 41" />
+        <path d="M170 161c52 10 118 10 168 0 12-2 16 5 19 22 3 14-3 20-16 23-53 11-120 11-170 0-13-3-18-9-15-23 3-16 5-24 14-22Z" />
+        <path d="m182 232 16 149c2 17 13 25 31 25 19 1 38 1 56 0 18 0 29-9 31-26l16-167" />
+      </g>
+    </svg>
+  );
+}
+
 export function ClaudeLogo({ className }: LogoProps) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className={className}>
@@ -162,6 +179,7 @@ export const LOGOS = {
   bun: BunLogo,
   github: GithubLogo,
   x: XLogo,
+  buymeacoffee: BuyMeACoffeeLogo,
   claude: ClaudeLogo,
   cursor: CursorLogo,
   vscode: VscodeLogo,

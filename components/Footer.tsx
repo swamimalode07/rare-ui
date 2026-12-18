@@ -1,10 +1,15 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { SUPPORT_EMAIL } from "@/lib/legal";
-import { SITE_URL } from "@/lib/site";
+import { BMC_URL, SITE_URL } from "@/lib/site";
 import { TIERS_HREF } from "@/lib/sponsors";
 import FluidWave from "./FluidWave";
-import { GithubLogo, XLogo, type LogoProps } from "./logos";
+import {
+  BuyMeACoffeeLogo,
+  GithubLogo,
+  XLogo,
+  type LogoProps,
+} from "./logos";
 import { FRIENDS } from "./sponsors/Friends";
 
 const GITHUB_URL = "https://github.com/swamimalode07/rare-ui";
@@ -27,6 +32,12 @@ const LINKS: FooterLink[] = [
   { label: "Pricing", href: TIERS_HREF },
   { label: "GitHub", href: GITHUB_URL, external: true, icon: GithubLogo },
   { label: "X / Twitter", href: X_URL, external: true, icon: XLogo },
+  {
+    label: "Buy me a coffee",
+    href: BMC_URL,
+    external: true,
+    icon: BuyMeACoffeeLogo,
+  },
 ];
 
 const UTILITY_LINKS = [

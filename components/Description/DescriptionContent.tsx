@@ -1,8 +1,10 @@
 "use client";
 
 import { type ComponentItem, PANEL_INFO } from "@/lib/components";
+import { BMC_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import CopyButton from "../CopyButton";
+import { BuyMeACoffeeLogo } from "../logos";
 import Tooltip from "../Tooltip";
 import PanelCode from "./PanelCode";
 import InstallCommand from "./InstallCommand";
@@ -144,6 +146,17 @@ export default function DescriptionContent({
               className="inline-flex size-8 items-center justify-center text-foreground/60 transition-colors hover:text-foreground"
             >
               <XIcon className="size-5" />
+            </a>
+          </Tooltip>
+          <Tooltip label="Buy me a coffee">
+            <a
+              href={BMC_URL}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Buy me a coffee"
+              className="inline-flex size-8 items-center justify-center"
+            >
+              <BuyMeACoffeeLogo className="size-5" />
             </a>
           </Tooltip>
         </div>
