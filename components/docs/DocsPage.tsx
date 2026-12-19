@@ -2,6 +2,9 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { DOCS, docByHref, type DocHref } from "@/lib/docs";
 
+const STEP =
+  "flex flex-col gap-1 rounded-2xl bg-card/60 px-5 py-4 transition-colors duration-150 ease-out hover:bg-card dark:bg-muted dark:hover:bg-[#1f1f1f]";
+
 export default function DocsPage({
   href,
   children,
@@ -29,10 +32,10 @@ export default function DocsPage({
 
       <nav
         aria-label="Previous and next page"
-        className="mt-16 flex justify-between gap-4 border-t border-foreground/10 pt-6 text-sm"
+        className="mt-16 grid grid-cols-2 gap-3 text-sm"
       >
         {previous ? (
-          <Link href={previous.href} className="flex flex-col gap-1">
+          <Link href={previous.href} className={STEP}>
             <span className="text-muted-foreground">Previous</span>
             <span className="font-medium">{previous.title}</span>
           </Link>
@@ -40,7 +43,7 @@ export default function DocsPage({
           <span />
         )}
         {next && (
-          <Link href={next.href} className="flex flex-col gap-1 text-right">
+          <Link href={next.href} className={`${STEP} text-right`}>
             <span className="text-muted-foreground">Next</span>
             <span className="font-medium">{next.title}</span>
           </Link>
