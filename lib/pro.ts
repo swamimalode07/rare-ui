@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { ComponentItem } from "@/lib/components";
 
 export type ProPlan = {
@@ -38,6 +39,10 @@ export const PRO_PLANS: ProPlan[] = [
 
 // pro stays hidden everywhere until both checkout links are set
 export const PRO_ENABLED = PRO_PLANS.every((plan) => plan.checkoutUrl);
+
+// a hidden page still sends its title and description, so those are withheld too
+export const proMetadata = (metadata: Metadata): Metadata =>
+  PRO_ENABLED ? metadata : {};
 
 export const PRO_KEY_STORAGE = "rareui-pro-key";
 export const SIGNED_IN_STORAGE = "rareui-signed-in";

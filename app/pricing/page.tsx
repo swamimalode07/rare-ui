@@ -1,20 +1,19 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
 import GooeyNavbar from "@/components/GooeyNavbar";
 import ProPricing from "@/components/pro/ProPricing";
 import { Faq, type FaqItem } from "@/components/ui/faq";
 import { fetchStarCount } from "@/lib/github";
-import { PRO_ENABLED } from "@/lib/pro";
+import { PRO_ENABLED, proMetadata } from "@/lib/pro";
 
 const DESCRIPTION =
   "Get every Rare UI Pro component, monthly or with one lifetime payment.";
 
-export const metadata: Metadata = {
+export const metadata = proMetadata({
   title: "Pricing",
   description: DESCRIPTION,
   alternates: { canonical: "/pricing" },
-};
+});
 
 const QUESTIONS: FaqItem[] = [
   {

@@ -1,14 +1,13 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import GooeyNavbar from "@/components/GooeyNavbar";
 import AccountPanel from "@/components/account/AccountPanel";
-import { PRO_ENABLED } from "@/lib/pro";
+import { PRO_ENABLED, proMetadata } from "@/lib/pro";
 
-export const metadata: Metadata = {
+export const metadata = proMetadata({
   title: "Account",
   description: "Your Rare UI plan, license key and billing.",
   robots: { index: false, follow: false },
-};
+});
 
 export default function AccountPage() {
   if (!PRO_ENABLED) notFound();

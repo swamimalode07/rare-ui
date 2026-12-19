@@ -1,14 +1,13 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import GooeyNavbar from "@/components/GooeyNavbar";
 import ConfirmSignIn from "@/components/account/ConfirmSignIn";
-import { PRO_ENABLED } from "@/lib/pro";
+import { PRO_ENABLED, proMetadata } from "@/lib/pro";
 
-export const metadata: Metadata = {
+export const metadata = proMetadata({
   title: "Finish signing in",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
-};
+});
 
 export default function ConfirmSignInPage() {
   if (!PRO_ENABLED) notFound();

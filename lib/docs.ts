@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { proMetadata } from "@/lib/pro";
 
 export const DOCS = [
   {
@@ -35,9 +36,9 @@ export const docByHref = (href: DocHref) =>
 
 export function docMetadata(href: DocHref): Metadata {
   const { title, description } = docByHref(href);
-  return {
+  return proMetadata({
     title: href === "/docs" ? "Docs" : `${title} | Docs`,
     description,
     alternates: { canonical: href },
-  };
+  });
 }

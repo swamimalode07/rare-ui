@@ -1,15 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import GooeyNavbar from "@/components/GooeyNavbar";
 import SignInForm from "@/components/account/SignInForm";
-import { PRO_ENABLED } from "@/lib/pro";
+import { PRO_ENABLED, proMetadata } from "@/lib/pro";
 
-export const metadata: Metadata = {
+export const metadata = proMetadata({
   title: "Sign in",
   description: "Sign in to Rare UI to get your Pro license key.",
   robots: { index: false, follow: false },
-};
+});
 
 export default async function SignInPage({
   searchParams,

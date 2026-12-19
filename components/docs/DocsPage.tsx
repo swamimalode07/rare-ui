@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { PRO_ENABLED } from "@/lib/pro";
 import { DOCS, docByHref, type DocHref } from "@/lib/docs";
 
 const STEP =
@@ -13,6 +15,7 @@ export default function DocsPage({
   href: DocHref;
   children: ReactNode;
 }) {
+  if (!PRO_ENABLED) notFound();
   const { title, description } = docByHref(href);
   const index = DOCS.findIndex((doc) => doc.href === href);
   const previous = DOCS[index - 1];
