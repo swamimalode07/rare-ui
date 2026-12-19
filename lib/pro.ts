@@ -7,7 +7,6 @@ export type ProPlan = {
   period: string;
   perks: string[];
   checkoutUrl?: string;
-  featured?: boolean;
 };
 
 export const PRO_PLANS: ProPlan[] = [
@@ -19,8 +18,7 @@ export const PRO_PLANS: ProPlan[] = [
     checkoutUrl: process.env.NEXT_PUBLIC_PRO_MONTHLY_CHECKOUT,
     perks: [
       "Every pro component",
-      "New pro components while subscribed",
-      "Install with the shadcn CLI",
+      "New ones while subscribed",
       "Cancel anytime",
     ],
   },
@@ -29,13 +27,11 @@ export const PRO_PLANS: ProPlan[] = [
     name: "Lifetime",
     price: 249,
     period: "once",
-    featured: true,
     checkoutUrl: process.env.NEXT_PUBLIC_PRO_LIFETIME_CHECKOUT,
     perks: [
       "Every pro component",
-      "All future pro components",
-      "Install with the shadcn CLI",
-      "Pay once, no renewals",
+      "Every new one we add",
+      "No renewals",
     ],
   },
 ];
