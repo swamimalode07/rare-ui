@@ -1,9 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { PRO_KEY_STORAGE, SIGNED_IN_STORAGE } from "@/lib/pro";
 
-const STORAGE_KEY = "rareui-pro-key";
-const SIGNED_IN_KEY = "rareui-signed-in";
 const CHANGE_EVENT = "rareui-pro-key-change";
 
 // browsers can block or fill storage, and that must not break sign in
@@ -30,11 +29,11 @@ function write(name: string, value: string | null) {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-export const saveProKey = (key: string | null) => write(STORAGE_KEY, key);
+export const saveProKey = (key: string | null) => write(PRO_KEY_STORAGE, key);
 
 // another tab may have saved a newer key while this one was being checked
 export function dropProKey(rejected: string) {
-  if (read(STORAGE_KEY) === rejected) saveProKey(null);
+  if (read(PRO_KEY_STORAGE) === rejected) saveProKey(null);
 }
 
 function subscribe(onChange: () => void) {
@@ -49,19 +48,19 @@ function subscribe(onChange: () => void) {
 export function useProKey() {
   return useSyncExternalStore(
     subscribe,
-    () => read(STORAGE_KEY),
+    () => read(PRO_KEY_STORAGE),
     () => null,
   );
 }
 
 // only a hint that saves signed out visitors a request, the server still checks the session
 export const setSignedIn = (signedIn: boolean) =>
-  write(SIGNED_IN_KEY, signedIn ? "1" : null);
+  write(SIGNED_IN_STORAGE, signedIn ? "1" : null);
 
 export function useSignedIn() {
   return useSyncExternalStore(
     subscribe,
-    () => read(SIGNED_IN_KEY) === "1",
+    () => read(SIGNED_IN_STORAGE) === "1",
     () => false,
   );
 }

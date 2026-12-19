@@ -117,13 +117,17 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
   }, [menuOpen]);
 
   const spring = { type: "spring", stiffness: 300, damping: 30 } as const;
-  const animateLayout = !reduceMotion;
+  // without the dependency, the scroll reset between pages animates the whole bar
+  const layoutProps = {
+    layout: !reduceMotion,
+    layoutDependency: scrolled,
+    transition: spring,
+  };
 
   return (
     <div className="pointer-events-none fixed inset-x-0 top-5 md:top-4 z-50 flex justify-center px-5  sm:px-6 md:top-7.5">
       <motion.nav
-        layout={animateLayout}
-        transition={spring}
+        {...layoutProps}
         className={cn(
           "relative z-10 flex items-center",
           scrolled
@@ -132,8 +136,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
         )}
       >
         <motion.div
-          layout={animateLayout}
-          transition={spring}
+          {...layoutProps}
           className="pointer-events-auto"
         >
           <Link
@@ -153,8 +156,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
         </motion.div>
 
         <motion.div
-          layout={animateLayout}
-          transition={spring}
+          {...layoutProps}
           onPointerEnter={() => setLinksHovered(true)}
           onPointerLeave={() => setLinksHovered(false)}
           className={cn(
@@ -184,8 +186,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
         </motion.div>
 
         <motion.div
-          layout={animateLayout}
-          transition={spring}
+          {...layoutProps}
           className="pointer-events-auto hidden items-center gap-2 md:flex"
         >
           <a
@@ -308,8 +309,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
         </motion.div>
 
         <motion.button
-          layout={animateLayout}
-          transition={spring}
+          {...layoutProps}
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
           aria-label={menuOpen ? "Close menu" : "Open menu"}

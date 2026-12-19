@@ -10,27 +10,32 @@ import { cn } from "@/lib/utils";
 
 const subscribe = () => () => {};
 
-// the navbar remounts on every page, so one answer is shared until a full reload
+// the navbar remounts on every page, so the profile is kept until sign out
 let pending: Promise<Profile | null> | null = null;
+let known: Profile | null = null;
 
 function useProfile(signedIn: boolean) {
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [profile, setProfile] = useState(known);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!signedIn) {
       pending = null;
+      known = null;
       return;
     }
     let cancelled = false;
     pending ??= fetchProfile();
     pending.then(
       (next) => {
+        known = next;
         if (cancelled) return;
         setProfile(next);
         if (!next) setSignedIn(false);
       },
       () => {
         pending = null;
+        if (!cancelled) setFailed(true);
       },
     );
     return () => {
@@ -38,7 +43,7 @@ function useProfile(signedIn: boolean) {
     };
   }, [signedIn]);
 
-  return signedIn ? profile : null;
+  return { profile: signedIn ? profile : null, loading: signedIn && !profile && !failed };
 }
 
 function Avatar({ profile }: { profile: Profile }) {
@@ -63,46 +68,71 @@ function Avatar({ profile }: { profile: Profile }) {
   );
 }
 
+const CIRCLE =
+  "relative flex size-12 items-center justify-center text-neutral-600 transition-colors duration-150 ease-out hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white";
+
+const Skeleton = () => (
+  <span className="size-9 animate-pulse rounded-full bg-black/10 motion-reduce:animate-none dark:bg-white/10" />
+);
+
+function GetPro({ className }: { className?: string }) {
+  return (
+    <Link
+      href="/pricing"
+      className={cn(
+        "relative flex h-12 items-center whitespace-nowrap rounded-full bg-[#FC4C01] px-5 font-runde text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#e64500]",
+        className,
+      )}
+    >
+      <SnowCap />
+      Get Pro
+    </Link>
+  );
+}
+
 export default function NavAccount({ className }: { className?: string }) {
-  const loaded = useSyncExternalStore(
+  const hydrated = useSyncExternalStore(
     subscribe,
     () => true,
     () => false,
   );
   const signedIn = useSignedIn();
   const proKey = useProKey();
-  const profile = useProfile(signedIn);
+  const { profile, loading } = useProfile(signedIn);
 
-  if (signedIn || proKey) {
+  // the server can't know who is visiting, so css picks one from the mark the head script left
+  if (!hydrated) {
     return (
-      <Link
-        href="/account"
-        aria-label="Account"
-        className={cn(
-          className,
-          "relative flex size-12 items-center justify-center text-neutral-600 transition-colors duration-150 ease-out hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white",
-        )}
-      >
-        <SnowCap />
-        {profile ? (
-          <Avatar key={profile.image} profile={profile} />
-        ) : (
-          <CircleUserRound aria-hidden className="size-6" />
-        )}
-      </Link>
+      <>
+        <GetPro className="in-data-member:hidden" />
+        <Link
+          href="/account"
+          aria-label="Account"
+          className={cn(className, CIRCLE, "hidden in-data-member:flex")}
+        >
+          <SnowCap />
+          <Skeleton />
+        </Link>
+      </>
     );
   }
 
+  if (!signedIn && !proKey) return <GetPro />;
+
   return (
     <Link
-      href="/pricing"
-      className={cn(
-        "relative flex h-12 items-center whitespace-nowrap rounded-full bg-[#FC4C01] px-5 font-runde text-sm font-semibold text-white transition-[background-color,opacity] duration-150 ease-out hover:bg-[#e64500]",
-        !loaded && "opacity-0",
-      )}
+      href="/account"
+      aria-label="Account"
+      className={cn(className, CIRCLE)}
     >
       <SnowCap />
-      Get Pro
+      {profile ? (
+        <Avatar key={profile.image} profile={profile} />
+      ) : loading ? (
+        <Skeleton />
+      ) : (
+        <CircleUserRound aria-hidden className="size-6" />
+      )}
     </Link>
   );
 }

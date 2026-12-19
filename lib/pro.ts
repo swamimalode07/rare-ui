@@ -39,6 +39,12 @@ export const PRO_PLANS: ProPlan[] = [
 // pro stays hidden everywhere until both checkout links are set
 export const PRO_ENABLED = PRO_PLANS.every((plan) => plan.checkoutUrl);
 
+export const PRO_KEY_STORAGE = "rareui-pro-key";
+export const SIGNED_IN_STORAGE = "rareui-signed-in";
+
+// runs before first paint so members never see the get pro button flash
+export const MEMBER_SCRIPT = `try{if(localStorage.getItem("${SIGNED_IN_STORAGE}")||localStorage.getItem("${PRO_KEY_STORAGE}"))document.documentElement.dataset.member=""}catch{}`;
+
 export const PRO_REGISTRY = "@rareui-pro";
 
 export const PRO_LICENSE = [
