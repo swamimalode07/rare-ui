@@ -6,8 +6,11 @@ import { Lock } from "lucide-react";
 import PanelCode from "@/components/Description/PanelCode";
 import { SOURCE_LOADING } from "@/components/Description/fetchSource";
 import { fetchProSource, type ProSourceResult } from "@/lib/pro";
-import { saveProKey, useProKey, useSignedIn } from "@/lib/use-pro-key";
+import { dropProKey, saveProKey, useProKey, useSignedIn } from "@/lib/use-pro-key";
 import { cn } from "@/lib/utils";
+
+const SECONDARY =
+  "flex h-11 items-center justify-center rounded-xl bg-foreground/[0.06] font-runde text-sm font-semibold transition-colors hover:bg-foreground/10";
 
 export default function ProSource({
   registry,
@@ -33,7 +36,7 @@ export default function ProSource({
     fetchProSource(registry, key).then((next) => {
       if (cancelled) return;
       setResult(next);
-      if (key && "error" in next && next.rejected) saveProKey(null);
+      if (key && "error" in next && next.rejected) dropProKey(key);
     });
     return () => {
       cancelled = true;
@@ -67,6 +70,8 @@ export default function ProSource({
 
   const value = draft ?? key ?? "";
   const error = result && "error" in result ? result.error : null;
+  const canRetry =
+    signedIn && !key && result && "error" in result && !result.rejected;
 
   return (
     <form
@@ -91,12 +96,22 @@ export default function ProSource({
           </p>
         </div>
 
-        <Link
-          href="/sign-in"
-          className="flex h-11 items-center justify-center rounded-xl bg-foreground/[0.06] font-runde text-sm font-semibold transition-colors hover:bg-foreground/10"
-        >
-          Sign in
-        </Link>
+        {canRetry ? (
+          <button
+            type="button"
+            onClick={() => {
+              setResult(null);
+              setAttempt((n) => n + 1);
+            }}
+            className={cn(SECONDARY, "cursor-pointer")}
+          >
+            Try again
+          </button>
+        ) : (
+          <Link href="/sign-in" className={SECONDARY}>
+            Sign in
+          </Link>
+        )}
 
         <div className="flex flex-col gap-2">
           <label htmlFor={inputId} className="text-xs font-medium">

@@ -131,6 +131,7 @@ export default function AccountPanel() {
       (next) => {
         if (cancelled) return;
         setSignedIn(true);
+        setFailed(false);
         setAccount(next);
       },
       (cause) => {

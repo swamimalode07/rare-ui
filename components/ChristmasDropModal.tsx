@@ -87,7 +87,10 @@ export function ChristmasDropModal() {
       returnFocus.current = document.activeElement as HTMLElement | null;
       setOpen(true);
     }, DELAY);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      setOpen(false);
+    };
   }, [show, quiet]);
 
   useEffect(() => {

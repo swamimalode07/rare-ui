@@ -56,7 +56,10 @@ export function StarPrompt({ monthlyViews }: { monthlyViews: string }) {
       );
       setOpen(true);
     }, DELAY);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      setOpen(false);
+    };
   }, [quiet]);
 
   useEffect(() => {
