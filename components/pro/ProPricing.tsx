@@ -90,6 +90,16 @@ export default function ProPricing() {
         </Link>
         .
       </p>
+
+      <p className="text-center text-sm text-muted-foreground">
+        Already bought Pro?{" "}
+        <Link
+          href="/account"
+          className="text-foreground underline decoration-foreground/25 underline-offset-4"
+        >
+          Sign in
+        </Link>
+      </p>
     </section>
   );
 }

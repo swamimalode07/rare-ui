@@ -8,6 +8,12 @@ export type ProAccount = {
   billing: boolean;
 };
 
+export type Profile = {
+  name: string;
+  email: string;
+  image?: string | null;
+};
+
 export class AccountError extends Error {
   constructor(
     message: string,
@@ -50,6 +56,9 @@ export const startGoogleSignIn = () =>
   });
 
 export const signOut = () => request("/auth/sign-out", {});
+
+export const fetchProfile = async () =>
+  (await request<{ user: Profile } | null>("/auth/get-session"))?.user ?? null;
 
 export const fetchAccount = () => request<ProAccount>("/account");
 

@@ -126,7 +126,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       ...whenPro([
         "Cloudflare: runs our login and license server, keeps its server logs, and sends sign-in emails.",
         "Neon: hosts the database of accounts and licenses.",
-        "Google: confirms who you are, only if you choose to sign in with Google.",
+        "Google: confirms who you are and serves your profile picture, only if you choose to sign in with Google.",
       ]),
       "GitHub: hosts the open-source repository, serves the registry files, and provides the public star count shown on the site. Your browser may ask GitHub for that count directly.",
       "Unavatar: serves the profile pictures on the testimonials page.",

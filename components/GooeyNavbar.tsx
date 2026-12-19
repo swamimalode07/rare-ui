@@ -3,8 +3,8 @@
 import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CircleUserRound } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import NavAccount from "@/components/account/NavAccount";
 import NavLogo from "@/components/NavLogo";
 import SnowCap from "@/components/SnowCap";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -299,19 +299,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
             <SnowCap className="inset-x-0 top-0" />
           </span>
 
-          {PRO_ENABLED && (
-            <Link
-              href="/account"
-              aria-label="Account"
-              className={cn(
-                pill,
-                "relative flex h-12 w-12 items-center justify-center text-neutral-600 transition-colors duration-150 ease-out hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white",
-              )}
-            >
-              <SnowCap />
-              <CircleUserRound aria-hidden className="size-6" />
-            </Link>
-          )}
+          {PRO_ENABLED && <NavAccount className={pill} />}
         </motion.div>
 
         <motion.button
