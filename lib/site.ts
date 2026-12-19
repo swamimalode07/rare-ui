@@ -23,3 +23,9 @@ export const CHRISTMAS_LOGO_ENABLED = true;
 export const CHRISTMAS_SNOW_ENABLED = true;
 export const CHRISTMAS_SNOWFALL_ENABLED = true;
 export const CHRISTMAS_DROP_MODAL_ENABLED = true;
+
+// popups stay off the pages where people read docs, pay or sign in
+const QUIET_PAGES = ["/sponsors", "/pricing", "/docs", "/sign-in", "/account"];
+
+export const isQuietPage = (pathname: string) =>
+  QUIET_PAGES.some((page) => pathname.startsWith(page));

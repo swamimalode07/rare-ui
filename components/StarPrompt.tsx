@@ -7,7 +7,7 @@ import { Squircle } from "@squircle-js/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { GithubLogo, RareuiLogo, XLogo } from "@/components/logos";
 import { DROP_SHOWING_KEY } from "@/components/ChristmasDropModal";
-import { SITE_REPO } from "@/lib/site";
+import { isQuietPage, SITE_REPO } from "@/lib/site";
 import { TIERS_HREF } from "@/lib/sponsors";
 
 const X_URL = "https://x.com/rareuiHQ";
@@ -42,10 +42,10 @@ const spring = { type: "spring", stiffness: 420, damping: 32 } as const;
 export function StarPrompt({ monthlyViews }: { monthlyViews: string }) {
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
-  const onSponsors = usePathname().startsWith("/sponsors");
+  const quiet = isQuietPage(usePathname());
 
   useEffect(() => {
-    if (onSponsors) return;
+    if (quiet) return;
     const shown = readShown();
     if (shown.count >= MAX_SHOWS || Date.now() - shown.last < GAP) return;
     const timer = setTimeout(() => {
@@ -57,7 +57,7 @@ export function StarPrompt({ monthlyViews }: { monthlyViews: string }) {
       setOpen(true);
     }, DELAY);
     return () => clearTimeout(timer);
-  }, [onSponsors]);
+  }, [quiet]);
 
   useEffect(() => {
     if (!open) return;

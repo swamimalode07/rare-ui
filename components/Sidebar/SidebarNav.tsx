@@ -10,6 +10,7 @@ import {
   type ComponentCategory,
   type ComponentItem,
 } from "@/lib/components";
+import { proComponents } from "@/lib/pro";
 import { cn } from "@/lib/utils";
 import { SCROLL_FADE, SCROLL_SELECTOR } from "./SidebarScroll";
 
@@ -220,6 +221,14 @@ const SidebarNav = ({
       data-slot="sidebar-nav"
       className={cn("flex flex-col gap-5", className)}
     >
+      {proComponents.length > 0 && (
+        <SidebarGroup
+          label="Pro"
+          items={proComponents}
+          activeHref={pathname}
+          onNavigate={onNavigate}
+        />
+      )}
       {groups.map((group) => (
         <SidebarGroup
           key={group.category}

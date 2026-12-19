@@ -12,6 +12,19 @@ const IMMUTABLE_CACHE = [
 ];
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    if (process.env.NODE_ENV !== "development") return [];
+    return [
+      {
+        source: "/pro-api/:path*",
+        destination: "http://localhost:8787/:path*",
+      },
+      {
+        source: "/auth/:path*",
+        destination: "http://localhost:8787/auth/:path*",
+      },
+    ];
+  },
   async headers() {
     return [
       {
