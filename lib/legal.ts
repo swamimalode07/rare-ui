@@ -20,6 +20,8 @@ export const JURISDICTION = `the courts of ${BUSINESS_COUNTRY}`;
 
 export const DISPUTE_WINDOW = "30 days";
 
+export const PRIVACY_UPDATED = "December 20, 2026";
+
 export const LEGAL_UPDATED = PRO_ENABLED
   ? "December 20, 2026"
   : "October 4, 2026";
@@ -49,19 +51,20 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "Who we are",
     body: [
-      `${SITE_NAME} is a free, open-source React component registry operated by ${BUSINESS_OWNER}, an independent developer based in ${BUSINESS_COUNTRY}. This policy covers ${SITE_URL}, the component registry served from it, and the sponsorship checkout linked from it.`,
+      `${SITE_NAME} is a free, open-source React component registry operated by ${BUSINESS_OWNER}, an independent developer based in ${BUSINESS_COUNTRY}. This policy covers ${SITE_URL}, the component registry served from it, and ${PRO_ENABLED ? "Rare UI Pro accounts, licenses and checkout, and sponsorship" : "the sponsorship checkout linked from it"}.`,
     ],
   },
   {
     heading: "The short version",
     body: [
-      "You do not need an account to browse the site or to install a component. We do not run ads, we do not use tracking cookies, and we do not sell or share your data with anyone for their own marketing.",
+      "You do not need an account to browse the site or to install a component. The site shows ads and uses analytics. The ad companies may set cookies in your browser. We do not sell your data for money.",
       ...whenPro(
         [
-          "You need an account only to see your Rare UI Pro plan or read pro code on the site. We hold what you give us to sign in or buy, what a sponsor gives us in order to be listed, and whatever you write to us directly.",
+          "You need an account to see your Rare UI Pro plan, manage billing or read pro code on the site. For that we keep your sign-in details, your purchases and your license records.",
+          "We also keep what a sponsor gives us in order to be listed, and whatever you write to us directly.",
         ],
         [
-          "The only personal data we hold is what a sponsor gives us in order to be listed, and whatever you write to us directly.",
+          "We also keep what a sponsor gives us in order to be listed, and whatever you write to us directly.",
         ],
       ),
     ],
@@ -69,7 +72,9 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "What we collect",
     list: [
-      "Anonymous usage analytics: page views, referrer, country, browser and device type, collected through Databuddy. The data is aggregated and is not used to identify you.",
+      "Usage analytics, through Databuddy: pages you visit, the site you came from, clicks, links you follow out, errors, page speed, browser, device type and approximate location. This is tied to a random ID, not to your name or email.",
+      "Ad data, through Carbon Ads: when an ad loads, Carbon Ads and its ad partners, such as Google, receive your IP address, browser details and the page you are on, and may set cookies. They collect this directly. We see only totals, such as views, clicks and earnings.",
+      "Free component installs: which component was installed and a scrambled version of the IP address that changes every day. We use this to count installs.",
       "Sponsorship billing details: name, company, billing address, email address and tax identifiers, collected and stored by our payment processor, not by us. We receive only your name or company name, email address, tier and subscription status.",
       ...whenPro([
         "Account details: your email address, and your name, profile picture and the sign-in tokens Google issues if you use Google. We never see your Google password. While you are signed in we also keep your IP address and browser type with your session.",
@@ -82,20 +87,24 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     ],
   },
   {
+    heading: "Ads, cookies and browser storage",
+    body: [
+      "Ads come from Carbon Ads, part of BuySellAds. Its ad partners may use cookies to measure ads, limit how often you see them, or recognise your browser on other sites. We do not control those cookies. Their use is covered by the privacy policies at https://www.carbonads.net/privacy and https://policies.google.com/privacy.",
+      "You can block or delete cookies in your browser settings, or use an ad blocker. The site works without them.",
+      "Databuddy does not set cookies. It keeps a random visitor ID in your browser's local storage, and visit details in session storage. Clearing your site data removes them.",
+      "Your theme preference and the notices you have closed are kept in your browser on your own device. They are never sent to us.",
+      ...whenPro([
+        "Signing in sets a cookie that keeps you signed in. It is not used for ads or analytics. If you enter a license key on the site, it is kept in your browser's local storage until you remove it or sign out, and is sent only to our server to load pro code.",
+      ]),
+    ],
+  },
+  {
     heading: "What we do not collect",
     body: [
-      "We do not run advertising, cross-site tracking or fingerprinting, we do not build profiles, and we never see or store your card number.",
-      ...whenPro(
-        [
-          "Installing a free component with the shadcn CLI fetches a static JSON file from the registry. Installing a pro component also sends your license key. Nothing about your project or your code is sent to us.",
-        ],
-        [
-          "Installing a component with the shadcn CLI fetches a static JSON file from the registry. Nothing about your project, your code or your machine is sent to us.",
-        ],
-      ),
-      "Your theme preference is kept in your browser's local storage on your own device. It is never sent to us.",
+      "We never see or store your card number.",
+      "Installing a component does not send us your project or your code.",
       ...whenPro([
-        "Signing in sets a cookie that keeps you signed in. It is not used for tracking. If you enter a license key on the site, it is kept in your browser's local storage until you remove it or sign out, and is sent only to our server to load pro code.",
+        "Installing a pro component sends your license key, so we can check your plan.",
       ]),
     ],
   },
@@ -108,18 +117,20 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "Service providers",
     body: [
-      "We rely on a small number of third parties to run the site. Each processes only the data needed for its function.",
+      "We rely on a small number of third parties to run the site. We share with them only what their job needs.",
     ],
     list: [
       `${MERCHANT_NAME}: payment processing, subscription billing and invoicing.`,
-      "Databuddy: privacy-focused, aggregated website analytics.",
+      "Databuddy: website analytics and install counts.",
+      "Carbon Ads (BuySellAds) and its ad partners, including Google: show and measure ads. They also use data for their own purposes, under their own policies.",
       ...whenPro([
-        "Cloudflare: runs our login and license server, and sends sign-in emails.",
+        "Cloudflare: runs our login and license server, keeps its server logs, and sends sign-in emails.",
         "Neon: hosts the database of accounts and licenses.",
         "Google: confirms who you are, only if you choose to sign in with Google.",
       ]),
-      "GitHub: hosts the open-source repository, serves the registry files, and provides the public star count shown on the site.",
-      "Our hosting provider: serves the site and keeps short-lived server logs, including IP addresses, for security and reliability.",
+      "GitHub: hosts the open-source repository, serves the registry files, and provides the public star count shown on the site. Your browser may ask GitHub for that count directly.",
+      "Unavatar: serves the profile pictures on the testimonials page.",
+      "Vercel: hosts the site and keeps short-lived server logs, including IP addresses, for security and reliability.",
     ],
   },
   {
@@ -129,7 +140,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
         "We use account, purchase and install data to sign you in, give you the pro components you paid for, and stop license abuse. We do not use your Google data for anything except your account.",
         "We do this to carry out our contract with you, to meet our legal duties, and for our legitimate interest in keeping the service secure and protecting our work.",
       ]),
-      "We use billing and contact details to deliver and support a sponsorship, to send receipts and renewal notices, and to reply to you. We use aggregated analytics to understand which components people find useful and to decide what to build next. We do not use any of it for automated decision making or profiling.",
+      "We use billing and contact details to deliver and support a sponsorship, to send receipts and renewal notices, and to reply to you. We use analytics to understand which components people find useful, to find errors and to decide what to build next. Ads help pay for the free components. We do not use your data to make automated decisions about you.",
       ...whenPro([
         "We may share data when the law requires it, or to enforce our terms. If Rare UI is sold or moves to a new owner, the data moves with it under this policy.",
       ]),
@@ -138,7 +149,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "Where your data is processed",
     body: [
-      `We operate from ${BUSINESS_COUNTRY} and our providers process data in the United States and the European Union. Where personal data is transferred out of your country, it is covered by the safeguards those providers put in place, such as standard contractual clauses.`,
+      `We operate from ${BUSINESS_COUNTRY} and our providers may process data in the United States, the European Union and other countries. Where personal data is transferred out of your country, it is covered by the safeguards those providers put in place, such as standard contractual clauses.`,
     ],
   },
   {
@@ -147,14 +158,14 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       ...whenPro([
         "Account, license and install records are kept while you have an account or a license. Email us to delete your account and we remove them, except what we need to meet the law, prevent license abuse or settle a dispute. Deleting your account does not cancel a subscription or bring a refund.",
       ]),
-      "Invoice and sponsorship records are kept for as long as tax and accounting law requires, currently up to eight years. Email correspondence is kept while it is useful for support, then deleted. Aggregated analytics holds no personal data and is retained indefinitely.",
+      "Invoice and sponsorship records are kept for as long as tax and accounting law requires, currently up to eight years. Email correspondence is kept while it is useful for support, then deleted. Analytics is kept while it helps us understand how the site is used. The ad companies decide how long they keep their own data.",
     ],
   },
   {
     heading: "Your rights",
     body: [
       `You can ask for a copy of the personal data we hold about you, ask us to correct it, ask us to delete it, or object to a particular use, subject to records we are legally required to keep. Email ${SUPPORT_EMAIL} and we will respond ${PRO_ENABLED ? "" : `${SUPPORT_RESPONSE}, and in any case `}within 30 days.${PRO_ENABLED ? " We may ask you to prove the account is yours first." : ""}`,
-      `If your request concerns payment data held by ${MERCHANT_NAME}, we will pass it on to them. If you are in the EU or the UK and you are not satisfied with our response, you can complain to your local data protection authority.`,
+      `If your request concerns payment data held by ${MERCHANT_NAME}, we will pass it on to them. For data held by an ad company, contact that company, because we cannot see or delete it. If you are in the EU or the UK and you are not satisfied with our response, you can complain to your local data protection authority.`,
     ],
   },
   {
