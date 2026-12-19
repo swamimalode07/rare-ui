@@ -245,7 +245,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
         heading: "Rare UI Pro refunds",
         body: [
           "You get the full source code as soon as you pay, so sales are final. We do not refund a change of mind, unused time, a forgotten cancellation or a renewal.",
-          "The exception is a product that is faulty or not as described. Email us within 14 days of buying Lifetime, or of your first Monthly payment, and tell us what is wrong. If we cannot fix it in a reasonable time, we refund that payment in full.",
+          "The exception is a product that is faulty or not as described. Email us within 7 days of buying Lifetime, or of your first Monthly payment, and tell us what is wrong. If we cannot fix it in a reasonable time, we refund that payment in full.",
           "By buying, you ask for access straight away and accept that, where the law allows, you lose any right to cancel for a change of mind once you have it. Rights that the law does not let you give up still apply.",
           "A refund ends your license, and you must remove pro code from your projects. Please email us before opening a payment dispute. We may pause a license while a dispute is open.",
         ],
