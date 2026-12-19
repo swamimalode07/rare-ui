@@ -97,7 +97,7 @@ const KEY_ERRORS: Record<number, string> = {
 
 const SESSION_ERRORS: Record<number, string> = {
   ...KEY_ERRORS,
-  401: "We couldn't find a plan on your account. Sign in with another email, or enter a key.",
+  401: "We couldn't find your plan. If you just paid, open your account once, then come back.",
   403: "Your plan is no longer active. Check your billing or get a new plan.",
 };
 

@@ -108,8 +108,12 @@ export default function ProSource({
             Try again
           </button>
         ) : (
-          <Link href="/sign-in" className={SECONDARY}>
-            Sign in
+          // the account page is what links a new purchase to a signed in buyer
+          <Link
+            href={signedIn ? "/account" : "/sign-in"}
+            className={SECONDARY}
+          >
+            {signedIn ? "Open your account" : "Sign in"}
           </Link>
         )}
 
