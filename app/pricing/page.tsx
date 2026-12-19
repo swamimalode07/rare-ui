@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
-import ComponentCard from "@/components/gallery/ComponentCard";
 import GooeyNavbar from "@/components/GooeyNavbar";
 import ProPricing from "@/components/pro/ProPricing";
 import { fetchStarCount } from "@/lib/github";
-import { PRO_ENABLED, proComponents } from "@/lib/pro";
+import { PRO_ENABLED } from "@/lib/pro";
 
 const DESCRIPTION =
   "Get every Rare UI Pro component, monthly or with one lifetime payment.";
@@ -62,17 +61,6 @@ export default async function PricingPage() {
         </header>
 
         <ProPricing />
-
-        <section className="mt-20">
-          <h2 className="font-runde text-2xl font-bold tracking-tight">
-            What you get
-          </h2>
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {proComponents.map((item) => (
-              <ComponentCard key={item.href} item={item} />
-            ))}
-          </div>
-        </section>
 
         <section className="mt-20">
           <h2 className="font-runde text-2xl font-bold tracking-tight">
