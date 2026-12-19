@@ -283,7 +283,12 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
             </span>
 
             {liveStars != null && (
-              <span className="pr-4 font-runde text-sm font-medium tabular-nums text-neutral-600 dark:text-white/80">
+              <span
+                className={cn(
+                  "pr-4 font-runde text-sm font-medium tabular-nums text-neutral-600 dark:text-white/80",
+                  PRO_ENABLED && "md:max-lg:hidden",
+                )}
+              >
                 {liveStars}
               </span>
             )}
