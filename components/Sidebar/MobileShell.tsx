@@ -7,6 +7,7 @@ import MobileSidebar from "./MobileSidebar";
 import DescriptionContent from "../Description/DescriptionContent";
 import SourceSection from "../Description/SourceSection";
 import CarbonAds from "../CarbonAds";
+import ProSource from "../pro/ProSource";
 
 const CARD = "rounded-[32px] bg-card";
 
@@ -36,7 +37,11 @@ export default function MobileShell({
 
         {item?.registry && (
           <div className={cn(CARD, "p-6")}>
-            <SourceSection key={item.registry} registry={item.registry} />
+            {item.pro ? (
+              <ProSource key={item.registry} registry={item.registry} />
+            ) : (
+              <SourceSection key={item.registry} registry={item.registry} />
+            )}
           </div>
         )}
       </div>

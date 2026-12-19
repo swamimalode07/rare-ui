@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { type ComponentItem, PANEL_INFO } from "@/lib/components";
+import { PRO_LICENSE } from "@/lib/pro";
 import { BMC_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import CopyButton from "../CopyButton";
@@ -80,6 +82,18 @@ export default function DescriptionContent({
         <div className="flex flex-col gap-3">
           <SectionLabel as="h2">Installation</SectionLabel>
           <InstallCommand item={item} />
+          {item.pro && (
+            <p className="text-sm leading-relaxed text-foreground/70">
+              Needs a license key.{" "}
+              <Link
+                href="/docs/installation"
+                className="text-foreground underline decoration-foreground/25 underline-offset-4"
+              >
+                Set up your project
+              </Link>{" "}
+              first.
+            </p>
+          )}
         </div>
       )}
 
@@ -99,12 +113,14 @@ export default function DescriptionContent({
         </div>
       )}
 
-      <div className="flex flex-col gap-3">
-        <SectionLabel as="h2">Keep in mind</SectionLabel>
-        <p className="text-sm leading-relaxed text-foreground/70">
-          {PANEL_INFO.keepInMind}
-        </p>
-      </div>
+      {!item?.pro && (
+        <div className="flex flex-col gap-3">
+          <SectionLabel as="h2">Keep in mind</SectionLabel>
+          <p className="text-sm leading-relaxed text-foreground/70">
+            {PANEL_INFO.keepInMind}
+          </p>
+        </div>
+      )}
 
       {item?.credits && item.credits.length > 0 && (
         <div className="flex flex-col gap-3">
@@ -165,7 +181,7 @@ export default function DescriptionContent({
       <div className="flex flex-col gap-3">
         <SectionLabel as="h2">License &amp; Usage</SectionLabel>
         <ul className="flex flex-col gap-2 text-sm leading-relaxed text-foreground/70">
-          {PANEL_INFO.license.map((line) => (
+          {(item?.pro ? PRO_LICENSE : PANEL_INFO.license).map((line) => (
             <li key={line} className="flex gap-2">
               <span className="text-foreground/40">•</span>
               <span>{line}</span>

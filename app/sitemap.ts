@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { components } from "@/lib/components";
+import { DOCS } from "@/lib/docs";
+import { PRO_ENABLED, proComponents } from "@/lib/pro";
 import { SITE_URL } from "@/lib/site";
 
 const lastModified = new Date("2026-07-30");
@@ -48,7 +50,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly",
       priority: 0.3,
     },
-    ...components.map((component) => ({
+    ...(PRO_ENABLED
+      ? ["/pricing", ...DOCS.map((doc) => doc.href)].map((path) => ({
+          url: `${SITE_URL}${path}`,
+          lastModified: new Date("2026-12-19"),
+          changeFrequency: "monthly" as const,
+          priority: 0.8,
+        }))
+      : []),
+    ...[...components, ...proComponents].map((component) => ({
       url: `${SITE_URL}${component.href}`,
       lastModified,
       changeFrequency: "monthly" as const,

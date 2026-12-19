@@ -3,18 +3,30 @@
 import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { CircleUserRound } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import NavLogo from "@/components/NavLogo";
 import SnowCap from "@/components/SnowCap";
 import ThemeToggle from "@/components/ThemeToggle";
+import { PRO_ENABLED } from "@/lib/pro";
 import { useStarCount } from "@/lib/use-star-count";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
-  { label: "Home", href: "/" },
+  ...(PRO_ENABLED ? [] : [{ label: "Home", href: "/" }]),
   { label: "Components", href: "/components" },
+  ...(PRO_ENABLED
+    ? [
+        { label: "Pricing", href: "/pricing" },
+        { label: "Docs", href: "/docs" },
+      ]
+    : []),
   { label: "Sponsors", href: "/sponsors" },
 ];
+
+const MENU_LINKS = PRO_ENABLED
+  ? [...LINKS, { label: "Account", href: "/account" }]
+  : LINKS;
 
 const GITHUB_URL = "https://github.com/swamimalode07/rare-ui";
 
@@ -53,6 +65,9 @@ const SparkleIcon = ({ className }: { className?: string }) => (
 
 const pill =
   "rounded-full border border-black/[0.06] bg-white shadow-sm dark:border-transparent dark:border-apple dark:bg-neutral-900";
+
+const isCurrent = (pathname: string, href: string) =>
+  pathname === href || (href === "/docs" && pathname.startsWith("/docs/"));
 
 export default function GooeyNavbar({ stars }: { stars?: number | null }) {
   const pathname = usePathname();
@@ -157,7 +172,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
                 href={link.href}
                 className={cn(
                   "px-3.5 text-sm",
-                  pathname === link.href
+                  isCurrent(pathname, link.href)
                     ? "text-neutral-900 dark:text-white"
                     : "text-neutral-500 transition-colors duration-150 ease-out hover:text-neutral-900 dark:text-white/60 dark:hover:text-white",
                 )}
@@ -283,6 +298,20 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
             />
             <SnowCap className="inset-x-0 top-0" />
           </span>
+
+          {PRO_ENABLED && (
+            <Link
+              href="/account"
+              aria-label="Account"
+              className={cn(
+                pill,
+                "relative flex h-12 w-12 items-center justify-center text-neutral-600 transition-colors duration-150 ease-out hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white",
+              )}
+            >
+              <SnowCap />
+              <CircleUserRound aria-hidden className="size-6" />
+            </Link>
+          )}
         </motion.div>
 
         <motion.button
@@ -326,7 +355,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
             className="pointer-events-auto fixed inset-0 z-0 bg-[#F5F5F7]/85 backdrop-blur-2xl md:hidden dark:bg-neutral-950/85"
           >
             <div className="flex h-full flex-col items-center justify-center gap-7 px-6">
-              {LINKS.map((link, i) => (
+              {MENU_LINKS.map((link, i) => (
                 <motion.div
                   key={link.href}
                   initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
@@ -343,7 +372,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
                     onClick={() => setMenuOpen(false)}
                     className={cn(
                       "font-runde text-3xl font-semibold transition-colors duration-150 ease-out",
-                      pathname === link.href
+                      isCurrent(pathname, link.href)
                         ? "text-neutral-900 dark:text-white"
                         : "text-neutral-400 dark:text-white/50",
                     )}
@@ -360,7 +389,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
                 transition={
                   reduceMotion
                     ? { duration: 0 }
-                    : { ...popSpring, delay: 0.06 + LINKS.length * 0.06 }
+                    : { ...popSpring, delay: 0.06 + MENU_LINKS.length * 0.06 }
                 }
                 className="mt-3 flex items-center gap-2"
               >

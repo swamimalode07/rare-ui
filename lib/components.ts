@@ -1,6 +1,7 @@
 import { createElement, type ReactNode } from "react";
 import { MotionIcon } from "@/components/Description/icons";
 import { isReleased } from "@/lib/flags";
+import { PRO_REGISTRY, proComponents } from "@/lib/pro";
 
 export type Dependency = {
   name: string;
@@ -46,6 +47,7 @@ export type ComponentItem = {
   href: string;
   category: ComponentCategory;
   isNew?: boolean;
+  pro?: boolean;
   description?: string;
   registry?: string;
   source?: string;
@@ -3467,7 +3469,7 @@ export function installCommand(
 ): string | null {
   if (!item.registry) return null;
   // @latest matters: npx otherwise picks a stale local shadcn, and github registries need 4.16+
-  return `${PM_EXECUTORS[pm]} shadcn@latest add ${REGISTRY_REPO}/${item.registry}`;
+  return `${PM_EXECUTORS[pm]} shadcn@latest add ${item.pro ? PRO_REGISTRY : REGISTRY_REPO}/${item.registry}`;
 }
 
 export type ComponentSection = {
@@ -3490,6 +3492,7 @@ export const gallerySections: ComponentSection[] = [
           Number(a.href === "/components/waitlistenvelope"),
       ),
   },
+  { id: "pro", label: "Pro", items: proComponents },
   ...CATEGORY_ORDER.map((id) => ({
     id,
     label: CATEGORY_LABELS[id],
@@ -3498,7 +3501,9 @@ export const gallerySections: ComponentSection[] = [
 ].filter((section) => section.items.length > 0);
 
 export function activeComponent(pathname: string): ComponentItem | undefined {
-  return reachableComponents.find((c) => c.href === pathname);
+  return [...reachableComponents, ...proComponents].find(
+    (c) => c.href === pathname,
+  );
 }
 
 export function registryComponent(name: string): ComponentItem | undefined {
