@@ -71,7 +71,7 @@ export default async function PricingPage() {
 
         <section className="mx-auto mt-24 flex max-w-xl flex-col gap-8 md:mt-28">
           <h2 className="text-center font-runde text-2xl font-bold tracking-tight">
-            Before you buy
+            Frequently asked questions
           </h2>
           <Faq
             items={QUESTIONS}
