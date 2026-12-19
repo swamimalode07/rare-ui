@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { DOCS, docByHref, type DocHref } from "@/lib/docs";
 
 const STEP =
-  "flex flex-col gap-1 rounded-2xl bg-card/60 px-5 py-4 transition-colors duration-150 ease-out hover:bg-card dark:bg-muted dark:hover:bg-[#1f1f1f]";
+  "flex h-10 items-center gap-2 rounded-xl bg-card/60 px-3.5 font-medium transition-colors duration-150 ease-out hover:bg-card dark:bg-muted dark:hover:bg-[#1f1f1f]";
 
 export default function DocsPage({
   href,
@@ -32,20 +33,26 @@ export default function DocsPage({
 
       <nav
         aria-label="Previous and next page"
-        className="mt-16 grid grid-cols-2 gap-3 text-sm"
+        className="mt-16 flex flex-wrap justify-between gap-3 text-sm"
       >
-        {previous ? (
-          <Link href={previous.href} className={STEP}>
-            <span className="text-muted-foreground">Previous</span>
-            <span className="font-medium">{previous.title}</span>
+        {previous && (
+          <Link
+            href={previous.href}
+            aria-label={`Previous: ${previous.title}`}
+            className={STEP}
+          >
+            <ArrowLeft aria-hidden className="size-4 text-muted-foreground" />
+            {previous.title}
           </Link>
-        ) : (
-          <span />
         )}
         {next && (
-          <Link href={next.href} className={`${STEP} text-right`}>
-            <span className="text-muted-foreground">Next</span>
-            <span className="font-medium">{next.title}</span>
+          <Link
+            href={next.href}
+            aria-label={`Next: ${next.title}`}
+            className={`${STEP} ml-auto`}
+          >
+            {next.title}
+            <ArrowRight aria-hidden className="size-4 text-muted-foreground" />
           </Link>
         )}
       </nav>
