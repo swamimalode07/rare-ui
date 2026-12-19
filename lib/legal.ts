@@ -72,7 +72,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       "Anonymous usage analytics: page views, referrer, country, browser and device type, collected through Databuddy. The data is aggregated and is not used to identify you.",
       "Sponsorship billing details: name, company, billing address, email address and tax identifiers, collected and stored by our payment processor, not by us. We receive only your name or company name, email address, tier and subscription status.",
       ...whenPro([
-        "Account details: your email address, and your name and profile picture if you sign in with Google. We never see your Google password. While you are signed in we also keep your IP address and browser type with your session.",
+        "Account details: your email address, and your name, profile picture and the sign-in tokens Google issues if you use Google. We never see your Google password. While you are signed in we also keep your IP address and browser type with your session.",
         "Pro purchases: your email address, plan, whether it is active, and your license key, which we read from our payment processor. Our own database keeps only a scrambled version of the key.",
         "Pro installs: which pro component was requested, when, for which license, and a scrambled version of the IP address. We use this to limit abuse and spot shared keys.",
       ]),
@@ -127,8 +127,12 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     body: [
       ...whenPro([
         "We use account, purchase and install data to sign you in, give you the pro components you paid for, and stop license abuse. We do not use your Google data for anything except your account.",
+        "We do this to carry out our contract with you, to meet our legal duties, and for our legitimate interest in keeping the service secure and protecting our work.",
       ]),
       "We use billing and contact details to deliver and support a sponsorship, to send receipts and renewal notices, and to reply to you. We use aggregated analytics to understand which components people find useful and to decide what to build next. We do not use any of it for automated decision making or profiling.",
+      ...whenPro([
+        "We may share data when the law requires it, or to enforce our terms. If Rare UI is sold or moves to a new owner, the data moves with it under this policy.",
+      ]),
     ],
   },
   {
@@ -141,7 +145,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     heading: "How long we keep it",
     body: [
       ...whenPro([
-        "Account, license and install records are kept while you have an account or a license. Email us to delete your account and we remove them, except records we must keep by law.",
+        "Account, license and install records are kept while you have an account or a license. Email us to delete your account and we remove them, except what we need to meet the law, prevent license abuse or settle a dispute. Deleting your account does not cancel a subscription or bring a refund.",
       ]),
       "Invoice and sponsorship records are kept for as long as tax and accounting law requires, currently up to eight years. Email correspondence is kept while it is useful for support, then deleted. Aggregated analytics holds no personal data and is retained indefinitely.",
     ],
@@ -149,7 +153,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "Your rights",
     body: [
-      `You can ask for a copy of the personal data we hold about you, ask us to correct it, ask us to delete it, or object to a particular use, subject to records we are legally required to keep. Email ${SUPPORT_EMAIL} and we will respond ${SUPPORT_RESPONSE}, and in any case within 30 days.`,
+      `You can ask for a copy of the personal data we hold about you, ask us to correct it, ask us to delete it, or object to a particular use, subject to records we are legally required to keep. Email ${SUPPORT_EMAIL} and we will respond ${PRO_ENABLED ? "" : `${SUPPORT_RESPONSE}, and in any case `}within 30 days.${PRO_ENABLED ? " We may ask you to prove the account is yours first." : ""}`,
       `If your request concerns payment data held by ${MERCHANT_NAME}, we will pass it on to them. If you are in the EU or the UK and you are not satisfied with our response, you can complain to your local data protection authority.`,
     ],
   },
@@ -213,21 +217,43 @@ export const TERMS_SECTIONS: LegalSection[] = [
   ...whenPro<LegalSection>(
     [
       {
-        heading: "Rare UI Pro",
+        heading: "Rare UI Pro license",
         body: [
-          "Rare UI Pro is a set of paid components. They are not part of the free registry, and the license in the public repository does not cover them. Components that are already published free stay under their current license.",
-          "Your license is for you. You may use, modify and ship pro components in your own personal and commercial projects, including client work, for as long as you like. Code you installed while your plan was active stays yours to use after it ends.",
-          "You may not resell, share or republish pro source code, alone, in a bundle, or as part of a template, a component library or another product whose main value is the components. You may not share your license key or your account.",
-          "We may turn off a license that is shared, resold or used to republish pro code. If we do that by mistake, we turn it back on or refund you.",
+          "Rare UI Pro is a set of paid components. We own them, and the license in the public repository does not cover them. Buying a plan gives you a license to use them, not ownership. Components already published free stay under their current license.",
+          "Each license is for one person, and you cannot transfer it. You may use and modify pro components in any number of your own personal, commercial and client projects. A client may keep using them as part of the finished project you delivered, but not on their own.",
+          "Code you installed while your plan was active can stay in your projects after the plan ends, under these same rules.",
+        ],
+        list: [
+          "Do not resell, share, publish or give away pro source code, changed or not, including in a public repository.",
+          "Do not put pro components in a template, theme, UI kit, component library, website builder or code generator that other people can use to build their own projects.",
+          "Do not use pro components to build or train anything that competes with Rare UI.",
+          "Do not share your license key or account, get around the license check, or download components in bulk to pass them on.",
         ],
       },
       {
-        heading: "Rare UI Pro pricing and billing",
+        heading: "Rare UI Pro plans and billing",
         body: [
-          `Pro plans are ${planLine}, in US dollars. Monthly renews automatically on the same date each month until you cancel, and includes every pro component while you are subscribed. Lifetime is a single payment that includes every pro component we have published and any we publish later, for as long as we offer Rare UI Pro.`,
-          `Your license key is sent by email after payment, and you can see it by signing in with the email you paid with. Tax is calculated and added by ${MERCHANT_NAME} at checkout.`,
-          "You can cancel Monthly at any time from Manage billing in your account. Your license works until the end of the month you paid for. If a payment fails and is not fixed, your license stops working.",
-          "You can ask for a full refund within 14 days of buying Lifetime, or within 14 days of your first Monthly payment, if the product is faulty or not as described. Because you get the source code straight away, we do not refund a change of mind or a renewal, except where the law gives you that right. A refund ends the license.",
+          `Plans are ${planLine}, in US dollars. Tax is added by ${MERCHANT_NAME} at checkout. You must be at least 18, or have a parent or guardian's permission, to buy.`,
+          "Monthly renews automatically until you cancel, and covers every pro component available while you are subscribed. Cancel any time from Manage billing in your account, and your license works until the end of the month you paid for. If a payment fails and is not fixed, your license stops working.",
+          "Lifetime is one payment. It covers every pro component available now and any we add later, for as long as we offer Rare UI Pro. It does not mean your lifetime or a set number of years.",
+          "We may change prices. A new Monthly price applies to your next renewal only after at least 30 days' notice by email.",
+          "We may add, change or remove pro components, and we do not promise a number of components or a release schedule. If we close Rare UI Pro, we give at least 30 days' notice so you can install what your plan covers, and we stop all renewals.",
+          "Support is by email, as our time allows. It does not include custom work or fixing your project.",
+        ],
+      },
+      {
+        heading: "Rare UI Pro refunds",
+        body: [
+          "You get the full source code as soon as you pay, so sales are final. We do not refund a change of mind, unused time, a forgotten cancellation or a renewal.",
+          "The exception is a product that is faulty or not as described. Email us within 14 days of buying Lifetime, or of your first Monthly payment, and tell us what is wrong. If we cannot fix it in a reasonable time, we refund that payment in full.",
+          "By buying, you ask for access straight away and accept that, where the law allows, you lose any right to cancel for a change of mind once you have it. Rights that the law does not let you give up still apply.",
+          "A refund ends your license, and you must remove pro code from your projects. Please email us before opening a payment dispute. We may pause a license while a dispute is open.",
+        ],
+      },
+      {
+        heading: "Ending a license",
+        body: [
+          "If you break the license rules, we may end your license without a refund, and you must stop using pro components and delete your copies. We may also claim any loss it caused us. If we end a license by mistake, we turn it back on.",
         ],
       },
     ],
@@ -285,18 +311,27 @@ export const TERMS_SECTIONS: LegalSection[] = [
     heading: "Acceptable use",
     body: [
       "Do not attempt to disrupt the site, scrape it in a way that degrades service for others, or use it to distribute malware. We may block access that does.",
+      ...whenPro([
+        "You are responsible for what you build with our components. If someone brings a claim against us because you broke these terms or the law, you cover the cost of dealing with it.",
+      ]),
     ],
   },
   {
     heading: "No warranty",
     body: [
       `The site and every component are provided "as is", without warranty of any kind, express or implied, including merchantability, fitness for a particular purpose and non-infringement. Components are animated interface code, not safety critical software. You are responsible for reviewing and testing anything you install before shipping it.`,
+      ...whenPro([
+        "We do not promise that the site, sign-in or installs will always be available, or that a component will work with every browser, framework version or project.",
+      ]),
     ],
   },
   {
     heading: "Limitation of liability",
     body: [
       "To the extent permitted by law, our total liability for any claim relating to the site, the registry or a purchase is limited to the amount you paid us in the 12 months before the claim, and is zero where you paid us nothing. We are not liable for indirect or consequential loss, including lost profits or lost data.",
+      ...whenPro([
+        "Nothing in these terms limits liability that the law does not allow us to limit.",
+      ]),
     ],
   },
   {
@@ -308,7 +343,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   {
     heading: "Resolving a problem",
     body: [
-      `Almost everything is fixable by email. If you are unhappy with a placement, a charge or anything else, write to ${SUPPORT_EMAIL} with the details before taking any other step. We will work with you in good faith to sort it out, and in most cases the answer is simply a refund.`,
+      `Almost everything is fixable by email. If you are unhappy with a placement, a charge or anything else, write to ${SUPPORT_EMAIL} with the details before taking any other step. We will work with you in good faith to sort it out${PRO_ENABLED ? "" : ", and in most cases the answer is simply a refund"}.`,
       `Both sides agree to try to resolve a dispute this way for at least ${DISPUTE_WINDOW} from the day it is raised in writing, before starting any formal proceedings. Nothing here stops either side from going to court sooner where the law gives you that right.`,
     ],
   },
@@ -321,7 +356,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   {
     heading: "Contact",
     body: [
-      `For support, billing questions, cancellations or refunds, email ${SUPPORT_EMAIL}. We reply ${SUPPORT_RESPONSE}.`,
+      `For support, billing questions, cancellations or refunds, email ${SUPPORT_EMAIL}. We ${PRO_ENABLED ? "usually reply" : "reply"} ${SUPPORT_RESPONSE}.`,
     ],
   },
 ];

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Check } from "lucide-react";
 import SponsorCta from "@/components/sponsors/SponsorCta";
 import { MERCHANT_NAME } from "@/lib/legal";
@@ -56,7 +57,14 @@ export default function ProPricing() {
 
       <p className="text-balance text-center text-sm text-muted-foreground">
         Prices in USD. Tax may be added at checkout. Payments by {MERCHANT_NAME}
-        , our merchant of record.
+        , our merchant of record. By buying, you accept our{" "}
+        <Link
+          href="/terms"
+          className="text-foreground underline decoration-foreground/25 underline-offset-4"
+        >
+          terms
+        </Link>
+        .
       </p>
     </section>
   );

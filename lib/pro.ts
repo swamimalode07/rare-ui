@@ -46,8 +46,10 @@ export const PRO_ENABLED = PRO_PLANS.every((plan) => plan.checkoutUrl);
 export const PRO_REGISTRY = "@rareui-pro";
 
 export const PRO_LICENSE = [
-  "Use pro components in your own personal and commercial projects.",
+  "One license covers one person.",
+  "Use pro components in any number of your own personal, commercial and client projects.",
   "Don't resell, share or republish the source code or your license key.",
+  "Don't put them in a template, UI kit or component library.",
 ];
 
 const allProComponents: ComponentItem[] = [

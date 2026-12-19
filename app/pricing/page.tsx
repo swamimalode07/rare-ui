@@ -34,7 +34,12 @@ const QUESTIONS = [
   {
     question: "Can I use Pro in client and commercial work?",
     answer:
-      "Yes. You can't resell, share or republish the source code or your license key.",
+      "Yes, in any number of projects. Each license covers one person. You can't resell, share or republish the source code or your license key.",
+  },
+  {
+    question: "Can I get a refund?",
+    answer:
+      "You get the source code straight away, so sales are final. If Pro is faulty or not as described, email us within 14 days of your first payment and we'll fix it or refund you.",
   },
 ];
 
