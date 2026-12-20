@@ -3442,6 +3442,117 @@ export function Toolbar() {
   return <ModelPicker models={models} value={model} onChange={setModel} />
 }`,
   },
+  {
+    name: "Scratch card",
+    href: "/components/scratchcard",
+    category: "display",
+    isNew: true,
+    registry: "scratch-card",
+    description:
+      "A grained metal scratch card with a latex strip you rub off with a finger or cursor to uncover a code.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/scratch-card.tsx`,
+    dependencies: [{ name: "lucide-react" }],
+    interaction:
+      "Move over the card and the light slides across the metal, catching the grain and the glossy pattern. Rub the grey strip and it comes off in rough streaks, like a coin edge. Once enough is cleared the rest fades, a light sweeps across the card, and the copy button appears. On a keyboard, focus the strip and press Enter.",
+    props: [
+      {
+        name: "children",
+        type: "ReactNode",
+        description:
+          "The code under the strip. It is in the page before the reveal, so check real prizes on your server.",
+      },
+      {
+        name: "brand",
+        type: "ReactNode",
+        description:
+          "Printed in the top left corner, such as a logo. It prints in white.",
+      },
+      {
+        name: "label",
+        type: "ReactNode",
+        default: '"Scratch to reveal your code"',
+        description:
+          "Small line printed above the strip.",
+      },
+      {
+        name: "copyValue",
+        type: "string",
+        description:
+          "Text the copy button puts on the clipboard. Leave it out to hide the button.",
+      },
+      {
+        name: "color",
+        type: "string",
+        default: '"#0f8f5b"',
+        options: ["#0f8f5b", "#b98f35", "#3a3d42", "#b5603a", "#2348c7"],
+        control: "swatch",
+        optionColors: {
+          "#0f8f5b": "#0f8f5b",
+          "#b98f35": "#b98f35",
+          "#3a3d42": "#3a3d42",
+          "#b5603a": "#b5603a",
+          "#2348c7": "#2348c7",
+        },
+        description:
+          "Any CSS color for the metal. The pattern, light and edge follow it. The print stays white, so mid to deep colors read best.",
+      },
+      {
+        name: "brushSize",
+        type: "number",
+        default: "24",
+        description:
+          "Width of a scratch in pixels.",
+      },
+      {
+        name: "threshold",
+        type: "number",
+        default: "0.6",
+        description:
+          "Share of the strip to clear, from 0 to 1, before the rest fades.",
+      },
+      {
+        name: "revealed",
+        type: "boolean",
+        description:
+          "Controls the reveal yourself. Set it back to false for a fresh strip.",
+      },
+      {
+        name: "defaultRevealed",
+        type: "boolean",
+        default: "false",
+        description:
+          "Starts with the strip already gone when uncontrolled.",
+      },
+      {
+        name: "onReveal",
+        type: "() => void",
+        description:
+          "Called once when the user clears enough of the strip.",
+      },
+      {
+        name: "disabled",
+        type: "boolean",
+        default: "false",
+        description:
+          "Blocks scratching and dims the card.",
+      },
+      {
+        name: "className",
+        type: "string",
+        description:
+          "Extra classes for the root, which is 320px wide by default.",
+      },
+    ],
+    usage: `import ScratchCard from "@/components/ui/scratch-card"
+
+export function Demo() {
+  return (
+    <ScratchCard brand="Acme" color="#b98f35" copyValue="RARE-2026">
+      RARE-2026
+    </ScratchCard>
+  )
+}`,
+  },
 ];
 
 export const components = allComponents.filter((c) => isReleased(c.href));

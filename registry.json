@@ -527,6 +527,20 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "scratch-card",
+      "type": "registry:ui",
+      "title": "Scratch Card",
+      "description": "A grained metal scratch card with a latex strip you rub off with a finger or cursor to uncover a code.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "components/ui/scratch-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
