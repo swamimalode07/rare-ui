@@ -36,20 +36,20 @@ const svgUrl = (body: string, w: number, h: number, extra = "") =>
 const flower = (x: number, y: number, size: number, turn: number) =>
   `<path transform="translate(${x} ${y}) rotate(${turn}) scale(${size / FLOWER_SIZE}) translate(${-FLOWER_CENTER.x} ${-FLOWER_CENTER.y})" d="${FLOWER}"/>`;
 
-// half-drop repeat that runs off every edge like a printed sheet, minus the two flowers under the brand and label
-const CLEAR = [1, 14];
+// half-drop repeat that runs off every edge like a printed sheet, fainter under the brand and label
+const FAINT = [1, 14];
 const PATTERN_MASK = svgUrl(
   Array.from({ length: 24 }, (_, i) => {
-    if (CLEAR.includes(i)) return "";
     const column = i % 6;
     const row = Math.floor(i / 6);
-    return flower(
+    const path = flower(
       column * 70 - 8,
       // nudged up to sit between the brand and the label
       row * 70 + (column % 2) * 35 - (i === 7 ? 23 : 14),
       60,
       column % 2 ? 24 : -12,
     );
+    return FAINT.includes(i) ? `<g opacity="0.35">${path}</g>` : path;
   }).join(""),
   CARD_WIDTH,
   CARD_HEIGHT,
@@ -445,7 +445,6 @@ export default function ScratchCard({
   const [cleared, setCleared] = useState(open);
   if (!open && cleared) setCleared(false);
 
-  const rootRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const codeRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -501,18 +500,21 @@ export default function ScratchCard({
     lightRef.current?.rest();
     lightRef.current?.sweep();
     const timer = window.setTimeout(() => {
+      // skip it if the user has already tabbed away
+      if (focusRef.current && document.activeElement === buttonRef.current) {
+        codeRef.current?.focus();
+      }
       setCleared(true);
-      if (focusRef.current) codeRef.current?.focus();
-      focusRef.current = false;
     }, FADE_MS);
     return () => {
       window.clearTimeout(timer);
+      focusRef.current = false;
       strip?.reset();
     };
   }, [open, cleared]);
 
   const moveLight = (e: ReactPointerEvent) => {
-    const rect = rootRef.current?.getBoundingClientRect();
+    const rect = cardRef.current?.getBoundingClientRect();
     if (!rect) return;
     lightRef.current?.point(
       (e.clientX - rect.left) / rect.width,
@@ -521,16 +523,17 @@ export default function ScratchCard({
   };
 
   const onStripDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
-    if (open || !e.isPrimary || e.button !== 0) return;
+    if (open || disabled || !e.isPrimary || e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     pressedRef.current = true;
     pointerRef.current = true;
+    focusRef.current = false;
     stripRef.current?.press({ x: e.nativeEvent.offsetX, y: e.nativeEvent.offsetY });
     moveLight(e);
   };
 
   const onStripMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
-    if (!pressedRef.current || !e.isPrimary) return;
+    if (disabled || !pressedRef.current || !e.isPrimary) return;
     const { offsetX, offsetY, clientX, clientY } = e.nativeEvent;
     const batch = e.nativeEvent.getCoalescedEvents?.() ?? [];
     for (const move of batch.length > 0 ? batch : [e.nativeEvent]) {
@@ -542,7 +545,7 @@ export default function ScratchCard({
   };
 
   const onStripEnd = (e: ReactPointerEvent<HTMLButtonElement>) => {
-    if (!pressedRef.current) return;
+    if (!pressedRef.current || !e.isPrimary) return;
     pressedRef.current = false;
     if (e.pointerType === "mouse") moveLight(e);
     else lightRef.current?.rest();
@@ -560,7 +563,6 @@ export default function ScratchCard({
 
   return (
     <div
-      ref={rootRef}
       data-slot="scratch-card"
       data-revealed={open || undefined}
       className={cn(
@@ -609,7 +611,7 @@ export default function ScratchCard({
                   return (
                     <div
                       key={i}
-                      aria-hidden={!shown}
+                      inert={!shown}
                       className={cn(
                         "col-start-1 row-start-1 transition-[opacity,filter] duration-300 ease-out motion-reduce:transition-none",
                         shown ? "delay-150" : "opacity-0 blur-[3px]",
@@ -622,22 +624,18 @@ export default function ScratchCard({
               </div>
             )}
             <div className="relative h-[50px] overflow-hidden rounded-[5px] bg-[#f3f2ee] text-[#1b1b1b] [text-shadow:none] shadow-[inset_0_1px_2px_rgba(0,0,0,0.28),0_0.5px_0_rgba(255,255,255,0.25)]">
-              {/* one column per side, so nothing sits behind the code or the copy button */}
-              {["left-0", "right-0 -scale-x-100"].map((side) => (
-                <div
-                  key={side}
-                  aria-hidden
-                  className={cn(
-                    "absolute inset-y-0 w-4 bg-[var(--metal)] opacity-20",
-                    side,
-                  )}
-                  style={{
-                    ...mask(UNDERPRINT, "32px 25px"),
-                    maskPosition: "0 6.25px",
-                    WebkitMaskPosition: "0 6.25px",
-                  }}
-                />
-              ))}
+              <div
+                aria-hidden
+                className="absolute inset-0 opacity-20"
+                style={{
+                  // fainter behind the code and the copy button
+                  background:
+                    "linear-gradient(90deg, var(--metal) 5%, color-mix(in srgb, var(--metal) 40%, transparent) 14% 86%, var(--metal) 95%)",
+                  ...mask(UNDERPRINT, "32px 25px"),
+                  maskPosition: "center",
+                  WebkitMaskPosition: "center",
+                }}
+              />
               <div
                 ref={codeRef}
                 tabIndex={-1}
