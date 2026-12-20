@@ -3451,6 +3451,7 @@ export function Toolbar() {
     description:
       "A grained metal scratch card with a latex strip you rub off with a finger or cursor to uncover a code.",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/scratch-card.tsx`,
+    preview: "/componentdemos/scratchcard.mp4",
     dependencies: [{ name: "lucide-react" }],
     interaction:
       "Move over the card and the light slides across the metal, catching the grain and the glossy pattern. Rub the grey strip and it comes off in rough streaks, like a coin edge. Once enough is cleared the rest fades, a light sweeps across the card, and the copy button appears. On a keyboard, focus the strip and press Enter.",
