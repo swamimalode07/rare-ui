@@ -40,7 +40,7 @@ export default function InstallationPage() {
       <Section title="4. Add a component">
         <p>
           Open any pro component in the{" "}
-          <DocLink href="/components#pro">gallery</DocLink> and copy its
+          <DocLink href="/components">gallery</DocLink> and copy its
           command. It looks like this:
         </p>
         <Code>{`npx shadcn@latest add ${PRO_REGISTRY}/component-name`}</Code>

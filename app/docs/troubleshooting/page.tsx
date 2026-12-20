@@ -28,6 +28,13 @@ export default function TroubleshootingPage() {
         <p>Wait a minute, then run the command again.</p>
       </Section>
 
+      <Section title="Used on too many networks">
+        <p>
+          Each license covers one person, so a key stops working on new networks
+          after 20 in a day. It works again the next day.
+        </p>
+      </Section>
+
       <Section title="No pro component with that name">
         <p>Copy the command from the component&apos;s page.</p>
       </Section>

@@ -14,7 +14,7 @@ export type ComponentProp = {
   default?: string;
   required?: boolean;
   options?: string[];
-  control?: "swatch";
+  control?: "swatch" | "sound";
   optionColors?: Record<string, string>;
   description: string;
 };
@@ -47,6 +47,7 @@ export type ComponentItem = {
   href: string;
   category: ComponentCategory;
   isNew?: boolean;
+  christmasDrop?: boolean;
   pro?: boolean;
   description?: string;
   registry?: string;
@@ -1115,6 +1116,7 @@ export function Demo() {
     href: "/components/waitlistenvelope",
     category: "inputs",
     isNew: true,
+    christmasDrop: true,
     registry: "waitlist-envelope",
     description:
       "A waitlist email field with an envelope tucked behind it that opens into a letter once you join.",
@@ -1392,6 +1394,7 @@ export function Demo() {
     href: "/components/subscriptioncalendar",
     category: "display",
     isNew: true,
+    christmasDrop: true,
     registry: "subscription-calendar",
     description:
       "A month calendar that marks each renewal day with the service's logo and a colored dot, and opens a sheet listing what renews on that day.",
@@ -1540,6 +1543,7 @@ export function Demo() {
     href: "/components/orbitlist",
     category: "display",
     isNew: true,
+    christmasDrop: true,
     registry: "orbit-list",
     description:
       "A list wrapped around a tuning dial that turns one item at a time, with a pointer that brings each one forward as it lands.",
@@ -1552,7 +1556,7 @@ export function Demo() {
       },
     ],
     interaction:
-      "The dial turns on its own. The item that reaches the pointer brightens and slides forward, its tick lights up, and its meta fades in beside it. Hover or focus to pause. Drag, scroll, or use the arrow keys to spin it yourself, and flick to send it further; it always settles on an item. Home and End jump to the first and last item. Click any item to bring it to the pointer. The pointer leans against the spin and swings back when it stops.",
+      "The dial turns on its own. The item that reaches the pointer brightens and slides forward, its tick lights up, and its meta fades in beside it. Hover or focus to pause. Drag, scroll, or use the arrow keys to spin it yourself, and flick to send it further; it always settles on an item. Home and End jump to the first and last item. Click any item to bring it to the pointer. The pointer leans against the spin and swings back when it stops. With sound on, your own turns tick faster and lighter as you speed up, then land with a deeper tap; automatic turns stay silent.",
     props: [
       {
         name: "items",
@@ -1619,6 +1623,14 @@ export function Demo() {
         description: "Color of the pointer, the active tick and the meta.",
       },
       {
+        name: "sound",
+        type: "boolean",
+        default: "false",
+        control: "sound",
+        description:
+          "Taps like a smooth stone as items pass the pointer. Browsers stay silent until the first click or key press on the page.",
+      },
+      {
         name: "className",
         type: "string",
         description:
@@ -1646,6 +1658,7 @@ export function Demo() {
     href: "/components/gloworb",
     category: "ai",
     isNew: true,
+    christmasDrop: true,
     registry: "glow-orb",
     description:
       "A white voice orb with a warm, grainy glow that blooms out from behind its edge as it idles, listens, thinks and speaks.",
@@ -3444,6 +3457,125 @@ export function Toolbar() {
   return <ModelPicker models={models} value={model} onChange={setModel} />
 }`,
   },
+  {
+    name: "Scratch card",
+    href: "/components/scratchcard",
+    category: "display",
+    isNew: true,
+    registry: "scratch-card",
+    description:
+      "A grained metal scratch card with a latex strip you rub off with a finger or cursor to uncover a code.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/scratch-card.tsx`,
+    preview: "/componentdemos/scratchcard.mp4",
+    dependencies: [{ name: "lucide-react" }],
+    interaction:
+      "Move over the card and the light slides across the metal, catching the grain and the glossy pattern. Rub the grey strip and it comes off in rough streaks, like a coin edge. Once enough is cleared the rest fades, the code sharpens, and a light sweeps across the card. Click anywhere on the code to copy it. On a keyboard, focus the strip and press Enter.",
+    props: [
+      {
+        name: "children",
+        type: "ReactNode",
+        description:
+          "The code under the strip. It is in the page before the reveal, so check real prizes on your server.",
+      },
+      {
+        name: "brand",
+        type: "ReactNode",
+        description:
+          "Printed in the top left corner, such as a logo. It prints in white.",
+      },
+      {
+        name: "label",
+        type: "ReactNode",
+        default: '"Scratch to reveal your code"',
+        description:
+          "Small line printed above the strip.",
+      },
+      {
+        name: "revealedLabel",
+        type: "ReactNode",
+        default: '"Your code"',
+        description:
+          "Replaces the label once the code is showing.",
+      },
+      {
+        name: "copyValue",
+        type: "string",
+        description:
+          "Text put on the clipboard when the code is clicked. Leave it out to turn copying off.",
+      },
+      {
+        name: "color",
+        type: "string",
+        default: '"#0f8f5b"',
+        options: ["#0f8f5b", "#b98f35", "#3a3d42", "#b5603a", "#2348c7"],
+        control: "swatch",
+        optionColors: {
+          "#0f8f5b": "#0f8f5b",
+          "#b98f35": "#b98f35",
+          "#3a3d42": "#3a3d42",
+          "#b5603a": "#b5603a",
+          "#2348c7": "#2348c7",
+        },
+        description:
+          "Any CSS color for the metal. The pattern, light and edge follow it. The print stays white, so mid to deep colors read best.",
+      },
+      {
+        name: "brushSize",
+        type: "number",
+        default: "24",
+        description:
+          "Width of a scratch in pixels.",
+      },
+      {
+        name: "threshold",
+        type: "number",
+        default: "0.6",
+        description:
+          "Share of the strip to clear, from 0 to 1, before the rest fades.",
+      },
+      {
+        name: "revealed",
+        type: "boolean",
+        description:
+          "Controls the reveal yourself. Set it back to false for a fresh strip.",
+      },
+      {
+        name: "defaultRevealed",
+        type: "boolean",
+        default: "false",
+        description:
+          "Starts with the strip already gone when uncontrolled.",
+      },
+      {
+        name: "onReveal",
+        type: "() => void",
+        description:
+          "Called once when the user clears enough of the strip.",
+      },
+      {
+        name: "disabled",
+        type: "boolean",
+        default: "false",
+        description:
+          "Blocks scratching and dims the card.",
+      },
+      {
+        name: "className",
+        type: "string",
+        description:
+          "Extra classes for the root, which is 320px wide by default.",
+      },
+    ],
+    usage: `import ScratchCard from "@/components/ui/scratch-card"
+
+export function Demo() {
+  return (
+    <ScratchCard brand="Acme" color="#b98f35" copyValue="RARE-2026">
+      RARE-2026
+    </ScratchCard>
+  )
+}`,
+  },
 ];
 
 export const components = allComponents.filter((c) => isReleased(c.href));
@@ -3478,6 +3610,19 @@ export type ComponentSection = {
   items: ComponentItem[];
 };
 
+// alternates pro and free so neither bunches up at one end
+export function categoryItems(category: ComponentCategory): ComponentItem[] {
+  const pro = proComponents.filter((c) => c.category === category);
+  const free = components.filter((c) => c.category === category);
+  return [
+    ...free.flatMap((item, i) => (pro[i] ? [pro[i], item] : [item])),
+    ...pro.slice(free.length),
+  ];
+}
+
+// pinned to the front of New releases, in this order
+const NEW_LEADS = ["/components/scratchcard", "/components/waitlistenvelope"];
+
 // gallery sections: New repeats its members so they still appear under their own category
 export const gallerySections: ComponentSection[] = [
   {
@@ -3488,15 +3633,15 @@ export const gallerySections: ComponentSection[] = [
       .reverse()
       .sort(
         (a, b) =>
-          Number(b.href === "/components/waitlistenvelope") -
-          Number(a.href === "/components/waitlistenvelope"),
+          Number(NEW_LEADS.includes(b.href)) -
+            Number(NEW_LEADS.includes(a.href)) ||
+          NEW_LEADS.indexOf(a.href) - NEW_LEADS.indexOf(b.href),
       ),
   },
-  { id: "pro", label: "Pro", items: proComponents },
   ...CATEGORY_ORDER.map((id) => ({
     id,
     label: CATEGORY_LABELS[id],
-    items: components.filter((c) => c.category === id),
+    items: categoryItems(id),
   })),
 ].filter((section) => section.items.length > 0);
 

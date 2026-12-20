@@ -75,7 +75,7 @@ export default async function PricingPage() {
           <Faq
             items={QUESTIONS}
             defaultValue="code"
-            accent="#D14000"
+            accent="#FC4C01"
           />
         </section>
       </main>

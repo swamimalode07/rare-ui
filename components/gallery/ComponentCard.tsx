@@ -71,9 +71,9 @@ export default function ComponentCard({
           <PreviewFallback />
         )}
         {item.pro && (
-          <ProBadge className="pointer-events-none absolute left-3 top-3 z-10" />
+          <ProBadge className="pointer-events-none absolute right-3 top-3 z-10" />
         )}
-        {item.isNew && (
+        {item.christmasDrop && (
           <ChristmasPill className="pointer-events-none absolute right-3 top-3 z-10" />
         )}
       </div>

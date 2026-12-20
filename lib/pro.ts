@@ -38,17 +38,16 @@ export const PRO_PLANS: ProPlan[] = [
 ];
 
 // pro stays hidden everywhere until both checkout links are set
-export const PRO_ENABLED = PRO_PLANS.every((plan) => plan.checkoutUrl);
+export const PRO_ENABLED = process.env.PRO_ENABLED === "true";
 
 // a hidden page still sends its title and description, so those are withheld too
 export const proMetadata = (metadata: Metadata): Metadata =>
   PRO_ENABLED ? metadata : {};
 
-export const PRO_KEY_STORAGE = "rareui-pro-key";
 export const SIGNED_IN_STORAGE = "rareui-signed-in";
 
 // runs before first paint so members never see the get pro button flash
-export const MEMBER_SCRIPT = `try{if(localStorage.getItem("${SIGNED_IN_STORAGE}")||localStorage.getItem("${PRO_KEY_STORAGE}"))document.documentElement.dataset.member=""}catch{}`;
+export const MEMBER_SCRIPT = `try{if(localStorage.getItem("${SIGNED_IN_STORAGE}"))document.documentElement.dataset.member=""}catch{}`;
 
 export const PRO_REGISTRY = "@rareui-pro";
 
@@ -59,18 +58,84 @@ export const PRO_LICENSE = [
   "Don't put them in a template, UI kit or component library.",
 ];
 
-const allProComponents: ComponentItem[] = [
+// this repo and its browser code are public, so previews are videos and pro source never goes here
+const PRO_ITEMS: (Pick<
+  ComponentItem,
+  "name" | "category" | "description" | "interaction"
+> & { registry: string })[] = process.env.PRO_ENABLED !== "true" ? [] : [
   {
-    name: "Pro Placeholder",
-    href: "/components/pro/pro-placeholder",
+    name: "Folder",
+    registry: "folder",
     category: "display",
-    pro: true,
-    registry: "pro-placeholder",
-    description: "A stand-in used to test pro installs.",
+    description: "A soft folder with a few cards peeking out of the top.",
+    interaction:
+      "Hover the folder and the flap folds forward while the cards fan out. It tilts toward your pointer and presses in when clicked. On touch screens, tap to open and tap again to close.",
+  },
+  {
+    name: "Attachment Tray",
+    registry: "attachment-tray",
+    category: "ai",
+    description: "A prompt box that takes files, with thumbnails and upload progress.",
+    interaction:
+      "Drop files on the box, paste them, or click the paperclip. Images sharpen into focus as they upload. Remove one and the rest slide over. A failed upload can be retried.",
+  },
+  {
+    name: "Notification Menu",
+    registry: "notification-menu",
+    category: "feedback",
+    description: "A bell with an unread count that opens a list of notifications.",
+    interaction:
+      "The bell swings when a new notification arrives. Click it and the list grows out of it. Mark one or all as read and the count rolls down. Press Escape to close.",
+  },
+  {
+    name: "Image Generation",
+    registry: "image-generation",
+    category: "ai",
+    description: "A placeholder for an AI image that turns the prompt into the picture.",
+    interaction:
+      "Each word of the prompt breaks into fine dust while the image generates. When it is ready, the dust flies into place and the picture sharpens in.",
+  },
+  {
+    name: "Tile Reveal",
+    registry: "tile-reveal",
+    category: "ai",
+    description: "An AI image placeholder made of tiles that flip over to show the picture.",
+    interaction:
+      "A soft shimmer runs across the tiles while the image generates. When it is ready, they flip over in a diagonal wave.",
+  },
+  {
+    name: "Halftone Reveal",
+    registry: "halftone-reveal",
+    category: "ai",
+    description: "An AI image placeholder that prints the picture as halftone dots.",
+    interaction:
+      "Small dots ripple out from the center while the image generates. When it is ready, they swell into a halftone print, then the photo shows through.",
+  },
+  {
+    name: "LED Wall",
+    registry: "led-wall",
+    category: "ai",
+    description: "An AI image placeholder drawn as a wall of tiny lights.",
+    interaction:
+      "A soft ring sweeps across the dark lights while the image generates. When it is ready, they switch on from the center, then the photo takes over.",
+  },
+  {
+    name: "Sliding Puzzle",
+    registry: "sliding-puzzle",
+    category: "ai",
+    description: "An AI image placeholder that solves itself like a sliding puzzle.",
+    interaction:
+      "Plain tiles keep sliding into the empty slot while the image generates. When it is ready, each tile slides home and the missing corner fills in last.",
   },
 ];
 
-export const proComponents = PRO_ENABLED ? allProComponents : [];
+export const proComponents: ComponentItem[] = PRO_ITEMS.map((item) => ({
+  ...item,
+  href: `/components/pro/${item.registry}`,
+  preview: `/componentdemos/pro-${item.registry}.mp4`,
+  dependencies: [{ name: "motion" }],
+  pro: true,
+}));
 
 export const PRO_REGISTRY_CONFIG = `{
   "registries": {
@@ -89,14 +154,7 @@ export const PRO_API =
     ? "/pro-api"
     : "https://api.rareui.com";
 
-const KEY_ERRORS: Record<number, string> = {
-  401: "That key didn't work. Check it and try again.",
-  403: "This key is no longer active. Check your billing or get a new key.",
-  429: "Too many tries. Wait a minute and try again.",
-};
-
-const SESSION_ERRORS: Record<number, string> = {
-  ...KEY_ERRORS,
+const SOURCE_ERRORS: Record<number, string> = {
   401: "We couldn't find your plan. If you just paid, open your account once, then come back.",
   403: "Your plan is no longer active. Check your billing or get a new plan.",
 };
@@ -107,18 +165,22 @@ export type ProSourceResult =
 
 export async function fetchProSource(
   name: string,
-  key: string | null,
 ): Promise<ProSourceResult> {
   try {
     const res = await fetch(`${PRO_API}/r/${encodeURIComponent(name)}.json`, {
       credentials: "include",
-      headers: key ? { Authorization: `Bearer ${key}` } : undefined,
     });
+    if (res.status === 429) {
+      const body: { message?: string } = await res.json();
+      return {
+        error: body.message ?? "Too many tries. Wait a minute and try again.",
+        rejected: false,
+      };
+    }
     if (!res.ok) {
       return {
         error:
-          (key ? KEY_ERRORS : SESSION_ERRORS)[res.status] ??
-          "Couldn't load the code. Try again.",
+          SOURCE_ERRORS[res.status] ?? "Couldn't load the code. Try again.",
         rejected: res.status === 401 || res.status === 403,
       };
     }

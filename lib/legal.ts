@@ -94,7 +94,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       "Databuddy does not set cookies. It keeps a random visitor ID in your browser's local storage, and visit details in session storage. Clearing your site data removes them.",
       "Your theme preference and the notices you have closed are kept in your browser on your own device. They are never sent to us.",
       ...whenPro([
-        "Signing in sets a cookie that keeps you signed in. It is not used for ads or analytics. If you enter a license key to view pro code, it is kept in your browser's local storage until you remove it or sign out, and is sent only to our server to load the code. A key you connect on your account page is sent to our server and is not kept in your browser.",
+        "Signing in sets a cookie that keeps you signed in. It is not used for ads or analytics. A key you connect on your account page is sent to our server and is not kept in your browser.",
       ]),
     ],
   },

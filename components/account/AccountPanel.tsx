@@ -13,7 +13,7 @@ import {
   signOut,
   type ProAccount,
 } from "@/lib/pro-account";
-import { saveProKey, setSignedIn } from "@/lib/use-pro-key";
+import { setSignedIn } from "@/lib/use-signed-in";
 import { useRestored } from "@/lib/use-restored";
 import { cn } from "@/lib/utils";
 import { CARD, INPUT, SOLID, SUBTLE } from "./styles";
@@ -190,7 +190,6 @@ export default function AccountPanel() {
     try {
       await signOut();
       setSignedIn(false);
-      saveProKey(null);
       router.replace("/sign-in");
     } catch {
       setActionError("Couldn't sign you out. Try again.");

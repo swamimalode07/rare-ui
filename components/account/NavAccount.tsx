@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CircleUserRound } from "lucide-react";
 import SnowCap from "@/components/SnowCap";
 import { fetchProfile, type Profile } from "@/lib/pro-account";
-import { setSignedIn, useProKey, useSignedIn } from "@/lib/use-pro-key";
+import { setSignedIn, useSignedIn } from "@/lib/use-signed-in";
 import { cn } from "@/lib/utils";
 
 const subscribe = () => () => {};
@@ -62,7 +62,7 @@ function Avatar({ profile }: { profile: Profile }) {
     );
   }
   return (
-    <span className="flex size-9 items-center justify-center rounded-full bg-[#D14000] font-runde text-sm font-semibold uppercase text-white">
+    <span className="flex size-9 items-center justify-center rounded-full bg-[#FC4C01] font-runde text-sm font-semibold uppercase text-white">
       {Array.from(profile.name || profile.email)[0]}
     </span>
   );
@@ -97,7 +97,6 @@ export default function NavAccount({ className }: { className?: string }) {
     () => false,
   );
   const signedIn = useSignedIn();
-  const proKey = useProKey();
   const { profile, loading } = useProfile(signedIn);
 
   // the server can't know who is visiting, so css picks one from the mark the head script left
@@ -117,7 +116,7 @@ export default function NavAccount({ className }: { className?: string }) {
     );
   }
 
-  if (!signedIn && !proKey) return <GetPro />;
+  if (!signedIn) return <GetPro />;
 
   return (
     <Link
