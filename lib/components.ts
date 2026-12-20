@@ -13,7 +13,7 @@ export type ComponentProp = {
   default?: string;
   required?: boolean;
   options?: string[];
-  control?: "swatch";
+  control?: "swatch" | "sound";
   optionColors?: Record<string, string>;
   description: string;
 };
@@ -1554,7 +1554,7 @@ export function Demo() {
       },
     ],
     interaction:
-      "The dial turns on its own. The item that reaches the pointer brightens and slides forward, its tick lights up, and its meta fades in beside it. Hover or focus to pause. Drag, scroll, or use the arrow keys to spin it yourself, and flick to send it further; it always settles on an item. Home and End jump to the first and last item. Click any item to bring it to the pointer. The pointer leans against the spin and swings back when it stops.",
+      "The dial turns on its own. The item that reaches the pointer brightens and slides forward, its tick lights up, and its meta fades in beside it. Hover or focus to pause. Drag, scroll, or use the arrow keys to spin it yourself, and flick to send it further; it always settles on an item. Home and End jump to the first and last item. Click any item to bring it to the pointer. The pointer leans against the spin and swings back when it stops. With sound on, your own turns tick faster and lighter as you speed up, then land with a deeper tap; automatic turns stay silent.",
     props: [
       {
         name: "items",
@@ -1619,6 +1619,14 @@ export function Demo() {
         type: "string",
         default: '"#fc4c01"',
         description: "Color of the pointer, the active tick and the meta.",
+      },
+      {
+        name: "sound",
+        type: "boolean",
+        default: "false",
+        control: "sound",
+        description:
+          "Taps like a smooth stone as items pass the pointer. Browsers stay silent until the first click or key press on the page.",
       },
       {
         name: "className",

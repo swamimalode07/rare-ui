@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { OrbitList, type OrbitListItem } from "@/components/ui/orbit-list";
+import { usePreviewControl } from "@/components/preview/PreviewControls";
+import SoundToggle from "@/components/preview/SoundToggle";
 import { useIsMobile } from "@/lib/use-media-query";
 
 const CITIES = [
@@ -37,6 +39,7 @@ const subscribe = (tick: () => void) => {
 
 export default function OrbitListPage() {
   const isMobile = useIsMobile();
+  const [sound] = usePreviewControl("sound", "false");
   // null on the server so the clocks never disagree with hydration
   const minute = useSyncExternalStore(
     subscribe,
@@ -54,6 +57,7 @@ export default function OrbitListPage() {
     <div className="flex h-full items-center justify-center px-3 md:px-6">
       <OrbitList
         items={items}
+        sound={sound === "true"}
         aria-label="World clocks"
         itemHeight={isMobile ? 24 : 37}
         radius={isMobile ? 900 : 790}
@@ -64,6 +68,7 @@ export default function OrbitListPage() {
             : "h-[min(760px,88vh)] max-w-[820px] text-[32px]"
         }
       />
+      {isMobile && <SoundToggle className="absolute right-4 bottom-4" />}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import CodeDrawer from "./CodeDrawer";
 import DescriptionContent from "./DescriptionContent";
 import InstallBar from "./InstallBar";
+import SoundToggle from "../preview/SoundToggle";
 import ThemeToggle from "../ThemeToggle";
 import Tooltip from "../Tooltip";
 
@@ -81,6 +82,10 @@ export function DescriptionPanel({ open, setOpen }: DescriptionPanelProps) {
                 )}
               </button>
             </Tooltip>
+          )}
+
+          {item?.props?.some((prop) => prop.control === "sound") && (
+            <SoundToggle />
           )}
 
           <Tooltip label="Toggle theme" align="end">
