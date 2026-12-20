@@ -145,11 +145,11 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
             onMouseLeave={() => setLogoHovered(false)}
             onFocus={() => setLogoHovered(true)}
             onBlur={() => setLogoHovered(false)}
-            className={cn(pill, "relative flex h-12 items-center gap-2 px-4")}
+            className={cn(pill, "relative flex h-12 shrink-0 items-center gap-2 px-4")}
           >
             <SnowCap shake={logoHovered} />
             <NavLogo hovered={logoHovered} />
-            <span className="font-runde text-md font-semibold text-neutral-900 dark:text-white">
+            <span className="whitespace-nowrap font-runde text-md font-semibold text-neutral-900 dark:text-white">
               Rare UI
             </span>
           </Link>

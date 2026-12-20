@@ -43,7 +43,10 @@ function useProfile(signedIn: boolean) {
     };
   }, [signedIn]);
 
-  return { profile: signedIn ? profile : null, loading: signedIn && !profile && !failed };
+  return {
+    profile: signedIn ? profile : null,
+    loading: signedIn && !profile && !failed,
+  };
 }
 
 function Avatar({ profile }: { profile: Profile }) {
@@ -96,7 +99,7 @@ function SignIn({ className }: { className?: string }) {
       href="/sign-in"
       className={cn(
         className,
-        "flex h-12 items-center whitespace-nowrap px-5 font-runde text-sm font-semibold text-neutral-600 transition-colors duration-150 ease-out hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white",
+        "flex h-12 items-center whitespace-nowrap px-5 max-lg:hidden font-runde text-sm font-semibold text-neutral-600 transition-colors duration-150 ease-out hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white",
       )}
     >
       Sign in
