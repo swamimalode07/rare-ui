@@ -132,7 +132,7 @@ const Preview = ({ item }: { item: ComponentItem }) => {
       <div className="mt-3.5 shrink-0 px-1 pb-1">
         <h3 className="flex items-center gap-2 text-[15px] font-semibold leading-5 tracking-[-0.01em] text-black dark:text-white">
           {item.name}
-          {item.isNew && <ChristmasPill />}
+          {item.christmasDrop && <ChristmasPill />}
         </h3>
         {item.description && (
           <p className="mt-1 line-clamp-3 text-[13px] font-medium leading-[18px] text-[#868593]">
