@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { RotateCcw } from "lucide-react";
 import ScratchCard from "@/components/ui/scratch-card";
 import ColorSwatches from "@/components/preview/ColorSwatches";
 import { usePreviewControl } from "@/components/preview/PreviewControls";
@@ -44,10 +45,14 @@ export default function ScratchCardPage() {
         inert={!revealed}
         onClick={() => setRevealed(false)}
         className={cn(
-          "h-10 cursor-pointer rounded-xl px-4 text-sm font-medium text-muted-foreground outline-none transition-[color,opacity] duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground/30",
+          "group relative flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-foreground/[0.06] pr-3.5 pl-3 text-[13px] after:absolute after:-inset-1.5 font-medium text-muted-foreground outline-none transition-[opacity,scale,background-color] duration-200 ease-out hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-foreground/30 active:scale-[0.96] motion-reduce:transition-none",
           revealed ? "opacity-100 delay-500" : "opacity-0",
         )}
       >
+        <RotateCcw
+          aria-hidden
+          className="size-3.5 transition-transform duration-300 ease-out group-hover:-rotate-45 motion-reduce:transition-none"
+        />
         Scratch again
       </button>
 

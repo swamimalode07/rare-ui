@@ -36,14 +36,17 @@ const svgUrl = (body: string, w: number, h: number, extra = "") =>
 const flower = (x: number, y: number, size: number, turn: number) =>
   `<path transform="translate(${x} ${y}) rotate(${turn}) scale(${size / FLOWER_SIZE}) translate(${-FLOWER_CENTER.x} ${-FLOWER_CENTER.y})" d="${FLOWER}"/>`;
 
-// half-drop repeat, offset so flowers run off every edge like a printed sheet
+// half-drop repeat that runs off every edge like a printed sheet, minus the two flowers under the brand and label
+const CLEAR = [1, 14];
 const PATTERN_MASK = svgUrl(
   Array.from({ length: 24 }, (_, i) => {
+    if (CLEAR.includes(i)) return "";
     const column = i % 6;
     const row = Math.floor(i / 6);
     return flower(
       column * 70 - 8,
-      row * 70 + (column % 2) * 35 - 14,
+      // nudged up to sit between the brand and the label
+      row * 70 + (column % 2) * 35 - (i === 7 ? 23 : 14),
       60,
       column % 2 ? 24 : -12,
     );
@@ -60,7 +63,8 @@ const noise = (frequency: number, seed: number, slope: number, shift: number) =>
     180,
   );
 
-const GRAIN = noise(0.85, 4, 2.6, -1.06);
+// above one cycle per pixel the noise stops clumping, so it reads as metal and not leather
+const GRAIN = noise(1.37, 4, 2.6, -1.06);
 // only the brightest specks survive, so it reads as metal flake catching the light
 const FLAKE = noise(0.7, 11, 7, -4.9);
 
@@ -108,7 +112,7 @@ const LAYERS: CSSProperties[] = [
     backgroundImage: GRAIN,
     backgroundSize: "90px 90px",
     mixBlendMode: "overlay",
-    opacity: 0.4,
+    opacity: 0.3,
   },
   {
     backgroundImage: FLAKE,
@@ -135,6 +139,7 @@ type StripOptions = {
 export type ScratchCardProps = ComponentProps<"div"> & {
   brand?: ReactNode;
   label?: ReactNode;
+  revealedLabel?: ReactNode;
   copyValue?: string;
   color?: string;
   brushSize?: number;
@@ -401,16 +406,18 @@ function CopyButton({ value }: { value: string }) {
       type="button"
       onClick={copy}
       aria-label={copied ? "Copied" : "Copy"}
-      className="absolute inset-y-0 right-1.5 my-auto flex size-10 cursor-pointer items-center justify-center rounded-[10px] text-black/45 outline-none transition-[color,background-color,scale] duration-150 hover:bg-black/[0.05] hover:text-black/80 focus-visible:ring-2 focus-visible:ring-black/40 active:scale-95"
+      className="group/copy absolute inset-0 cursor-pointer rounded-[inherit] text-black/45 outline-none hover:text-black/80 focus-visible:ring-2 focus-visible:ring-black/50 focus-visible:ring-inset"
     >
-      <Copy
-        aria-hidden
-        className={cn(icon, copied && "scale-50 opacity-0 blur-[2px]")}
-      />
-      <Check
-        aria-hidden
-        className={cn(icon, !copied && "scale-50 opacity-0 blur-[2px]")}
-      />
+      <span className="absolute inset-y-0 right-1.5 my-auto flex size-10 items-center justify-center rounded-[10px] transition-[color,background-color,scale] duration-150 group-hover/copy:bg-black/[0.05] group-active/copy:scale-95">
+        <Copy
+          aria-hidden
+          className={cn(icon, copied && "scale-50 opacity-0 blur-[2px]")}
+        />
+        <Check
+          aria-hidden
+          className={cn(icon, !copied && "scale-50 opacity-0 blur-[2px]")}
+        />
+      </span>
     </button>
   );
 }
@@ -418,6 +425,7 @@ function CopyButton({ value }: { value: string }) {
 export default function ScratchCard({
   brand,
   label = "Scratch to reveal your code",
+  revealedLabel = "Your code",
   copyValue,
   color = "#0f8f5b",
   brushSize = 24,
@@ -595,23 +603,53 @@ export default function ScratchCard({
           <div className="min-h-0">{brand}</div>
           <div>
             {label && (
-              <div className="mb-2 text-[12px] leading-4 font-medium">
-                {label}
+              <div className="mb-2 grid text-[12px] leading-4 font-medium">
+                {[label, revealedLabel].map((text, i) => {
+                  const shown = open === (i === 1);
+                  return (
+                    <div
+                      key={i}
+                      aria-hidden={!shown}
+                      className={cn(
+                        "col-start-1 row-start-1 transition-[opacity,filter] duration-300 ease-out motion-reduce:transition-none",
+                        shown ? "delay-150" : "opacity-0 blur-[3px]",
+                      )}
+                    >
+                      {text}
+                    </div>
+                  );
+                })}
               </div>
             )}
             <div className="relative h-[50px] overflow-hidden rounded-[5px] bg-[#f3f2ee] text-[#1b1b1b] [text-shadow:none] shadow-[inset_0_1px_2px_rgba(0,0,0,0.28),0_0.5px_0_rgba(255,255,255,0.25)]">
-              <div
-                aria-hidden
-                className="absolute inset-0 bg-[var(--metal)] opacity-[0.14]"
-                style={mask(UNDERPRINT, "32px 25px")}
-              />
+              {/* one column per side, so nothing sits behind the code or the copy button */}
+              {["left-0", "right-0 -scale-x-100"].map((side) => (
+                <div
+                  key={side}
+                  aria-hidden
+                  className={cn(
+                    "absolute inset-y-0 w-4 bg-[var(--metal)] opacity-20",
+                    side,
+                  )}
+                  style={{
+                    ...mask(UNDERPRINT, "32px 25px"),
+                    maskPosition: "0 6.25px",
+                    WebkitMaskPosition: "0 6.25px",
+                  }}
+                />
+              ))}
               <div
                 ref={codeRef}
                 tabIndex={-1}
                 inert={!open}
-                className="absolute inset-0 flex items-center justify-center outline-none"
+                className="absolute inset-0 flex items-center justify-center rounded-[inherit] outline-none"
               >
-                <div className="font-mono text-[21px] leading-none font-medium tracking-[0.02em] whitespace-nowrap">
+                <div
+                  className={cn(
+                    "font-mono text-[21px] leading-none font-medium tracking-[0.02em] whitespace-nowrap transition-[filter,opacity] duration-500 ease-out motion-reduce:transition-none",
+                    !open && "opacity-80 motion-safe:blur-[0.8px]",
+                  )}
+                >
                   {children}
                 </div>
                 {copyValue && (

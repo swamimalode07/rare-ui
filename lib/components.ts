@@ -46,6 +46,7 @@ export type ComponentItem = {
   href: string;
   category: ComponentCategory;
   isNew?: boolean;
+  christmasDrop?: boolean;
   description?: string;
   registry?: string;
   source?: string;
@@ -1113,6 +1114,7 @@ export function Demo() {
     href: "/components/waitlistenvelope",
     category: "inputs",
     isNew: true,
+    christmasDrop: true,
     registry: "waitlist-envelope",
     description:
       "A waitlist email field with an envelope tucked behind it that opens into a letter once you join.",
@@ -1390,6 +1392,7 @@ export function Demo() {
     href: "/components/subscriptioncalendar",
     category: "display",
     isNew: true,
+    christmasDrop: true,
     registry: "subscription-calendar",
     description:
       "A month calendar that marks each renewal day with the service's logo and a colored dot, and opens a sheet listing what renews on that day.",
@@ -1538,6 +1541,7 @@ export function Demo() {
     href: "/components/orbitlist",
     category: "display",
     isNew: true,
+    christmasDrop: true,
     registry: "orbit-list",
     description:
       "A list wrapped around a tuning dial that turns one item at a time, with a pointer that brings each one forward as it lands.",
@@ -1644,6 +1648,7 @@ export function Demo() {
     href: "/components/gloworb",
     category: "ai",
     isNew: true,
+    christmasDrop: true,
     registry: "glow-orb",
     description:
       "A white voice orb with a warm, grainy glow that blooms out from behind its edge as it idles, listens, thinks and speaks.",
@@ -3454,7 +3459,7 @@ export function Toolbar() {
     preview: "/componentdemos/scratchcard.mp4",
     dependencies: [{ name: "lucide-react" }],
     interaction:
-      "Move over the card and the light slides across the metal, catching the grain and the glossy pattern. Rub the grey strip and it comes off in rough streaks, like a coin edge. Once enough is cleared the rest fades, a light sweeps across the card, and the copy button appears. On a keyboard, focus the strip and press Enter.",
+      "Move over the card and the light slides across the metal, catching the grain and the glossy pattern. Rub the grey strip and it comes off in rough streaks, like a coin edge. Once enough is cleared the rest fades, the code sharpens, and a light sweeps across the card. Click anywhere on the code to copy it. On a keyboard, focus the strip and press Enter.",
     props: [
       {
         name: "children",
@@ -3476,10 +3481,17 @@ export function Toolbar() {
           "Small line printed above the strip.",
       },
       {
+        name: "revealedLabel",
+        type: "ReactNode",
+        default: '"Your code"',
+        description:
+          "Replaces the label once the code is showing.",
+      },
+      {
         name: "copyValue",
         type: "string",
         description:
-          "Text the copy button puts on the clipboard. Leave it out to hide the button.",
+          "Text put on the clipboard when the code is clicked. Leave it out to turn copying off.",
       },
       {
         name: "color",
@@ -3588,6 +3600,9 @@ export type ComponentSection = {
   items: ComponentItem[];
 };
 
+// pinned to the front of New releases, in this order
+const NEW_LEADS = ["/components/scratchcard", "/components/waitlistenvelope"];
+
 // gallery sections: New repeats its members so they still appear under their own category
 export const gallerySections: ComponentSection[] = [
   {
@@ -3598,8 +3613,9 @@ export const gallerySections: ComponentSection[] = [
       .reverse()
       .sort(
         (a, b) =>
-          Number(b.href === "/components/waitlistenvelope") -
-          Number(a.href === "/components/waitlistenvelope"),
+          Number(NEW_LEADS.includes(b.href)) -
+            Number(NEW_LEADS.includes(a.href)) ||
+          NEW_LEADS.indexOf(a.href) - NEW_LEADS.indexOf(b.href),
       ),
   },
   ...CATEGORY_ORDER.map((id) => ({
