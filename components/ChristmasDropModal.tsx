@@ -85,6 +85,7 @@ export function ChristmasDropModal() {
     const timer = setTimeout(() => {
       localStorage.setItem(SEEN_KEY, String(shown + 1));
       returnFocus.current = document.activeElement as HTMLElement | null;
+      setPhase("wrapped");
       setOpen(true);
     }, DELAY);
     return () => {

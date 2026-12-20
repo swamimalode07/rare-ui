@@ -43,7 +43,7 @@ const QUESTIONS: FaqItem[] = [
     id: "refund",
     question: "Can I get a refund?",
     answer:
-      "You get the source code straight away, so sales are final. If Pro is faulty or not as described, email us within 7 days of your first payment and we'll fix it or refund you.",
+      "You get the source code straight away, so sales are final. If Pro is faulty or not as described, email us within 7 days of buying Lifetime, or of your first Monthly payment, and we'll fix it or refund you.",
   },
 ];
 

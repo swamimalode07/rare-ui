@@ -37,10 +37,16 @@ export function dropProKey(rejected: string) {
 }
 
 function subscribe(onChange: () => void) {
-  window.addEventListener("storage", onChange);
+  const onStorage = (event: StorageEvent) => {
+    // a null key means the other tab cleared everything
+    if (event.key === null) memory.clear();
+    else memory.delete(event.key);
+    onChange();
+  };
+  window.addEventListener("storage", onStorage);
   window.addEventListener(CHANGE_EVENT, onChange);
   return () => {
-    window.removeEventListener("storage", onChange);
+    window.removeEventListener("storage", onStorage);
     window.removeEventListener(CHANGE_EVENT, onChange);
   };
 }
