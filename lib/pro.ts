@@ -29,11 +29,7 @@ export const PRO_PLANS: ProPlan[] = [
     price: 249,
     period: "once",
     checkoutUrl: process.env.NEXT_PUBLIC_PRO_LIFETIME_CHECKOUT,
-    perks: [
-      "Every pro component",
-      "Every new one we add",
-      "No renewals",
-    ],
+    perks: ["Every pro component", "Every new one we add", "No renewals"],
   },
 ];
 
@@ -61,73 +57,140 @@ export const PRO_LICENSE = [
 // this repo and its browser code are public, so previews are videos and pro source never goes here
 const PRO_ITEMS: (Pick<
   ComponentItem,
-  "name" | "category" | "description" | "interaction"
-> & { registry: string })[] = process.env.PRO_ENABLED !== "true" ? [] : [
-  {
-    name: "Folder",
-    registry: "folder",
-    category: "display",
-    description: "A soft folder with a few cards peeking out of the top.",
-    interaction:
-      "Hover the folder and the flap folds forward while the cards fan out. It tilts toward your pointer and presses in when clicked. On touch screens, tap to open and tap again to close.",
-  },
-  {
-    name: "Attachment Tray",
-    registry: "attachment-tray",
-    category: "ai",
-    description: "A prompt box that takes files, with thumbnails and upload progress.",
-    interaction:
-      "Drop files on the box, paste them, or click the paperclip. Images sharpen into focus as they upload. Remove one and the rest slide over. A failed upload can be retried.",
-  },
-  {
-    name: "Notification Menu",
-    registry: "notification-menu",
-    category: "feedback",
-    description: "A bell with an unread count that opens a list of notifications.",
-    interaction:
-      "The bell swings when a new notification arrives. Click it and the list grows out of it. Mark one or all as read and the count rolls down. Press Escape to close.",
-  },
-  {
-    name: "Image Generation",
-    registry: "image-generation",
-    category: "ai",
-    description: "A placeholder for an AI image that turns the prompt into the picture.",
-    interaction:
-      "Each word of the prompt breaks into fine dust while the image generates. When it is ready, the dust flies into place and the picture sharpens in.",
-  },
-  {
-    name: "Tile Reveal",
-    registry: "tile-reveal",
-    category: "ai",
-    description: "An AI image placeholder made of tiles that flip over to show the picture.",
-    interaction:
-      "A soft shimmer runs across the tiles while the image generates. When it is ready, they flip over in a diagonal wave.",
-  },
-  {
-    name: "Halftone Reveal",
-    registry: "halftone-reveal",
-    category: "ai",
-    description: "An AI image placeholder that prints the picture as halftone dots.",
-    interaction:
-      "Small dots ripple out from the center while the image generates. When it is ready, they swell into a halftone print, then the photo shows through.",
-  },
-  {
-    name: "LED Wall",
-    registry: "led-wall",
-    category: "ai",
-    description: "An AI image placeholder drawn as a wall of tiny lights.",
-    interaction:
-      "A soft ring sweeps across the dark lights while the image generates. When it is ready, they switch on from the center, then the photo takes over.",
-  },
-  {
-    name: "Sliding Puzzle",
-    registry: "sliding-puzzle",
-    category: "ai",
-    description: "An AI image placeholder that solves itself like a sliding puzzle.",
-    interaction:
-      "Plain tiles keep sliding into the empty slot while the image generates. When it is ready, each tile slides home and the missing corner fills in last.",
-  },
-];
+  "name" | "category" | "description" | "interaction" | "props"
+> & { registry: string })[] =
+  process.env.PRO_ENABLED !== "true"
+    ? []
+    : [
+        {
+          name: "Folder",
+          registry: "folder",
+          category: "display",
+          description: "A soft folder with a few cards peeking out of the top.",
+          interaction:
+            "Hover the folder and the flap folds forward while the cards fan out. It tilts toward your pointer and presses in when clicked. On touch screens, tap to open and tap again to close.",
+          props: [
+            {
+              name: "color",
+              type: "string",
+              default: '"#8C9BFF"',
+              control: "swatch",
+              options: ["#8C9BFF", "#F2F2F4", "#FFD25E", "#F5A3C7", "#7FD1AE"],
+              optionColors: {
+                "#8C9BFF": "#8C9BFF",
+                "#F2F2F4": "#F2F2F4",
+                "#FFD25E": "#FFD25E",
+                "#F5A3C7": "#F5A3C7",
+                "#7FD1AE": "#7FD1AE",
+              },
+              description:
+                "The color of the folder. The back panel is drawn a shade darker.",
+            },
+            {
+              name: "items",
+              type: "ReactNode[]",
+              description:
+                "What goes inside each card. Every item gets a white squircle frame. Three or four look best.",
+            },
+            {
+              name: "label",
+              type: "string",
+              description: "The name shown under the folder.",
+            },
+            {
+              name: "caption",
+              type: "string",
+              description: "A second line under the label.",
+            },
+            {
+              name: "count",
+              type: "number",
+              description:
+                "Shows a number in a pill on the front of the folder.",
+            },
+            {
+              name: "countLabel",
+              type: "string",
+              description:
+                "A word after the number that says what it counts, like fonts.",
+            },
+            {
+              name: "open",
+              type: "boolean",
+              description:
+                "Holds the folder open or closed. Leave it unset to open on hover.",
+            },
+            {
+              name: "children",
+              type: "ReactNode",
+              description: "Content drawn on the front flap.",
+            },
+          ],
+        },
+        {
+          name: "Attachment Tray",
+          registry: "attachment-tray",
+          category: "ai",
+          description:
+            "A prompt box that takes files, with thumbnails and upload progress.",
+          interaction:
+            "Drop files on the box, paste them, or click the paperclip. Images sharpen into focus as they upload. Remove one and the rest slide over. A failed upload can be retried.",
+        },
+        {
+          name: "Notification Menu",
+          registry: "notification-menu",
+          category: "feedback",
+          description:
+            "A bell with an unread count that opens a list of notifications.",
+          interaction:
+            "The bell swings when a new notification arrives. Click it and the list grows out of it. Mark one or all as read and the count rolls down. Press Escape to close.",
+        },
+        {
+          name: "Image Generation",
+          registry: "image-generation",
+          category: "ai",
+          description:
+            "A placeholder for an AI image that turns the prompt into the picture.",
+          interaction:
+            "Each word of the prompt breaks into fine dust while the image generates. When it is ready, the dust flies into place and the picture sharpens in.",
+        },
+        {
+          name: "Tile Reveal",
+          registry: "tile-reveal",
+          category: "ai",
+          description:
+            "An AI image placeholder made of tiles that flip over to show the picture.",
+          interaction:
+            "A soft shimmer runs across the tiles while the image generates. When it is ready, they flip over in a diagonal wave.",
+        },
+        {
+          name: "Halftone Reveal",
+          registry: "halftone-reveal",
+          category: "ai",
+          description:
+            "An AI image placeholder that prints the picture as halftone dots.",
+          interaction:
+            "Small dots ripple out from the center while the image generates. When it is ready, they swell into a halftone print, then the photo shows through.",
+        },
+        {
+          name: "LED Wall",
+          registry: "led-wall",
+          category: "ai",
+          description:
+            "An AI image placeholder drawn as a wall of tiny lights.",
+          interaction:
+            "A soft ring sweeps across the dark lights while the image generates. When it is ready, they switch on from the center, then the photo takes over.",
+        },
+        {
+          name: "Sliding Puzzle",
+          registry: "sliding-puzzle",
+          category: "ai",
+          description:
+            "An AI image placeholder that solves itself like a sliding puzzle.",
+          interaction:
+            "Plain tiles keep sliding into the empty slot while the image generates. When it is ready, each tile slides home and the missing corner fills in last.",
+        },
+      ];
 
 export const proComponents: ComponentItem[] = PRO_ITEMS.map((item) => ({
   ...item,
@@ -163,9 +226,7 @@ export type ProSourceResult =
   | { code: string }
   | { error: string; rejected: boolean };
 
-export async function fetchProSource(
-  name: string,
-): Promise<ProSourceResult> {
+export async function fetchProSource(name: string): Promise<ProSourceResult> {
   try {
     const res = await fetch(`${PRO_API}/r/${encodeURIComponent(name)}.json`, {
       credentials: "include",

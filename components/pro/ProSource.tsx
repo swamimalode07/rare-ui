@@ -12,6 +12,53 @@ import { ProIcon } from "./ProBadge";
 
 const BUTTON = cn(SOLID, "w-full");
 
+// stand-in lines behind the lock, so the real source never reaches the page
+const DECOY = `"use client";
+
+import * as React from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { cn } from "@/lib/utils";
+
+type Props = React.ComponentProps<"div"> & {
+  items: Item[];
+  onSelect?: (id: string) => void;
+};
+
+const spring = { type: "spring", stiffness: 380, damping: 30 };
+
+function Component({ items, onSelect, className, ...props }: Props) {
+  const reduceMotion = useReducedMotion();
+  const [active, setActive] = React.useState<string | null>(null);
+  const ref = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (!active) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setActive(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [active]);
+
+  return (
+    <div ref={ref} className={cn("relative flex", className)} {...props}>
+      {items.map((item, i) => (
+        <motion.button
+          key={item.id}
+          layout={!reduceMotion}
+          transition={{ ...spring, delay: i * 0.04 }}
+          onClick={() => {
+            setActive(item.id);
+            onSelect?.(item.id);
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+export { Component };`;
+
 export default function ProSource({
   registry,
   active = true,
@@ -51,8 +98,20 @@ export default function ProSource({
   const failure = signedIn && result && "error" in result ? result : null;
 
   return (
-    <div className={cn("flex flex-col items-center justify-center", className)}>
-      <div className="flex w-full max-w-xs flex-col items-center gap-6 text-center">
+    <div
+      className={cn(
+        "relative flex flex-col items-center justify-center overflow-hidden",
+        className,
+      )}
+    >
+      <div
+        aria-hidden
+        inert
+        className="pointer-events-none absolute inset-0 select-none opacity-60 blur-[6px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+      >
+        <PanelCode code={DECOY} showLineNumbers className="size-full" />
+      </div>
+      <div className="relative flex w-full max-w-xs flex-col items-center gap-6 text-center">
         <div className="flex flex-col items-center gap-3">
           <ProIcon className="size-9 text-[#FC4C01]" />
           <h2 className="font-runde text-lg font-semibold tracking-tight">

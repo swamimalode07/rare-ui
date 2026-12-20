@@ -90,6 +90,20 @@ function GetPro({ className }: { className?: string }) {
   );
 }
 
+function SignIn({ className }: { className?: string }) {
+  return (
+    <Link
+      href="/sign-in"
+      className={cn(
+        className,
+        "flex h-12 items-center whitespace-nowrap px-5 font-runde text-sm font-semibold text-neutral-600 transition-colors duration-150 ease-out hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white",
+      )}
+    >
+      Sign in
+    </Link>
+  );
+}
+
 export default function NavAccount({ className }: { className?: string }) {
   const hydrated = useSyncExternalStore(
     subscribe,
@@ -103,6 +117,7 @@ export default function NavAccount({ className }: { className?: string }) {
   if (!hydrated) {
     return (
       <>
+        <SignIn className={cn(className, "in-data-member:hidden")} />
         <GetPro className="in-data-member:hidden" />
         <Link
           href="/account"
@@ -116,7 +131,14 @@ export default function NavAccount({ className }: { className?: string }) {
     );
   }
 
-  if (!signedIn) return <GetPro />;
+  if (!signedIn) {
+    return (
+      <>
+        <SignIn className={className} />
+        <GetPro />
+      </>
+    );
+  }
 
   return (
     <Link
