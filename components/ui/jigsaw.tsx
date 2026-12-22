@@ -41,13 +41,13 @@ const BEND = 14;
 const CORNER = 3;
 const BLEED = 32;
 const MARGIN = 50;
-const TOP = 16;
-const TRAY_GAP = 40;
+const TOP = 28;
+const RAIL = 19;
+const TRAY_GAP = 50;
 const TRAY_PITCH = 76;
 const TRAY_SCALE = 0.56;
 const HELD_SCALE = 1.05;
 const THICK = 3;
-const RIM = 9;
 const SHOW_FIRST = 700;
 const SNAP = 38;
 const TAP_SLOP = 4;
@@ -709,6 +709,77 @@ function Piece({
   );
 }
 
+// a wooden tray: four rails mitred at the corners, with the grain running along each
+function Tray({ width: w, height: h, style }: { width: number; height: number; style: CSSProperties }) {
+  const id = useId();
+  const r = RAIL;
+  const rails = [
+    { d: `M${-r} ${-r}H${w + r}L${w} 0H0Z`, grain: "h", shade: "fill-white/8" },
+    { d: `M${-r} ${h + r}H${w + r}L${w} ${h}H0Z`, grain: "h", shade: "fill-black/10" },
+    { d: `M${-r} ${-r}L0 0V${h}L${-r} ${h + r}Z`, grain: "v", shade: "fill-black/2" },
+    { d: `M${w + r} ${-r}L${w} 0V${h}L${w + r} ${h + r}Z`, grain: "v", shade: "fill-black/16" },
+  ];
+  const outer = { x: -r, y: -r, width: w + r * 2, height: h + r * 2, rx: 7 };
+
+  return (
+    <svg
+      aria-hidden
+      viewBox={`${-BLEED} ${-BLEED} ${w + BLEED * 2} ${h + BLEED * 2}`}
+      className="pointer-events-none absolute max-w-none overflow-visible drop-shadow-[0_2px_2px_rgb(0_0_0/0.25)] drop-shadow-[0_14px_16px_rgb(0_0_0/0.28)] [--wood:#b98556] dark:[--wood:#80553a]"
+      style={style}
+    >
+      <defs>
+        {(["h", "v"] as const).map((way) => (
+          <filter key={way} id={`${id}${way}`} x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency={way === "h" ? "0.007 0.24" : "0.24 0.007"}
+              numOctaves="4"
+              seed={way === "h" ? 4 : 11}
+            />
+            {/* the noise becomes dark streaks of uneven strength */}
+            <feColorMatrix values="0 0 0 0 0.13  0 0 0 0 0.06  0 0 0 0 0.02  2.6 0.9 0 0 -1.35" />
+          </filter>
+        ))}
+        <clipPath id={`${id}outer`}>
+          <rect {...outer} />
+        </clipPath>
+        {rails.map(({ d }, i) => (
+          <clipPath key={i} id={`${id}${i}`}>
+            <path d={d} />
+          </clipPath>
+        ))}
+      </defs>
+      <g clipPath={`url(#${id}outer)`}>
+        <rect {...outer} fill="var(--wood)" />
+        {rails.map(({ d, grain, shade }, i) => (
+          <g key={i} clipPath={`url(#${id}${i})`}>
+            <rect {...outer} filter={`url(#${id}${grain})`} opacity="0.75" />
+            <path d={d} className={shade} />
+          </g>
+        ))}
+        <path
+          d={`M${-r} ${-r}L0 0M${w + r} ${-r}L${w} 0M${-r} ${h + r}L0 ${h}M${w + r} ${h + r}L${w} ${h}`}
+          stroke="#1c0e06"
+          strokeOpacity="0.55"
+          strokeWidth="0.8"
+        />
+        {/* rounded over on the outside, cut square on the inside */}
+        <rect {...outer} fill="none" stroke="#1c0e06" strokeOpacity="0.5" strokeWidth="1.4" />
+        <path
+          d={`M${-r + 7} ${-r + 1.3}H${w + r - 7}`}
+          stroke="#fff"
+          strokeOpacity="0.38"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+        />
+        <path d={`M-1 ${h + 0.9}H${w + 1}`} stroke="#fff" strokeOpacity="0.3" strokeWidth="1.1" />
+        <path d={`M-0.8 ${h}V-0.8H${w + 0.8}V${h}`} fill="none" stroke="#1c0e06" strokeOpacity="0.6" strokeWidth="1.4" />
+      </g>
+    </svg>
+  );
+}
+
 function Board({
   rows,
   cols,
@@ -730,7 +801,6 @@ function Board({
   active: boolean;
   geometry: Layout;
 }) {
-  const rimId = useId();
   const W = cols * CELL;
   const H = rows * CELL;
   const wellId = useId();
@@ -747,81 +817,72 @@ function Board({
     `translate(${(i % cols) * CELL} ${Math.floor(i / cols) * CELL})`;
 
   return (
-    <svg
-      aria-hidden
-      viewBox={`${-BLEED} ${-BLEED} ${w} ${h}`}
-      className="pointer-events-none absolute max-w-none"
-      style={box}
-    >
-      <defs>
-        <linearGradient id={rimId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" className="[stop-color:#fff] dark:[stop-color:#323236]" />
-          <stop offset="1" className="[stop-color:#ececee] dark:[stop-color:#212124]" />
-        </linearGradient>
-        <clipPath id={wellId}>
-          <rect width={W} height={H} rx={CORNER} />
-        </clipPath>
-      </defs>
-      <rect
-        x={-RIM}
-        y={-RIM}
-        width={W + RIM * 2}
-        height={H + RIM * 2}
-        rx={CORNER + RIM}
-        fill={`url(#${rimId})`}
-        className="stroke-black/10 drop-shadow-[0_8px_10px_rgb(0_0_0/0.1)] dark:stroke-white/10 dark:drop-shadow-[0_8px_10px_rgb(0_0_0/0.35)]"
-      />
-      <g clipPath={`url(#${wellId})`}>
-        <rect
-          data-well
-          width={W}
-          height={H}
-          className="fill-neutral-200 dark:fill-[#121214]"
-        />
-        {guide && (
-          <image
-            href={image}
+    <>
+      <Tray width={W} height={H} style={box} />
+      <svg
+        aria-hidden
+        viewBox={`${-BLEED} ${-BLEED} ${w} ${h}`}
+        className="pointer-events-none absolute max-w-none"
+        style={box}
+      >
+        <defs>
+          <linearGradient id={`${wellId}top`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopOpacity="0.5" />
+            <stop offset="0.35" stopOpacity="0.16" />
+            <stop offset="1" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id={`${wellId}side`}>
+            <stop offset="0" stopOpacity="0.32" />
+            <stop offset="1" stopOpacity="0" />
+          </linearGradient>
+          <clipPath id={wellId}>
+            <rect width={W} height={H} rx={CORNER} />
+          </clipPath>
+        </defs>
+        <g clipPath={`url(#${wellId})`}>
+          <rect
+            data-well
             width={W}
             height={H}
-            preserveAspectRatio="xMidYMid slice"
-            className="opacity-22 dark:opacity-14"
+            className="fill-neutral-200 dark:fill-[#121214]"
           />
-        )}
-        {/* the rim's shadow on the floor of the well */}
-        <rect
-          x="-1"
-          y="-1"
-          width={W + 2}
-          height={H + 8}
-          rx={CORNER}
-          fill="none"
-          strokeWidth="3.5"
-          className="stroke-black/10 dark:stroke-black/40"
-        />
-        {paths.map((d, i) => (
-          <path
-            key={i}
-            d={d}
-            transform={shift(i)}
-            className={cn(
-              "fill-black/[0.06] transition-opacity duration-150 ease-out dark:fill-white/10",
-              over === i ? "opacity-100" : "opacity-0",
-            )}
-          />
-        ))}
-        {/* each cut is a groove: a dark line with a lit lower lip */}
-        <g fill="none" strokeWidth="1.2">
-          <path d={lines} transform="translate(0 1)" className="stroke-white/70 dark:stroke-white/8" />
-          <path
-            d={lines}
-            className={cn(
-              "transition-[stroke] duration-200 ease-out",
-              active ? "stroke-black/45 dark:stroke-black" : "stroke-black/25 dark:stroke-black/80",
-            )}
-          />
+          {guide && (
+            <image
+              href={image}
+              width={W}
+              height={H}
+              preserveAspectRatio="xMidYMid slice"
+              className="opacity-22 dark:opacity-14"
+            />
+          )}
+          {/* the rails stand above the floor and shade its edges */}
+          <rect width={W} height="16" fill={`url(#${wellId}top)`} />
+          <rect width="8" height={H} fill={`url(#${wellId}side)`} />
+          {paths.map((d, i) => (
+            <path
+              key={i}
+              d={d}
+              transform={shift(i)}
+              className={cn(
+                "fill-black/[0.06] transition-opacity duration-150 ease-out dark:fill-white/10",
+                over === i ? "opacity-100" : "opacity-0",
+              )}
+            />
+          ))}
+          {/* each cut is a groove: a dark line with a lit lower lip */}
+          <g fill="none" strokeWidth="1.2">
+            <path d={lines} transform="translate(0 1)" className="stroke-white/70 dark:stroke-white/8" />
+            <path
+              d={lines}
+              className={cn(
+                "transition-[stroke] duration-200 ease-out",
+                active ? "stroke-black/45 dark:stroke-black" : "stroke-black/25 dark:stroke-black/80",
+              )}
+            />
+          </g>
         </g>
-      </g>
-    </svg>
+      </svg>
+    </>
   );
 }
 
