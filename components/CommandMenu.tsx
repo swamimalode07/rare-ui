@@ -9,9 +9,10 @@ import PreviewVideo from "@/components/gallery/PreviewVideo";
 import {
   CATEGORY_LABELS,
   CATEGORY_ORDER,
-  components,
+  categoryItems,
   type ComponentItem,
 } from "@/lib/components";
+import { ProIcon } from "@/components/pro/ProBadge";
 import { cn } from "@/lib/utils";
 import { OPEN_EVENT, SearchIcon } from "./CommandMenuTrigger";
 import ChristmasPill from "./gallery/ChristmasPill";
@@ -26,19 +27,12 @@ const VIDEO_DELAY = 150;
 
 const spring = { type: "spring", stiffness: 420, damping: 32 } as const;
 
-const rankCategory = (item: ComponentItem) => {
-  const index = CATEGORY_ORDER.indexOf(item.category);
-  return index === -1 ? CATEGORY_ORDER.length : index;
-};
-
-const browseOrder = [...components].sort(
-  (a, b) => rankCategory(a) - rankCategory(b),
-);
+const browseOrder = CATEGORY_ORDER.flatMap(categoryItems);
 
 const haystacks = new Map(
-  components.map((item) => [
+  browseOrder.map((item) => [
     item,
-    `${item.name} ${CATEGORY_LABELS[item.category]} ${item.description ?? ""}`.toLowerCase(),
+    `${item.name} ${CATEGORY_LABELS[item.category]} ${item.description ?? ""}${item.pro ? " pro" : ""}`.toLowerCase(),
   ]),
 );
 
@@ -132,6 +126,7 @@ const Preview = ({ item }: { item: ComponentItem }) => {
       <div className="mt-3.5 shrink-0 px-1 pb-1">
         <h3 className="flex items-center gap-2 text-[15px] font-semibold leading-5 tracking-[-0.01em] text-black dark:text-white">
           {item.name}
+          {item.pro && <ProIcon />}
           {item.christmasDrop && <ChristmasPill />}
         </h3>
         {item.description && (
@@ -399,8 +394,14 @@ export default function CommandMenu({
                                     } as React.CSSProperties
                                   }
                                 >
-                                  <span className="min-w-0 flex-1 truncate">
-                                    <Highlight text={item.name} query={query} />
+                                  <span className="flex min-w-0 flex-1 items-center gap-2">
+                                    <span className="truncate">
+                                      <Highlight
+                                        text={item.name}
+                                        query={query}
+                                      />
+                                    </span>
+                                    {item.pro && <ProIcon />}
                                   </span>
                                   {!browsing && (
                                     <span className="shrink-0 text-[11px] font-medium text-[#A1A0AB] dark:text-[#6E6D78]">
@@ -443,7 +444,7 @@ export default function CommandMenu({
                           alt=""
                           className="size-3.5"
                         />
-                        {results.length} of {components.length}
+                        {results.length} of {browseOrder.length}
                       </span>
                     </div>
                   </div>
