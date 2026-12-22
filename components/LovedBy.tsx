@@ -5,49 +5,21 @@ import { AnimatePresence, motion, useInView } from "motion/react";
 import { COMPANIES, type Company } from "@/lib/testimonials";
 
 const SLOTS = 6;
-const SWAPS = 3;
-const HOLD_MS = 2800;
-const STAGGER = 0.1;
-
-const SWAP = {
-  enter: { opacity: 0, y: 18, rotateX: -70, filter: "blur(8px)" },
-  show: (order: number) => ({
-    opacity: 1,
-    y: 0,
-    rotateX: 0,
-    filter: "blur(0px)",
-    transition: swapTiming(order),
-  }),
-  exit: (order: number) => ({
-    opacity: 0,
-    y: -18,
-    rotateX: 70,
-    filter: "blur(8px)",
-    transition: swapTiming(order),
-  }),
-};
-
-function swapTiming(order: number) {
-  return {
-    duration: 0.7,
-    ease: [0.23, 1, 0.32, 1] as const,
-    delay: order * STAGGER,
-  };
-}
+const HOLD_MS = 1500;
+const SPIN = { duration: 0.7, ease: [0.23, 1, 0.32, 1] } as const;
 
 const START = {
   shown: COMPANIES.slice(0, SLOTS),
   waiting: COMPANIES.slice(SLOTS),
-  next: 0,
+  slot: 0,
 };
 
-function swapLogos({ shown, waiting, next }: typeof START): typeof START {
-  const updated = [...shown];
-  updated.splice(next, SWAPS, ...waiting.slice(0, SWAPS));
+function swapNext({ shown, waiting, slot }: typeof START): typeof START {
+  const [incoming, ...rest] = waiting;
   return {
-    shown: updated,
-    waiting: [...waiting.slice(SWAPS), ...shown.slice(next, next + SWAPS)],
-    next: (next + SWAPS) % SLOTS,
+    shown: shown.map((company, i) => (i === slot ? incoming : company)),
+    waiting: [...rest, shown[slot]],
+    slot: (slot + 1) % SLOTS,
   };
 }
 
@@ -70,7 +42,7 @@ export default function LovedBy() {
 
   useEffect(() => {
     if (!inView || hovered) return;
-    const timer = setInterval(() => setLogos(swapLogos), HOLD_MS);
+    const timer = setInterval(() => setLogos(swapNext), HOLD_MS);
     return () => clearInterval(timer);
   }, [inView, hovered]);
 
@@ -93,26 +65,27 @@ export default function LovedBy() {
         onPointerLeave={() => setHovered(false)}
         className="mt-6 grid grid-cols-2 gap-x-6 gap-y-2 motion-reduce:hidden sm:grid-cols-3 lg:grid-cols-6"
       >
-        {shown.map((company, slot) => {
-          const order = slot % SWAPS;
-          return (
-            <div key={slot} className="relative h-14 [perspective:500px]">
-              <AnimatePresence initial={false} custom={order}>
-                <motion.div
-                  key={company.name}
-                  custom={order}
-                  variants={SWAP}
-                  initial="enter"
-                  animate="show"
-                  exit="exit"
-                  className="absolute inset-0 flex items-center justify-center"
-                >
-                  <Logo company={company} />
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          );
-        })}
+        {shown.map((company, slot) => (
+          <div key={slot} className="relative h-14 [perspective:500px]">
+            <AnimatePresence initial={false}>
+              <motion.div
+                key={company.name}
+                initial={{
+                  opacity: 0,
+                  y: 18,
+                  rotateX: -70,
+                  filter: "blur(8px)",
+                }}
+                animate={{ opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -18, rotateX: 70, filter: "blur(8px)" }}
+                transition={SPIN}
+                className="absolute inset-0 flex items-center justify-center"
+              >
+                <Logo company={company} />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        ))}
       </div>
     </section>
   );
