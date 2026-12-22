@@ -17,10 +17,12 @@ function PlanCard({
   plan,
   note,
   featured,
+  heading: Heading,
 }: {
   plan: ProPlan;
   note: string;
   featured?: boolean;
+  heading: "h2" | "h3";
 }) {
   return (
     <div
@@ -35,7 +37,9 @@ function PlanCard({
       )}
 
       <div className="flex flex-col gap-4">
-        <h2 className="font-runde font-semibold tracking-tight">{plan.name}</h2>
+        <Heading className="font-runde font-semibold tracking-tight">
+          {plan.name}
+        </Heading>
         <p className="font-runde text-5xl font-semibold leading-none tracking-[-0.04em] sm:text-6xl">
           ${plan.price}
         </p>
@@ -67,7 +71,11 @@ function PlanCard({
   );
 }
 
-export default function ProPricing() {
+export default function ProPricing({
+  heading = "h2",
+}: {
+  heading?: "h2" | "h3";
+}) {
   return (
     <section className="mt-12 flex flex-col gap-6">
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -75,8 +83,13 @@ export default function ProPricing() {
           plan={lifetime}
           note={`Paid once. Less than ${BREAK_EVEN} months of ${monthly.name}.`}
           featured
+          heading={heading}
         />
-        <PlanCard plan={monthly} note="Every month, until you cancel." />
+        <PlanCard
+          plan={monthly}
+          note="Every month, until you cancel."
+          heading={heading}
+        />
       </div>
 
       <p className="text-balance text-center text-xs leading-relaxed text-muted-foreground">
