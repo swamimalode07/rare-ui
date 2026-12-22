@@ -1,3 +1,12 @@
+// true shows rare ui pro to everyone on the live site, false hides all of it
+export const PRO_LIVE = false;
+
+// live dodo links; the build stops if pro is live without both
+export const PRO_CHECKOUT = {
+  monthly: "",
+  lifetime: "",
+};
+
 // flip a component to true to ship it; while false it is left out of every listing and its page 404s in production
 export const COMPONENT_FLAGS: Record<string, boolean> = {
   "/components/orbitlist": true,

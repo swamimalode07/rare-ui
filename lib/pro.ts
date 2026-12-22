@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ComponentItem } from "@/lib/components";
+import { PRO_CHECKOUT } from "@/lib/flags";
 
 export type ProPlan = {
   id: "monthly" | "lifetime";
@@ -16,7 +17,8 @@ export const PRO_PLANS: ProPlan[] = [
     name: "Monthly",
     price: 29,
     period: "/month",
-    checkoutUrl: process.env.NEXT_PUBLIC_PRO_MONTHLY_CHECKOUT,
+    checkoutUrl:
+      process.env.NEXT_PUBLIC_PRO_MONTHLY_CHECKOUT || PRO_CHECKOUT.monthly,
     perks: [
       "Every pro component",
       "New ones while subscribed",
@@ -28,12 +30,13 @@ export const PRO_PLANS: ProPlan[] = [
     name: "Lifetime",
     price: 249,
     period: "once",
-    checkoutUrl: process.env.NEXT_PUBLIC_PRO_LIFETIME_CHECKOUT,
+    checkoutUrl:
+      process.env.NEXT_PUBLIC_PRO_LIFETIME_CHECKOUT || PRO_CHECKOUT.lifetime,
     perks: ["Every pro component", "Every new one we add", "No renewals"],
   },
 ];
 
-// pro stays hidden everywhere until both checkout links are set
+// set in next.config.ts from PRO_LIVE in lib/flags.ts
 export const PRO_ENABLED = process.env.PRO_ENABLED === "true";
 
 // a hidden page still sends its title and description, so those are withheld too
