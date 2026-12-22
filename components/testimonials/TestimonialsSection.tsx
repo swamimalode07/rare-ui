@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { TESTIMONIAL_COMPANIES } from "@/lib/testimonials";
 import TestimonialMarquee from "./TestimonialMarquee";
 
 export default function TestimonialsSection() {
@@ -14,22 +13,6 @@ export default function TestimonialsSection() {
           they say about it.
         </p>
       </header>
-
-      <div className="mt-10 flex flex-col items-center gap-5 text-center">
-        <p className="text-[13px] font-medium text-muted-foreground">
-          Including developers at
-        </p>
-        <ul className="flex max-w-3xl flex-wrap items-center justify-center gap-x-8 gap-y-3 sm:gap-x-12">
-          {TESTIMONIAL_COMPANIES.map((company) => (
-            <li
-              key={company}
-              className="font-runde text-lg font-semibold tracking-tight text-foreground/60 sm:text-xl"
-            >
-              {company}
-            </li>
-          ))}
-        </ul>
-      </div>
 
       <TestimonialMarquee className="mt-12" />
 

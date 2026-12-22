@@ -5,6 +5,7 @@ import { fetchStarCount } from "@/lib/github";
 import HeroCta from "@/components/HeroCta";
 import HeroIntro from "@/components/HeroIntro";
 import BackedBy from "@/components/BackedBy";
+import LovedBy from "@/components/LovedBy";
 import ComponentsShowcase from "@/components/ComponentsShowcase";
 import TestimonialsSection from "@/components/testimonials/TestimonialsSection";
 import Footer from "@/components/Footer";
@@ -75,6 +76,7 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      <LovedBy />
       <ComponentsShowcase />
       <TestimonialsSection />
       <BackersSection />

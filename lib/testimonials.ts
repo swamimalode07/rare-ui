@@ -11,13 +11,13 @@ export function avatarUrl(handle: string) {
 }
 
 // only companies whose people are quoted below, and no past employers
-export const TESTIMONIAL_COMPANIES = [
-  "Mastra",
-  "Aave",
-  "Dub",
-  "Mem0",
-  "Bitstack",
-  "Lunagraph",
+export const COMPANIES = [
+  { name: "Mastra", logo: "/logos/companies/mastra.svg", height: 20 },
+  { name: "Aave", logo: "/logos/companies/aave.svg", height: 18 },
+  { name: "Dub", logo: "/logos/companies/dub.svg", height: 26 },
+  { name: "Mem0", logo: "/logos/companies/mem0.svg", height: 26 },
+  { name: "Bitstack", logo: "/logos/companies/bitstack.svg", height: 19 },
+  { name: "Lunagraph", logo: "/logos/companies/lunagraph.svg", height: 28 },
 ];
 
 export const TESTIMONIALS: Testimonial[] = [
