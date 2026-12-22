@@ -543,6 +543,20 @@
       ]
     },
     {
+      "name": "jigsaw",
+      "type": "registry:ui",
+      "title": "Jigsaw",
+      "description": "A jigsaw puzzle cut from any image, with a tray of pieces to drag into place.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "components/ui/jigsaw.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "mystery-tiles",
       "type": "registry:ui",
       "title": "Mystery Tiles",

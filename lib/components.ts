@@ -3575,6 +3575,112 @@ export function Demo() {
 }`,
   },
   {
+    name: "Jigsaw",
+    href: "/components/jigsaw",
+    category: "display",
+    isNew: true,
+    registry: "jigsaw",
+    description:
+      "A jigsaw puzzle cut from any image, with a tray of pieces to drag into place.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/jigsaw.tsx`,
+    preview: "/componentdemos/jigsaw.mp4",
+    dependencies: [
+      {
+        name: "motion",
+        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
+      },
+    ],
+    interaction:
+      "The picture is shown whole for a moment, then breaks up and tumbles into the tray. Pick a piece up from the tray and it grows, straightens and swings from where you hold it. Let go near the right slot and it presses in flush, nudging the pieces beside it. In the wrong slot it sits askew, it is outlined in red, and it shakes and hops back to the tray. You can also tap a piece and then tap a slot. Once every piece is in, the seams fade from corner to corner and the picture is whole. On a keyboard, press Enter to pick a piece up, move it with the arrow keys, and press Enter again to place it.",
+    props: [
+      {
+        name: "image",
+        type: "string",
+        required: true,
+        description:
+          "URL of the picture to cut up. It is cropped to fill the board.",
+      },
+      {
+        name: "alt",
+        type: "string",
+        required: true,
+        description:
+          "Describes the picture to screen readers.",
+      },
+      {
+        name: "rows",
+        type: "number",
+        default: "3",
+        description:
+          "Number of rows.",
+      },
+      {
+        name: "cols",
+        type: "number",
+        default: "3",
+        description:
+          "Number of columns.",
+      },
+      {
+        name: "seed",
+        type: "number",
+        default: "1",
+        description:
+          "Decides the cut and the shuffle. Changing it, or the image, starts a new puzzle.",
+      },
+      {
+        name: "guide",
+        type: "boolean",
+        default: "true",
+        description:
+          "Prints the picture faintly on the board. Turn it off for a harder puzzle.",
+      },
+      {
+        name: "sound",
+        type: "boolean",
+        default: "false",
+        control: "sound",
+        description:
+          "Plays a click when a piece fits and a knock when it does not. The sounds are made in code, so there are no audio files.",
+      },
+      {
+        name: "defaultPlaced",
+        type: "number[]",
+        description:
+          "Pieces that start in place, counted from 0 at the top left. Use the same seed to restore a saved game.",
+      },
+      {
+        name: "onPlace",
+        type: "(placed: number[], total: number) => void",
+        description:
+          "Called each time a piece clicks in, with the numbers of all the placed pieces. Save them to restore the game later.",
+      },
+      {
+        name: "onComplete",
+        type: "() => void",
+        description:
+          "Called once when the last piece clicks in.",
+      },
+      {
+        name: "className",
+        type: "string",
+        description:
+          "Extra classes for the root, which is 400px wide by default.",
+      },
+    ],
+    usage: `import Jigsaw from "@/components/ui/jigsaw"
+
+export function Demo() {
+  return (
+    <Jigsaw
+      image="/photo.jpg"
+      alt="A lighthouse at dusk"
+      onComplete={() => console.log("solved")}
+    />
+  )
+}`,
+  },
+  {
     name: "Mystery tiles",
     href: "/components/mysterytiles",
     category: "display",
@@ -3725,7 +3831,12 @@ export type ComponentSection = {
 };
 
 // pinned to the front of New releases, in this order
-const NEW_LEADS = ["/components/mysterytiles", "/components/scratchcard", "/components/waitlistenvelope"];
+const NEW_LEADS = [
+  "/components/jigsaw",
+  "/components/mysterytiles",
+  "/components/scratchcard",
+  "/components/waitlistenvelope",
+];
 
 // gallery sections: New repeats its members so they still appear under their own category
 export const gallerySections: ComponentSection[] = [
