@@ -4,7 +4,7 @@ import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import NavAccount from "@/components/account/NavAccount";
+import NavAccount, { NavGetPro } from "@/components/account/NavAccount";
 import NavLogo from "@/components/NavLogo";
 import SnowCap from "@/components/SnowCap";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -136,7 +136,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
           scrolled
             ? "w-full max-w-3xl justify-between md:w-auto md:gap-2"
             : "w-full max-w-3xl justify-between",
-          PRO_ENABLED && "lg:max-w-[820px]",
+          PRO_ENABLED && "lg:max-w-[860px]",
         )}
       >
         <motion.div {...layoutProps} className="pointer-events-auto">
@@ -177,7 +177,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
               <Link
                 href={link.href}
                 className={cn(
-                  "flex h-full items-center px-3 text-sm",
+                  "flex h-full items-center px-3 text-sm md:max-lg:px-2.5",
                   isCurrent(pathname, link.href)
                     ? "text-neutral-900 dark:text-white"
                     : "text-neutral-500 transition-colors duration-150 ease-out hover:text-neutral-900 dark:text-white/60 dark:hover:text-white",
@@ -191,117 +191,120 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
 
         <motion.div
           {...layoutProps}
-          className={cn(
-            pill,
-            "pointer-events-auto relative hidden h-12 items-center gap-0.5 px-1.5 md:flex",
-          )}
+          className="pointer-events-auto hidden items-center gap-2 md:flex"
         >
-          <SnowCap shake={starHovered} />
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="GitHub"
-            onMouseEnter={() => setStarHovered(true)}
-            onMouseLeave={() => setStarHovered(false)}
-            onFocus={() => setStarHovered(true)}
-            onBlur={() => setStarHovered(false)}
-            className={cn(action, "flex items-center")}
+          <div
+            className={cn(pill, "relative flex h-12 items-center gap-1 px-1.5")}
           >
-            <span className="relative flex size-9 items-center justify-center">
-              <motion.span
-                initial={false}
-                animate={{
-                  scale: starHovered ? 0.25 : 1,
-                  opacity: starHovered ? 0 : 1,
-                  rotate: reduceMotion ? 0 : starHovered ? -60 : 0,
-                  filter: starHovered ? "blur(4px)" : "blur(0px)",
-                }}
-                transition={reduceMotion ? { duration: 0 } : morphTransition}
-                className="flex items-center justify-center"
-              >
-                <GithubIcon className="size-5" />
-              </motion.span>
-              <motion.span
-                initial={false}
-                animate={{
-                  scale: starHovered ? 1 : 0.25,
-                  opacity: starHovered ? 1 : 0,
-                  rotate: reduceMotion ? 0 : starHovered ? 0 : -150,
-                  filter: starHovered ? "blur(0px)" : "blur(4px)",
-                }}
-                transition={
-                  reduceMotion
-                    ? { duration: 0 }
-                    : starHovered
-                      ? popTransition
-                      : morphTransition
-                }
-                className="absolute inset-0 flex items-center justify-center text-[#FFC83D]"
-              >
-                <StarIcon className="size-6" />
-              </motion.span>
-              <motion.span
-                initial={false}
-                animate={{
-                  scale: starHovered && !reduceMotion ? 1 : 0,
-                  opacity: starHovered ? 1 : 0,
-                  rotate: reduceMotion ? 0 : starHovered ? 0 : -90,
-                }}
-                transition={
-                  reduceMotion
-                    ? { duration: 0 }
-                    : starHovered
-                      ? {
-                          scale: { ...popSpring, delay: 0.1 },
-                          rotate: { ...popSpring, delay: 0.1 },
-                          opacity: { ...fade, delay: 0.1 },
-                        }
-                      : { duration: 0.15 }
-                }
-                className="absolute right-1 top-1 text-[#FFE9A8]"
-              >
-                <SparkleIcon className="h-2 w-2" />
-              </motion.span>
-              <motion.span
-                initial={false}
-                animate={{
-                  scale: starHovered && !reduceMotion ? 1 : 0,
-                  opacity: starHovered ? 1 : 0,
-                  rotate: reduceMotion ? 0 : starHovered ? 0 : 90,
-                }}
-                transition={
-                  reduceMotion
-                    ? { duration: 0 }
-                    : starHovered
-                      ? {
-                          scale: { ...popSpring, delay: 0.18 },
-                          rotate: { ...popSpring, delay: 0.18 },
-                          opacity: { ...fade, delay: 0.18 },
-                        }
-                      : { duration: 0.15 }
-                }
-                className="absolute bottom-1.5 left-1 text-[#FFE9A8]"
-              >
-                <SparkleIcon className="h-1.5 w-1.5" />
-              </motion.span>
-            </span>
-
-            {liveStars != null && (
-              <span className="pr-3 font-runde text-sm font-medium tabular-nums">
-                {liveStars}
+            <SnowCap shake={starHovered} />
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub"
+              onMouseEnter={() => setStarHovered(true)}
+              onMouseLeave={() => setStarHovered(false)}
+              onFocus={() => setStarHovered(true)}
+              onBlur={() => setStarHovered(false)}
+              className={cn(action, "flex items-center")}
+            >
+              <span className="relative flex size-9 items-center justify-center">
+                <motion.span
+                  initial={false}
+                  animate={{
+                    scale: starHovered ? 0.25 : 1,
+                    opacity: starHovered ? 0 : 1,
+                    rotate: reduceMotion ? 0 : starHovered ? -60 : 0,
+                    filter: starHovered ? "blur(4px)" : "blur(0px)",
+                  }}
+                  transition={reduceMotion ? { duration: 0 } : morphTransition}
+                  className="flex items-center justify-center"
+                >
+                  <GithubIcon className="size-5" />
+                </motion.span>
+                <motion.span
+                  initial={false}
+                  animate={{
+                    scale: starHovered ? 1 : 0.25,
+                    opacity: starHovered ? 1 : 0,
+                    rotate: reduceMotion ? 0 : starHovered ? 0 : -150,
+                    filter: starHovered ? "blur(0px)" : "blur(4px)",
+                  }}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : starHovered
+                        ? popTransition
+                        : morphTransition
+                  }
+                  className="absolute inset-0 flex items-center justify-center text-[#FFC83D]"
+                >
+                  <StarIcon className="size-6" />
+                </motion.span>
+                <motion.span
+                  initial={false}
+                  animate={{
+                    scale: starHovered && !reduceMotion ? 1 : 0,
+                    opacity: starHovered ? 1 : 0,
+                    rotate: reduceMotion ? 0 : starHovered ? 0 : -90,
+                  }}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : starHovered
+                        ? {
+                            scale: { ...popSpring, delay: 0.1 },
+                            rotate: { ...popSpring, delay: 0.1 },
+                            opacity: { ...fade, delay: 0.1 },
+                          }
+                        : { duration: 0.15 }
+                  }
+                  className="absolute right-1 top-1 text-[#FFE9A8]"
+                >
+                  <SparkleIcon className="h-2 w-2" />
+                </motion.span>
+                <motion.span
+                  initial={false}
+                  animate={{
+                    scale: starHovered && !reduceMotion ? 1 : 0,
+                    opacity: starHovered ? 1 : 0,
+                    rotate: reduceMotion ? 0 : starHovered ? 0 : 90,
+                  }}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : starHovered
+                        ? {
+                            scale: { ...popSpring, delay: 0.18 },
+                            rotate: { ...popSpring, delay: 0.18 },
+                            opacity: { ...fade, delay: 0.18 },
+                          }
+                        : { duration: 0.15 }
+                  }
+                  className="absolute bottom-1.5 left-1 text-[#FFE9A8]"
+                >
+                  <SparkleIcon className="h-1.5 w-1.5" />
+                </motion.span>
               </span>
-            )}
-          </a>
 
-          <ThemeToggle
-            className={cn(
-              action,
-              "flex w-9 items-center justify-center bg-transparent p-0",
-            )}
-          />
+              {liveStars != null && (
+                <span className="pr-3 font-runde text-sm font-medium tabular-nums">
+                  {liveStars}
+                </span>
+              )}
+            </a>
 
-          {PRO_ENABLED && <NavAccount className={action} />}
+            <span className="h-4 w-px bg-black/10 dark:bg-white/15" />
+            <ThemeToggle
+              className={cn(
+                action,
+                "flex w-9 items-center justify-center bg-transparent p-0",
+              )}
+            />
+
+            {PRO_ENABLED && <NavAccount className={action} />}
+          </div>
+          {PRO_ENABLED && <NavGetPro />}
         </motion.div>
 
         <motion.button

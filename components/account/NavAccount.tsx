@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { CircleUserRound } from "lucide-react";
+import SnowCap from "@/components/SnowCap";
 import { fetchProfile, type Profile } from "@/lib/pro-account";
 import { setSignedIn, useSignedIn } from "@/lib/use-signed-in";
 import { cn } from "@/lib/utils";
@@ -76,15 +77,31 @@ const Skeleton = () => (
   <span className="size-8 animate-pulse rounded-full bg-black/10 motion-reduce:animate-none dark:bg-white/10" />
 );
 
-function GetPro({ className }: { className?: string }) {
+const Divider = ({ className }: { className?: string }) => (
+  <span className={cn("h-4 w-px bg-black/10 dark:bg-white/15", className)} />
+);
+
+const useHydrated = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+
+export function NavGetPro() {
+  const hydrated = useHydrated();
+  const signedIn = useSignedIn();
+  if (hydrated && signedIn) return null;
+
   return (
     <Link
       href="/pricing"
       className={cn(
-        "ml-1 flex h-9 items-center whitespace-nowrap rounded-full bg-[#FC4C01] px-4 font-runde text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#e64500]",
-        className,
+        "relative flex h-12 items-center whitespace-nowrap rounded-full bg-[#FC4C01] px-5 font-runde text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#e64500] max-lg:px-4",
+        !hydrated && "in-data-member:hidden",
       )}
     >
+      <SnowCap />
       Get Pro
     </Link>
   );
@@ -105,11 +122,7 @@ function SignIn({ className }: { className?: string }) {
 }
 
 export default function NavAccount({ className }: { className?: string }) {
-  const hydrated = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const hydrated = useHydrated();
   const signedIn = useSignedIn();
   const { profile, loading } = useProfile(signedIn);
 
@@ -117,8 +130,8 @@ export default function NavAccount({ className }: { className?: string }) {
   if (!hydrated) {
     return (
       <>
+        <Divider className="max-lg:hidden in-data-member:block" />
         <SignIn className={cn(className, "in-data-member:hidden")} />
-        <GetPro className="in-data-member:hidden" />
         <Link
           href="/account"
           aria-label="Account"
@@ -133,25 +146,28 @@ export default function NavAccount({ className }: { className?: string }) {
   if (!signedIn) {
     return (
       <>
+        <Divider className="max-lg:hidden" />
         <SignIn className={className} />
-        <GetPro />
       </>
     );
   }
 
   return (
-    <Link
-      href="/account"
-      aria-label="Account"
-      className={cn(className, CIRCLE)}
-    >
-      {profile ? (
-        <Avatar key={profile.image} profile={profile} />
-      ) : loading ? (
-        <Skeleton />
-      ) : (
-        <CircleUserRound aria-hidden className="size-5" />
-      )}
-    </Link>
+    <>
+      <Divider />
+      <Link
+        href="/account"
+        aria-label="Account"
+        className={cn(className, CIRCLE)}
+      >
+        {profile ? (
+          <Avatar key={profile.image} profile={profile} />
+        ) : loading ? (
+          <Skeleton />
+        ) : (
+          <CircleUserRound aria-hidden className="size-5" />
+        )}
+      </Link>
+    </>
   );
 }
