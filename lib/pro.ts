@@ -266,61 +266,41 @@ const PRO_ITEMS: (Pick<
           category: "navigation",
           isNew: true,
           description:
-            "A rotary menu with a metal knob, a turning band of sections, and a fan of items beside it.",
+            "A round menu of sections, where each slice opens into its own items.",
           interaction:
-            "Drag the knob or the band to turn it, or click an icon to bring it round. The section inside the hatched window fans its items out on the right. Drag or scroll the fan to move through them, and click one to select it. Press the knob to select the item in the middle. On a keyboard, arrow keys move through sections and items, and Enter selects.",
+            "Press the middle to open or close the menu. Point at a slice and the highlight slides over to it. Pick a section and it fans out into its items while the middle turns into a Back button. You can also press the middle, drag out to a slice and let go. On a keyboard, move with the arrow keys or type a name, press Enter to pick, and press Escape to go back.",
           props: [
             {
               name: "sections",
               type: "DialSection[]",
               required: true,
               description:
-                "The sections on the band, each with an id, label, icon and items. Three to eight read best.",
+                "The slices, each with an id, label, icon and items. Add a color to a section to set its own, and an icon to any item. Two to eight of each read best.",
             },
             {
-              name: "section",
-              type: "string",
-              description: "Controls the open section by id.",
+              name: "defaultOpen",
+              type: "boolean",
+              default: "false",
+              description: "Shows the menu open at first.",
             },
             {
-              name: "defaultSection",
-              type: "string",
+              name: "colors",
+              type: "string[]",
+              default: "seven built-in colors",
               description:
-                "Section open at first when uncontrolled. Defaults to the first one.",
-            },
-            {
-              name: "accent",
-              type: "string",
-              default: '"#ff6a3d"',
-              options: ["#ff6a3d", "#3b82f6", "#22c55e", "#a855f7", "#f5b301"],
-              control: "swatch",
-              optionColors: {
-                "#ff6a3d": "#ff6a3d",
-                "#3b82f6": "#3b82f6",
-                "#22c55e": "#22c55e",
-                "#a855f7": "#a855f7",
-                "#f5b301": "#f5b301",
-              },
-              description:
-                "Any CSS color for the glow on the knob and the light that runs along the line.",
-            },
-            {
-              name: "onSectionChange",
-              type: "(section: DialSection) => void",
-              description:
-                "Called when another section reaches the window, including mid drag.",
+                "Colors for the sections, used in order. Items get lighter shades of their section's color, and text turns black or white to stay readable.",
             },
             {
               name: "onSelect",
               type: "(item: DialItem, section: DialSection) => void",
               description:
-                "Called when an item is clicked, or chosen with the knob or Enter.",
+                "Called when an item is picked. The menu then closes.",
             },
             {
               name: "className",
               type: "string",
               description:
-                "Extra classes for the root, which is 640px wide by default. Below that the dial tucks into the left edge.",
+                "Extra classes for the root, which is 380px wide by default and shrinks to fit.",
             },
           ],
         },
