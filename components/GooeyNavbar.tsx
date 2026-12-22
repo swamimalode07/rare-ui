@@ -136,6 +136,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
           scrolled
             ? "w-full max-w-3xl justify-between md:w-auto md:gap-2"
             : "w-full max-w-3xl justify-between",
+          PRO_ENABLED && "lg:max-w-[820px]",
         )}
       >
         <motion.div
@@ -282,7 +283,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
               </motion.span>
             </span>
 
-            {!PRO_ENABLED && liveStars != null && (
+            {liveStars != null && (
               <span className="pr-3 font-runde text-sm font-medium tabular-nums">
                 {liveStars}
               </span>
