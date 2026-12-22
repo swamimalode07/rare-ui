@@ -10,6 +10,16 @@ export function avatarUrl(handle: string) {
   return `https://unavatar.io/x/${handle.replace("@", "")}`;
 }
 
+// only companies whose people are quoted below, and no past employers
+export const TESTIMONIAL_COMPANIES = [
+  "Mastra",
+  "Aave",
+  "Dub",
+  "Mem0",
+  "Bitstack",
+  "Lunagraph",
+];
+
 export const TESTIMONIALS: Testimonial[] = [
   {
     name: "Pranav Mailarpawar",
