@@ -10,14 +10,68 @@ export function avatarUrl(handle: string) {
   return `https://unavatar.io/x/${handle.replace("@", "")}`;
 }
 
-// only companies whose people are quoted below, and no past employers
-export const COMPANIES = [
-  { name: "Mastra", logo: "/logos/companies/mastra.svg", height: 20 },
-  { name: "Aave", logo: "/logos/companies/aave.svg", height: 18 },
-  { name: "Dub", logo: "/logos/companies/dub.svg", height: 26 },
-  { name: "Mem0", logo: "/logos/companies/mem0.svg", height: 26 },
-  { name: "Bitstack", logo: "/logos/companies/bitstack.svg", height: 19 },
-  { name: "Lunagraph", logo: "/logos/companies/lunagraph.svg", height: 28 },
+export type Company = {
+  name: string;
+  logo: string;
+  height: number;
+};
+
+export const COMPANIES: Company[] = [
+  {
+    name: "Mastra",
+    logo: "/logos/companies/mastra.svg",
+    height: 20,
+  },
+  {
+    name: "TikTok",
+    logo: "/logos/companies/tiktok.svg",
+    height: 26,
+  },
+  {
+    name: "Mem0",
+    logo: "/logos/companies/mem0.svg",
+    height: 26,
+  },
+  {
+    name: "Databuddy",
+    logo: "/logos/companies/databuddy.svg",
+    height: 24,
+  },
+  {
+    name: "Aave",
+    logo: "/logos/companies/aave.svg",
+    height: 18,
+  },
+  {
+    name: "Keizer Works",
+    logo: "/logos/companies/keizer.svg",
+    height: 28,
+  },
+  {
+    name: "Linkme",
+    logo: "/logos/companies/linkme.svg",
+    height: 24,
+  },
+  {
+    name: "Dub",
+    logo: "/logos/companies/dub.svg",
+    height: 26,
+  },
+  {
+    name: "Bitstack",
+    logo: "/logos/companies/bitstack.svg",
+    height: 19,
+  },
+  {
+    name: "Kalaris Labs",
+    logo: "/logos/companies/kalaris.png",
+    height: 24,
+  },
+  {
+    name: "Lunagraph",
+    logo: "/logos/companies/lunagraph.svg",
+    height: 28,
+  },
 ];
 
 export const TESTIMONIALS: Testimonial[] = [
