@@ -489,7 +489,7 @@ export default function MysteryTiles({
 
   const count = prizes.length;
   // new prizes bring new tiles, which have to be measured again
-  const ids = prizes.map((prize) => prize.id).join();
+  const ids = JSON.stringify(prizes.map((prize) => prize.id));
   useEffect(() => {
     const root = rootRef.current;
     const canvas = canvasRef.current;

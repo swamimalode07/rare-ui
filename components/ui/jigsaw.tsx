@@ -552,6 +552,8 @@ function Piece({
     // the slot becomes the new target, so the effect above clicks it in
     if (result === "fits") {
       flung.current = velocity;
+      // a new game during the drag may already have settled on this slot
+      settledOn.current = "";
       return;
     }
     if (reduced && result !== "away") {
@@ -910,21 +912,25 @@ export default function Jigsaw({
   const stageRef = useRef<HTMLDivElement>(null);
   const pieceRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  const [placed, setPlaced] = useState<number[]>(defaultPlaced ?? []);
+  const [placed, setPlaced] = useState<number[]>(() =>
+    [...new Set(defaultPlaced)].filter((i) => i in order),
+  );
   const [grabbed, setGrabbed] = useState(false);
   const [over, setOver] = useState<number | null>(null);
   const [held, setHeld] = useState<{ piece: number; slot: number } | null>(null);
   const [message, setMessage] = useState("");
   const [misses, setMisses] = useState(0);
 
-  const [failed, setFailed] = useState<string>();
-  const broken = failed === image;
+  const [loaded, setLoaded] = useState<{ image: string; ok: boolean }>();
+  const ready = loaded?.image === image;
+  const broken = ready && !loaded.ok;
   useEffect(() => {
     const probe = new Image();
-    probe.onerror = () => setFailed(image);
+    probe.onload = () => setLoaded({ image, ok: true });
+    probe.onerror = () => setLoaded({ image, ok: false });
     probe.src = image;
     return () => {
-      probe.onerror = null;
+      probe.onload = probe.onerror = null;
     };
   }, [image]);
 
@@ -958,7 +964,7 @@ export default function Jigsaw({
   const dealt = dealtGame === game;
   useEffect(() => {
     const stage = stageRef.current;
-    if (dealt || !stage) return;
+    if (dealt || !ready || !stage) return;
     let timer: ReturnType<typeof setTimeout>;
     const sight = new IntersectionObserver(
       ([entry]) => {
@@ -976,7 +982,7 @@ export default function Jigsaw({
       clearTimeout(timer);
       sight.disconnect();
     };
-  }, [dealt, game, total, reduced]);
+  }, [dealt, ready, game, total, reduced]);
 
   const colOf = (i: number) => i % cols;
   const rowOf = (i: number) => Math.floor(i / cols);

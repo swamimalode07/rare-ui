@@ -3668,7 +3668,9 @@ export function Demo() {
           "Extra classes for the root, which is 400px wide by default.",
       },
     ],
-    usage: `import Jigsaw from "@/components/ui/jigsaw"
+    usage: `"use client"
+
+import Jigsaw from "@/components/ui/jigsaw"
 
 export function Demo() {
   return (
@@ -3782,7 +3784,9 @@ export function Demo() {
           "Extra classes for the root, which is 460px wide by default.",
       },
     ],
-    usage: `import MysteryTiles from "@/components/ui/mystery-tiles"
+    usage: `"use client"
+
+import MysteryTiles from "@/components/ui/mystery-tiles"
 
 const prizes = ["🏁", "🚀", "💎", "🎟️", "👑", "🍰", "💿", "⚡️", "☕️"].map(
   (emoji, i) => ({
