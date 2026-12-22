@@ -2,12 +2,24 @@ import { NextResponse } from "next/server";
 import type { NextFetchEvent, NextRequest } from "next/server";
 import { isReleased } from "@/lib/flags";
 import { installerId, trackInstall } from "@/lib/installs";
+import { proPreview } from "@/lib/pro-preview";
 
 export const config = {
-  matcher: ["/r/:path*", "/components/:slug"],
+  matcher: [
+    "/r/:path*",
+    "/components/:slug",
+    "/pro-preview",
+    {
+      source: "/:path*",
+      has: [{ type: "cookie", key: "rareui-pro-preview" }],
+    },
+  ],
 };
 
 export function proxy(request: NextRequest, event: NextFetchEvent) {
+  const preview = proPreview(request);
+  if (preview) return preview;
+
   const { pathname } = request.nextUrl;
 
   if (pathname.startsWith("/components/")) {
@@ -17,6 +29,8 @@ export function proxy(request: NextRequest, event: NextFetchEvent) {
     // the catch-all slug page renders the docs not-found with a 404
     return NextResponse.rewrite(new URL("/components/unreleased", request.url));
   }
+
+  if (!pathname.startsWith("/r/")) return NextResponse.next();
 
   const component = requestedComponent(pathname);
   const agent = request.headers.get("user-agent") ?? "";

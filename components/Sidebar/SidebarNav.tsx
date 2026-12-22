@@ -6,10 +6,10 @@ import { usePathname } from "next/navigation";
 import {
   CATEGORY_LABELS,
   CATEGORY_ORDER,
-  components,
-  type ComponentCategory,
+  categoryItems,
   type ComponentItem,
 } from "@/lib/components";
+import { ProIcon } from "@/components/pro/ProBadge";
 import { cn } from "@/lib/utils";
 import { SCROLL_FADE, SCROLL_SELECTOR } from "./SidebarScroll";
 
@@ -64,26 +64,11 @@ const Rail = ({
   </span>
 );
 
-// bucketing keeps a category that is missing from CATEGORY_ORDER in the nav
-const buckets = new Map<ComponentCategory, ComponentItem[]>();
-for (const component of components) {
-  const bucket = buckets.get(component.category);
-  if (bucket) bucket.push(component);
-  else buckets.set(component.category, [component]);
-}
-
-const rank = (category: ComponentCategory) => {
-  const index = CATEGORY_ORDER.indexOf(category);
-  return index === -1 ? CATEGORY_ORDER.length : index;
-};
-
-const groups = [...buckets.entries()]
-  .sort(([a], [b]) => rank(a) - rank(b))
-  .map(([category, items]) => ({
-    category,
-    label: CATEGORY_LABELS[category],
-    items,
-  }));
+const groups = CATEGORY_ORDER.map((category) => ({
+  category,
+  label: CATEGORY_LABELS[category],
+  items: categoryItems(category),
+})).filter((group) => group.items.length > 0);
 
 const SidebarGroup = ({
   label,
@@ -190,13 +175,14 @@ const SidebarGroup = ({
               data-active={isActive}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "rounded-lg py-1.5 pl-5 pr-2 text-sm transition-colors duration-200",
+                "flex items-center gap-2 rounded-lg py-1.5 pl-5 pr-2 text-sm transition-colors duration-200",
                 isActive
                   ? "text-foreground"
                   : "text-foreground/50 hover:text-foreground/80",
               )}
             >
               {item.name}
+              {item.pro && <ProIcon />}
             </Link>
           );
         })}

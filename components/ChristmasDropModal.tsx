@@ -13,7 +13,7 @@ import {
 import ChristmasPill from "@/components/gallery/ChristmasPill";
 import StretchSquircleBg from "@/components/StretchSquircleBg";
 import { useChristmas } from "@/lib/christmas";
-import { CHRISTMAS_DROP_MODAL_ENABLED } from "@/lib/site";
+import { CHRISTMAS_DROP_MODAL_ENABLED, isQuietPage } from "@/lib/site";
 
 // read by the star prompt so the two never stack on the same visit
 export const DROP_SHOWING_KEY = "rareui:christmas-drop-showing";
@@ -69,7 +69,7 @@ export function ChristmasDropModal() {
   const show = useChristmas(CHRISTMAS_DROP_MODAL_ENABLED);
   const reduceMotion = useReducedMotion();
   const router = useRouter();
-  const onSponsors = usePathname().startsWith("/sponsors");
+  const quiet = isQuietPage(usePathname());
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>("wrapped");
   const [ctaHovered, setCtaHovered] = useState(false);
@@ -78,17 +78,21 @@ export function ChristmasDropModal() {
   const timers = useRef<number[]>([]);
 
   useEffect(() => {
-    if (!show || onSponsors) return;
+    if (!show || quiet) return;
     const shown = Number(localStorage.getItem(SEEN_KEY)) || 0;
     if (!EVERY_LOAD && shown >= MAX_SHOWS) return;
     sessionStorage.setItem(DROP_SHOWING_KEY, "1");
     const timer = setTimeout(() => {
       localStorage.setItem(SEEN_KEY, String(shown + 1));
       returnFocus.current = document.activeElement as HTMLElement | null;
+      setPhase("wrapped");
       setOpen(true);
     }, DELAY);
-    return () => clearTimeout(timer);
-  }, [show, onSponsors]);
+    return () => {
+      clearTimeout(timer);
+      setOpen(false);
+    };
+  }, [show, quiet]);
 
   useEffect(() => {
     if (!open) return;

@@ -1,3 +1,4 @@
+import { PRO_ENABLED, PRO_PLANS } from "@/lib/pro";
 import { SITE_NAME, SITE_REPO, SITE_URL } from "@/lib/site";
 import { TIERS } from "@/lib/sponsors";
 
@@ -19,7 +20,11 @@ export const JURISDICTION = `the courts of ${BUSINESS_COUNTRY}`;
 
 export const DISPUTE_WINDOW = "30 days";
 
-export const LEGAL_UPDATED = "October 4, 2026";
+export const PRIVACY_UPDATED = "December 20, 2026";
+
+export const LEGAL_UPDATED = PRO_ENABLED
+  ? "December 20, 2026"
+  : "October 4, 2026";
 
 export const MERCHANT_NAME = "Dodo Payments";
 
@@ -34,36 +39,73 @@ const tierLine = TIERS.map(
   (tier) => `${tier.name} at $${tier.price} per month`,
 ).join(", ");
 
+const planLine = PRO_PLANS.map(
+  (plan) => `${plan.name} at $${plan.price} ${plan.period.replace("/", "per ")}`,
+).join(" and ");
+
+// the pro text must stay off the live pages until pro is on sale
+const whenPro = <T>(items: T[], otherwise: T[] = []): T[] =>
+  PRO_ENABLED ? items : otherwise;
+
 export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "Who we are",
     body: [
-      `${SITE_NAME} is a free, open-source React component registry operated by ${BUSINESS_OWNER}, an independent developer based in ${BUSINESS_COUNTRY}. This policy covers ${SITE_URL}, the component registry served from it, and the sponsorship checkout linked from it.`,
+      `${SITE_NAME} is a free, open-source React component registry operated by ${BUSINESS_OWNER}, an independent developer based in ${BUSINESS_COUNTRY}. This policy covers ${SITE_URL}, the component registry served from it, and ${PRO_ENABLED ? "Rare UI Pro accounts, licenses and checkout, and sponsorship" : "the sponsorship checkout linked from it"}.`,
     ],
   },
   {
     heading: "The short version",
     body: [
-      "You do not need an account to browse the site or to install a component. We do not run ads, we do not use tracking cookies, and we do not sell or share your data with anyone for their own marketing.",
-      "The only personal data we hold is what a sponsor gives us in order to be listed, and whatever you write to us directly.",
+      "You do not need an account to browse the site or to install a component. The site shows ads and uses analytics. The ad companies may set cookies in your browser. We do not sell your data for money.",
+      ...whenPro(
+        [
+          "You need an account to see your Rare UI Pro plan, manage billing or read pro code on the site. For that we keep your sign-in details, your purchases and your license records.",
+          "We also keep what a sponsor gives us in order to be listed, and whatever you write to us directly.",
+        ],
+        [
+          "We also keep what a sponsor gives us in order to be listed, and whatever you write to us directly.",
+        ],
+      ),
     ],
   },
   {
     heading: "What we collect",
     list: [
-      "Anonymous usage analytics: page views, referrer, country, browser and device type, collected through Databuddy. The data is aggregated and is not used to identify you.",
+      "Usage analytics, through Databuddy: pages you visit, the site you came from, clicks, links you follow out, errors, page speed, browser, device type and approximate location. This is tied to a random ID, not to your name or email.",
+      "Ad data, through Carbon Ads: when an ad loads, Carbon Ads and its ad partners, such as Google, receive your IP address, browser details and the page you are on, and may set cookies. They collect this directly. We see only totals, such as views, clicks and earnings.",
+      "Free component installs: which component was installed and a scrambled version of the IP address that changes every day. We use this to count installs.",
       "Sponsorship billing details: name, company, billing address, email address and tax identifiers, collected and stored by our payment processor, not by us. We receive only your name or company name, email address, tier and subscription status.",
+      ...whenPro([
+        "Account details: your email address, and your name, profile picture and the sign-in tokens Google issues if you use Google. We never see your Google password. While you are signed in we also keep your IP address and browser type with your session.",
+        "Pro purchases: your email address, plan, whether it is active, and your license key, which we read from our payment processor. Our own database keeps only a scrambled version of the key.",
+        "Pro installs: which pro component was requested, when, for which license, and a scrambled version of the IP address. We use this to limit abuse and spot shared keys.",
+      ]),
       "Sponsor brand assets: the logo, company name and destination link you send us so we can publish your placement.",
       "Messages you send: anything you include when you email us or message us on X.",
       "Public repository activity: if you open an issue or a pull request, that is handled by GitHub under their terms and is public by design. We do not import it into any other system.",
     ],
   },
   {
+    heading: "Ads, cookies and browser storage",
+    body: [
+      "Ads come from Carbon Ads, part of BuySellAds. Its ad partners may use cookies to measure ads, limit how often you see them, or recognise your browser on other sites. We do not control those cookies. Their use is covered by the privacy policies at https://www.carbonads.net/privacy and https://policies.google.com/privacy.",
+      "You can block or delete cookies in your browser settings, or use an ad blocker. The site works without them.",
+      "Databuddy does not set cookies. It keeps a random visitor ID in your browser's local storage, and visit details in session storage. Clearing your site data removes them.",
+      "Your theme preference and the notices you have closed are kept in your browser on your own device. They are never sent to us.",
+      ...whenPro([
+        "Signing in sets a cookie that keeps you signed in. It is not used for ads or analytics. A key you connect on your account page is sent to our server and is not kept in your browser.",
+      ]),
+    ],
+  },
+  {
     heading: "What we do not collect",
     body: [
-      "We do not run advertising, cross-site tracking or fingerprinting, we do not build profiles, and we never see or store your card number.",
-      "Installing a component with the shadcn CLI fetches a static JSON file from the registry. Nothing about your project, your code or your machine is sent to us.",
-      "Your theme preference is kept in your browser's local storage on your own device. It is never sent to us.",
+      "We never see or store your card number.",
+      "Installing a component does not send us your project or your code.",
+      ...whenPro([
+        "Installing a pro component sends your license key, so we can check your plan.",
+      ]),
     ],
   },
   {
@@ -75,38 +117,55 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "Service providers",
     body: [
-      "We rely on a small number of third parties to run the site. Each processes only the data needed for its function.",
+      "We rely on a small number of third parties to run the site. We share with them only what their job needs.",
     ],
     list: [
       `${MERCHANT_NAME}: payment processing, subscription billing and invoicing.`,
-      "Databuddy: privacy-focused, aggregated website analytics.",
-      "GitHub: hosts the open-source repository, serves the registry files, and provides the public star count shown on the site.",
-      "Our hosting provider: serves the site and keeps short-lived server logs, including IP addresses, for security and reliability.",
+      "Databuddy: website analytics and install counts.",
+      "Carbon Ads (BuySellAds) and its ad partners, including Google: show and measure ads. They also use data for their own purposes, under their own policies.",
+      ...whenPro([
+        "Cloudflare: runs our login and license server, keeps its server logs, and sends sign-in emails.",
+        "Neon: hosts the database of accounts and licenses.",
+        "Google: confirms who you are and serves your profile picture, only if you choose to sign in with Google.",
+      ]),
+      "GitHub: hosts the open-source repository, serves the registry files, and provides the public star count shown on the site. Your browser may ask GitHub for that count directly.",
+      "Unavatar: serves the profile pictures on the testimonials page.",
+      "Vercel: hosts the site and keeps short-lived server logs, including IP addresses, for security and reliability.",
     ],
   },
   {
     heading: "How we use your information",
     body: [
-      "We use billing and contact details to deliver and support a sponsorship, to send receipts and renewal notices, and to reply to you. We use aggregated analytics to understand which components people find useful and to decide what to build next. We do not use any of it for automated decision making or profiling.",
+      ...whenPro([
+        "We use account, purchase and install data to sign you in, give you the pro components you paid for, and stop license abuse. We do not use your Google data for anything except your account.",
+        "We do this to carry out our contract with you, to meet our legal duties, and for our legitimate interest in keeping the service secure and protecting our work.",
+      ]),
+      "We use billing and contact details to deliver and support a sponsorship, to send receipts and renewal notices, and to reply to you. We use analytics to understand which components people find useful, to find errors and to decide what to build next. Ads help pay for the free components. We do not use your data to make automated decisions about you.",
+      ...whenPro([
+        "We may share data when the law requires it, or to enforce our terms. If Rare UI is sold or moves to a new owner, the data moves with it under this policy.",
+      ]),
     ],
   },
   {
     heading: "Where your data is processed",
     body: [
-      `We operate from ${BUSINESS_COUNTRY} and our providers process data in the United States and the European Union. Where personal data is transferred out of your country, it is covered by the safeguards those providers put in place, such as standard contractual clauses.`,
+      `We operate from ${BUSINESS_COUNTRY} and our providers may process data in the United States, the European Union and other countries. Where personal data is transferred out of your country, it is covered by the safeguards those providers put in place, such as standard contractual clauses.`,
     ],
   },
   {
     heading: "How long we keep it",
     body: [
-      "Invoice and sponsorship records are kept for as long as tax and accounting law requires, currently up to eight years. Email correspondence is kept while it is useful for support, then deleted. Aggregated analytics holds no personal data and is retained indefinitely.",
+      ...whenPro([
+        "Account, license and install records are kept while you have an account or a license. Email us to delete your account and we remove them, except what we need to meet the law, prevent license abuse or settle a dispute. Deleting your account does not cancel a subscription or bring a refund.",
+      ]),
+      "Invoice and sponsorship records are kept for as long as tax and accounting law requires, currently up to eight years. Email correspondence is kept while it is useful for support, then deleted. Analytics is kept while it helps us understand how the site is used. The ad companies decide how long they keep their own data.",
     ],
   },
   {
     heading: "Your rights",
     body: [
-      `You can ask for a copy of the personal data we hold about you, ask us to correct it, ask us to delete it, or object to a particular use, subject to records we are legally required to keep. Email ${SUPPORT_EMAIL} and we will respond ${SUPPORT_RESPONSE}, and in any case within 30 days.`,
-      `If your request concerns payment data held by ${MERCHANT_NAME}, we will pass it on to them. If you are in the EU or the UK and you are not satisfied with our response, you can complain to your local data protection authority.`,
+      `You can ask for a copy of the personal data we hold about you, ask us to correct it, ask us to delete it, or object to a particular use, subject to records we are legally required to keep. Email ${SUPPORT_EMAIL} and we will respond ${PRO_ENABLED ? "" : `${SUPPORT_RESPONSE}, and in any case `}within 30 days.${PRO_ENABLED ? " We may ask you to prove the account is yours first." : ""}`,
+      `If your request concerns payment data held by ${MERCHANT_NAME}, we will pass it on to them. For data held by an ad company, contact that company, because we cannot see or delete it. If you are in the EU or the UK and you are not satisfied with our response, you can complain to your local data protection authority.`,
     ],
   },
   {
@@ -121,13 +180,15 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       "The site is not directed at children under 16, and we do not knowingly collect their personal data. If you believe a child has given us personal data, email us and we will delete it.",
     ],
   },
-  {
-    heading: "If we add paid products or accounts",
-    body: [
-      `${SITE_NAME} is free today, and sponsorship is the only thing we sell. If we later add paid components, licenses, downloads or anything that needs an account, that will introduce new categories of data, such as login credentials, license keys and purchase history.`,
-      "We will update this policy, and the date on it, before we start collecting anything new, and we will describe what is collected and why. We will not quietly apply this version of the policy to data it never covered.",
-    ],
-  },
+  ...whenPro<LegalSection>([], [
+    {
+      heading: "If we add paid products or accounts",
+      body: [
+        `${SITE_NAME} is free today, and sponsorship is the only thing we sell. If we later add paid components, licenses, downloads or anything that needs an account, that will introduce new categories of data, such as login credentials, license keys and purchase history.`,
+        "We will update this policy, and the date on it, before we start collecting anything new, and we will describe what is collected and why. We will not quietly apply this version of the policy to data it never covered.",
+      ],
+    },
+  ]),
   {
     heading: "Changes to this policy",
     body: [
@@ -145,7 +206,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
     heading: "Agreement",
     body: [
       `These terms govern your use of ${SITE_NAME} at ${SITE_URL}, the components published in its registry, and anything you buy from us. The site is operated by ${BUSINESS_OWNER}, an independent developer based in ${BUSINESS_COUNTRY}. By using the site, installing a component, or making a purchase, you accept these terms.`,
-      `In these terms, "the registry" means the free components published at ${SITE_REPO}, and "paid offerings" means anything we sell. Sponsorship is currently the only paid offering.`,
+      `In these terms, "the registry" means the free components published at ${SITE_REPO}, and "paid offerings" means anything we sell. ${PRO_ENABLED ? "We sell Rare UI Pro and sponsorship." : "Sponsorship is currently the only paid offering."}`,
     ],
   },
   {
@@ -164,14 +225,60 @@ export const TERMS_SECTIONS: LegalSection[] = [
       "If you contribute code to the public repository, you confirm you have the right to do so, and you license your contribution under the same license as the rest of the registry, MIT with the Commons Clause and the attribution requirement. You keep the copyright to what you wrote. We may edit, refactor or remove a contribution after it is merged.",
     ],
   },
-  {
-    heading: "If we add paid offerings later",
-    body: [
-      "The registry is free today and we intend to keep the components that are already published free. We may add paid offerings in the future, for example premium components, templates, licenses or hosted services.",
-      "A component published under the current license stays under it. Releasing a paid product later does not retroactively change the license of a component you already installed, and does not give us a claim over a project you built with it.",
-      "Any paid offering will show its price and any additional product-specific terms at the point of purchase before you pay. These terms apply to it in addition to those.",
+  ...whenPro<LegalSection>(
+    [
+      {
+        heading: "Rare UI Pro license",
+        body: [
+          "Rare UI Pro is a set of paid components. We own them, and the license in the public repository does not cover them. Buying a plan gives you a license to use them, not ownership. Components already published free stay under their current license.",
+          "Each license is for one person, and you cannot transfer it. You may use and modify pro components in any number of your own personal, commercial and client projects. A client may keep using them as part of the finished project you delivered, but not on their own.",
+          "Code you installed while your plan was active can stay in your projects after the plan ends, under these same rules.",
+        ],
+        list: [
+          "Do not resell, share, publish or give away pro source code, changed or not, including in a public repository.",
+          "Do not put pro components in a template, theme, UI kit, component library, website builder or code generator that other people can use to build their own projects.",
+          "Do not use pro components to build or train anything that competes with Rare UI.",
+          "Do not share your license key or account, get around the license check, or download components in bulk to pass them on.",
+        ],
+      },
+      {
+        heading: "Rare UI Pro plans and billing",
+        body: [
+          `Plans are ${planLine}, in US dollars. Tax is added by ${MERCHANT_NAME} at checkout. You must be at least 18, or have a parent or guardian's permission, to buy.`,
+          "Monthly renews automatically until you cancel, and covers every pro component available while you are subscribed. Cancel any time from Manage billing in your account, and your license works until the end of the month you paid for. If a payment fails and is not fixed, your license stops working.",
+          "Lifetime is one payment. It covers every pro component available now and any we add later, for as long as we offer Rare UI Pro. It does not mean your lifetime or a set number of years.",
+          "We may change prices. A new Monthly price applies to your next renewal only after at least 30 days' notice by email.",
+          "We may add, change or remove pro components, and we do not promise a number of components or a release schedule. If we close Rare UI Pro, we give at least 30 days' notice so you can install what your plan covers, and we stop all renewals.",
+          "Support is by email, as our time allows. It does not include custom work or fixing your project.",
+        ],
+      },
+      {
+        heading: "Rare UI Pro refunds",
+        body: [
+          "You get the full source code as soon as you pay, so sales are final. We do not refund a change of mind, unused time, a forgotten cancellation or a renewal.",
+          "The exception is a product that is faulty or not as described. Email us within 7 days of buying Lifetime, or of your first Monthly payment, and tell us what is wrong. If we cannot fix it in a reasonable time, we refund that payment in full.",
+          "By buying, you ask for access straight away and accept that, where the law allows, you lose any right to cancel for a change of mind once you have it. Rights that the law does not let you give up still apply.",
+          "A refund ends your license, and you must remove pro code from your projects. Please email us before opening a payment dispute. We may pause a license while a dispute is open.",
+        ],
+      },
+      {
+        heading: "Ending a license",
+        body: [
+          "If you break the license rules, we may end your license without a refund, and you must stop using pro components and delete your copies. We may also claim any loss it caused us. If we end a license by mistake, we turn it back on.",
+        ],
+      },
     ],
-  },
+    [
+      {
+        heading: "If we add paid offerings later",
+        body: [
+          "The registry is free today and we intend to keep the components that are already published free. We may add paid offerings in the future, for example premium components, templates, licenses or hosted services.",
+          "A component published under the current license stays under it. Releasing a paid product later does not retroactively change the license of a component you already installed, and does not give us a claim over a project you built with it.",
+          "Any paid offering will show its price and any additional product-specific terms at the point of purchase before you pay. These terms apply to it in addition to those.",
+        ],
+      },
+    ],
+  ),
   {
     heading: "What sponsorship is",
     body: [
@@ -180,7 +287,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
     ],
   },
   {
-    heading: "Pricing and billing",
+    heading: PRO_ENABLED ? "Sponsorship pricing and billing" : "Pricing and billing",
     body: [
       `Sponsorship tiers are ${tierLine}. Every tier and what it includes is listed on the sponsors page. All prices are in US dollars and are recurring monthly subscriptions.`,
       `Your first payment is charged at checkout and the subscription renews automatically on the same date each month until you cancel. Payments are processed by ${MERCHANT_NAME}, the merchant of record for every purchase. Applicable sales tax, VAT or GST is calculated and added by ${MERCHANT_NAME} at checkout, and you receive an invoice by email for each payment.`,
@@ -188,18 +295,20 @@ export const TERMS_SECTIONS: LegalSection[] = [
     ],
   },
   {
-    heading: "Delivery",
+    heading: PRO_ENABLED ? "Sponsorship delivery" : "Delivery",
     body: [
       "After your first payment, send us your logo in SVG or PNG, with a light and a dark version if you have both, and the URL it should link to. We publish your placement within 3 business days of receiving those assets. It stays live for as long as the subscription is active.",
     ],
   },
   {
-    heading: "Cancellation and refunds",
+    heading: PRO_ENABLED
+      ? "Sponsorship cancellation and refunds"
+      : "Cancellation and refunds",
     body: [
       `You can cancel at any time from the billing portal link in your receipt, or by emailing ${SUPPORT_EMAIL}. Cancelling stops future charges. Your placement stays live until the end of the period you have already paid for, and is then removed.`,
       "If you cancel within 14 days of your first payment, email us and we refund that payment in full. After 14 days, and for renewal payments, charges are not refundable, because the placement has already been delivered for that month.",
       "If we remove your placement early through no fault of yours, or take the site down, we refund the unused part of the month.",
-      `For any future paid offering that is a one-time digital purchase, you can request a full refund within 14 days of purchase if the product is faulty or not as described. Refunds are issued to the original payment method by ${MERCHANT_NAME} and usually appear within 5 to 10 business days.`,
+      `${PRO_ENABLED ? "" : "For any future paid offering that is a one-time digital purchase, you can request a full refund within 14 days of purchase if the product is faulty or not as described. "}Refunds are issued to the original payment method by ${MERCHANT_NAME} and usually appear within 5 to 10 business days.`,
     ],
   },
   {
@@ -213,18 +322,27 @@ export const TERMS_SECTIONS: LegalSection[] = [
     heading: "Acceptable use",
     body: [
       "Do not attempt to disrupt the site, scrape it in a way that degrades service for others, or use it to distribute malware. We may block access that does.",
+      ...whenPro([
+        "You are responsible for what you build with our components. If someone brings a claim against us because you broke these terms or the law, you cover the cost of dealing with it.",
+      ]),
     ],
   },
   {
     heading: "No warranty",
     body: [
       `The site and every component are provided "as is", without warranty of any kind, express or implied, including merchantability, fitness for a particular purpose and non-infringement. Components are animated interface code, not safety critical software. You are responsible for reviewing and testing anything you install before shipping it.`,
+      ...whenPro([
+        "We do not promise that the site, sign-in or installs will always be available, or that a component will work with every browser, framework version or project.",
+      ]),
     ],
   },
   {
     heading: "Limitation of liability",
     body: [
       "To the extent permitted by law, our total liability for any claim relating to the site, the registry or a purchase is limited to the amount you paid us in the 12 months before the claim, and is zero where you paid us nothing. We are not liable for indirect or consequential loss, including lost profits or lost data.",
+      ...whenPro([
+        "Nothing in these terms limits liability that the law does not allow us to limit.",
+      ]),
     ],
   },
   {
@@ -236,7 +354,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   {
     heading: "Resolving a problem",
     body: [
-      `Almost everything is fixable by email. If you are unhappy with a placement, a charge or anything else, write to ${SUPPORT_EMAIL} with the details before taking any other step. We will work with you in good faith to sort it out, and in most cases the answer is simply a refund.`,
+      `Almost everything is fixable by email. If you are unhappy with a placement, a charge or anything else, write to ${SUPPORT_EMAIL} with the details before taking any other step. We will work with you in good faith to sort it out${PRO_ENABLED ? "" : ", and in most cases the answer is simply a refund"}.`,
       `Both sides agree to try to resolve a dispute this way for at least ${DISPUTE_WINDOW} from the day it is raised in writing, before starting any formal proceedings. Nothing here stops either side from going to court sooner where the law gives you that right.`,
     ],
   },
@@ -249,7 +367,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   {
     heading: "Contact",
     body: [
-      `For support, billing questions, cancellations or refunds, email ${SUPPORT_EMAIL}. We reply ${SUPPORT_RESPONSE}.`,
+      `For support, billing questions, cancellations or refunds, email ${SUPPORT_EMAIL}. We ${PRO_ENABLED ? "usually reply" : "reply"} ${SUPPORT_RESPONSE}.`,
     ],
   },
 ];

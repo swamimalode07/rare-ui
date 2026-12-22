@@ -14,6 +14,7 @@ import {
   SITE_TAGLINE,
   SITE_URL,
 } from "@/lib/site";
+import { MEMBER_SCRIPT, PRO_ENABLED } from "@/lib/pro";
 import { SITE_KEYWORDS, siteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
@@ -131,6 +132,9 @@ export default async function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd()) }}
         />
+        {PRO_ENABLED && (
+          <script dangerouslySetInnerHTML={{ __html: MEMBER_SCRIPT }} />
+        )}
       </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider

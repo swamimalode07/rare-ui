@@ -1,6 +1,7 @@
 import { createElement, type ReactNode } from "react";
 import { MotionIcon } from "@/components/Description/icons";
 import { isReleased } from "@/lib/flags";
+import { PRO_REGISTRY, proComponents } from "@/lib/pro";
 
 export type Dependency = {
   name: string;
@@ -47,6 +48,7 @@ export type ComponentItem = {
   category: ComponentCategory;
   isNew?: boolean;
   christmasDrop?: boolean;
+  pro?: boolean;
   description?: string;
   registry?: string;
   source?: string;
@@ -3599,7 +3601,7 @@ export function installCommand(
 ): string | null {
   if (!item.registry) return null;
   // @latest matters: npx otherwise picks a stale local shadcn, and github registries need 4.16+
-  return `${PM_EXECUTORS[pm]} shadcn@latest add ${REGISTRY_REPO}/${item.registry}`;
+  return `${PM_EXECUTORS[pm]} shadcn@latest add ${item.pro ? PRO_REGISTRY : REGISTRY_REPO}/${item.registry}`;
 }
 
 export type ComponentSection = {
@@ -3607,6 +3609,16 @@ export type ComponentSection = {
   label: string;
   items: ComponentItem[];
 };
+
+// alternates pro and free so neither bunches up at one end
+export function categoryItems(category: ComponentCategory): ComponentItem[] {
+  const pro = proComponents.filter((c) => c.category === category);
+  const free = components.filter((c) => c.category === category);
+  return [
+    ...free.flatMap((item, i) => (pro[i] ? [pro[i], item] : [item])),
+    ...pro.slice(free.length),
+  ];
+}
 
 // pinned to the front of New releases, in this order
 const NEW_LEADS = ["/components/scratchcard", "/components/waitlistenvelope"];
@@ -3616,7 +3628,7 @@ export const gallerySections: ComponentSection[] = [
   {
     id: "new",
     label: "New releases",
-    items: components
+    items: [...components, ...proComponents]
       .filter((c) => c.isNew)
       .reverse()
       .sort(
@@ -3629,12 +3641,14 @@ export const gallerySections: ComponentSection[] = [
   ...CATEGORY_ORDER.map((id) => ({
     id,
     label: CATEGORY_LABELS[id],
-    items: components.filter((c) => c.category === id),
+    items: categoryItems(id),
   })),
 ].filter((section) => section.items.length > 0);
 
 export function activeComponent(pathname: string): ComponentItem | undefined {
-  return reachableComponents.find((c) => c.href === pathname);
+  return [...reachableComponents, ...proComponents].find(
+    (c) => c.href === pathname,
+  );
 }
 
 export function registryComponent(name: string): ComponentItem | undefined {

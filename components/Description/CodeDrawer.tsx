@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion, useDragControls } from "motion/react";
 import type { ComponentItem } from "@/lib/components";
+import ProSource from "../pro/ProSource";
 import PanelCode from "./PanelCode";
 import { fetchSource, SOURCE_LOADING } from "./fetchSource";
 
@@ -18,7 +19,7 @@ export default function CodeDrawer({ open, onClose, item }: CodeDrawerProps) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!open || !item?.registry) return;
+    if (!open || !item?.registry || item.pro) return;
     let cancelled = false;
     setLoading(true);
     setCode(null);
@@ -28,7 +29,7 @@ export default function CodeDrawer({ open, onClose, item }: CodeDrawerProps) {
     return () => {
       cancelled = true;
     };
-  }, [open, item?.registry]);
+  }, [open, item?.registry, item?.pro]);
 
   return (
     <motion.div
@@ -55,11 +56,20 @@ export default function CodeDrawer({ open, onClose, item }: CodeDrawerProps) {
         </div>
       </div>
 
-      <PanelCode
-        code={loading ? SOURCE_LOADING : code ?? ""}
-        showLineNumbers
-        className="mx-4 mb-4 min-h-0 flex-1"
-      />
+      {item?.pro && item.registry ? (
+        <ProSource
+          key={item.registry}
+          registry={item.registry}
+          active={open}
+          className="mx-4 mb-4 min-h-0 flex-1"
+        />
+      ) : (
+        <PanelCode
+          code={loading ? SOURCE_LOADING : code ?? ""}
+          showLineNumbers
+          className="mx-4 mb-4 min-h-0 flex-1"
+        />
+      )}
     </motion.div>
   );
 }

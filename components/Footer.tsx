@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { SUPPORT_EMAIL } from "@/lib/legal";
+import { PRO_ENABLED } from "@/lib/pro";
 import { BMC_URL, SITE_URL } from "@/lib/site";
 import { TIERS_HREF } from "@/lib/sponsors";
 import FluidWave from "./FluidWave";
@@ -29,7 +30,8 @@ const LINKS: FooterLink[] = [
   { label: "Components", href: "/components" },
   { label: "MCP", href: "/mcp" },
   { label: "Sponsors", href: "/sponsors" },
-  { label: "Pricing", href: TIERS_HREF },
+  ...(PRO_ENABLED ? [{ label: "Docs", href: "/docs" }] : []),
+  { label: "Pricing", href: PRO_ENABLED ? "/pricing" : TIERS_HREF },
   { label: "GitHub", href: GITHUB_URL, external: true, icon: GithubLogo },
   { label: "X / Twitter", href: X_URL, external: true, icon: XLogo },
   {

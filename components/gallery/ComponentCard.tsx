@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { ComponentItem } from "@/lib/components";
+import ProBadge from "@/components/pro/ProBadge";
 import { cn } from "@/lib/utils";
 import ChristmasPill from "./ChristmasPill";
 import PreviewFallback from "./PreviewFallback";
@@ -68,6 +69,9 @@ export default function ComponentCard({
           />
         ) : (
           <PreviewFallback />
+        )}
+        {item.pro && (
+          <ProBadge className="pointer-events-none absolute right-3 top-3 z-10" />
         )}
         {item.christmasDrop && (
           <ChristmasPill className="pointer-events-none absolute right-3 top-3 z-10" />

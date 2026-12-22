@@ -1,0 +1,105 @@
+import type { CSSProperties } from "react";
+import Link from "next/link";
+import { Check } from "lucide-react";
+import SponsorCta from "@/components/sponsors/SponsorCta";
+import { MERCHANT_NAME } from "@/lib/legal";
+import { PRO_PLANS, type ProPlan } from "@/lib/pro";
+import { cn } from "@/lib/utils";
+import Petals from "./Petals";
+
+const SQUIRCLE = { cornerShape: "squircle" } as CSSProperties;
+
+const [monthly, lifetime] = PRO_PLANS;
+
+const BREAK_EVEN = Math.ceil(lifetime.price / monthly.price);
+
+function PlanCard({
+  plan,
+  note,
+  featured,
+}: {
+  plan: ProPlan;
+  note: string;
+  featured?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "group relative isolate flex flex-col gap-10 overflow-hidden rounded-[44px] p-8 sm:p-9",
+        featured ? "bg-card dark:bg-muted" : "bg-card/50 dark:bg-muted/50",
+      )}
+      style={SQUIRCLE}
+    >
+      {featured && (
+        <Petals className="absolute -right-24 -top-28 -z-10 w-64 text-black/[0.035] dark:text-white/[0.04]" />
+      )}
+
+      <div className="flex flex-col gap-4">
+        <h2 className="font-runde font-semibold tracking-tight">{plan.name}</h2>
+        <p className="font-runde text-5xl font-semibold leading-none tracking-[-0.04em] sm:text-6xl">
+          ${plan.price}
+        </p>
+        <p className="text-sm text-muted-foreground">{note}</p>
+      </div>
+
+      <ul className="flex flex-1 flex-col gap-3 text-sm text-foreground/80">
+        {plan.perks.map((perk) => (
+          <li key={perk} className="flex items-center gap-2.5">
+            <Check
+              aria-hidden
+              className="size-3.5 shrink-0 text-muted-foreground"
+            />
+            {perk}
+          </li>
+        ))}
+      </ul>
+
+      {plan.checkoutUrl && (
+        <SponsorCta
+          href={plan.checkoutUrl}
+          variant={featured ? "solid" : "subtle"}
+          className="w-full"
+        >
+          Get {plan.name}
+        </SponsorCta>
+      )}
+    </div>
+  );
+}
+
+export default function ProPricing() {
+  return (
+    <section className="mt-12 flex flex-col gap-6">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <PlanCard
+          plan={lifetime}
+          note={`Paid once. Less than ${BREAK_EVEN} months of ${monthly.name}.`}
+          featured
+        />
+        <PlanCard plan={monthly} note="Every month, until you cancel." />
+      </div>
+
+      <p className="text-balance text-center text-xs leading-relaxed text-muted-foreground">
+        Prices in USD. Tax may be added at checkout. Payments by {MERCHANT_NAME}
+        , our merchant of record. By buying, you accept our{" "}
+        <Link
+          href="/terms"
+          className="text-foreground underline decoration-foreground/25 underline-offset-4"
+        >
+          terms
+        </Link>
+        .
+      </p>
+
+      <p className="text-center text-sm text-muted-foreground">
+        Already bought Pro?{" "}
+        <Link
+          href="/account"
+          className="text-foreground underline decoration-foreground/25 underline-offset-4"
+        >
+          Sign in
+        </Link>
+      </p>
+    </section>
+  );
+}
