@@ -488,6 +488,8 @@ export default function MysteryTiles({
   }, [inside, dim]);
 
   const count = prizes.length;
+  // new prizes bring new tiles, which have to be measured again
+  const ids = prizes.map((prize) => prize.id).join();
   useEffect(() => {
     const root = rootRef.current;
     const canvas = canvasRef.current;
@@ -584,7 +586,7 @@ export default function MysteryTiles({
       theme.disconnect();
       wake.current = () => {};
     };
-  }, [count, columns, color, reduced]);
+  }, [count, ids, columns, color, reduced]);
 
   const open = (prize: MysteryPrize, tile: HTMLElement, mouse: boolean) => {
     const next = [...opened, prize.id];
@@ -727,7 +729,7 @@ export default function MysteryTiles({
             open={opened.includes(prize.id)}
             spent={spent}
             lit={glowFrom(i)}
-            named={!cursor || byMouse === false}
+            named={!cursor || !byMouse}
             onOpen={(tile, mouse) => open(prize, tile, mouse)}
             onHover={(hovering) =>
               setHovered((now) => (hovering ? prize.id : now === prize.id ? null : now))
