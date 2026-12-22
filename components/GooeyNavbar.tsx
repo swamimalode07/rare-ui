@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -65,6 +65,9 @@ const SparkleIcon = ({ className }: { className?: string }) => (
 
 const pill =
   "rounded-full border border-black/[0.06] bg-white shadow-sm dark:border-transparent dark:border-apple dark:bg-neutral-900";
+
+const action =
+  "h-9 rounded-full text-neutral-600 transition-colors duration-150 ease-out hover:bg-black/[0.05] hover:text-neutral-900 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white";
 
 const isCurrent = (pathname: string, href: string) =>
   pathname === href || (href === "/docs" && pathname.startsWith("/docs/"));
@@ -161,34 +164,34 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
           onPointerLeave={() => setLinksHovered(false)}
           className={cn(
             pill,
-            "pointer-events-auto relative hidden h-12 items-center px-2 md:flex",
+            "pointer-events-auto relative hidden h-12 items-center px-2.5 md:flex",
           )}
         >
           <SnowCap shake={linksHovered} />
-          {LINKS.map((link, i) => (
-            <Fragment key={link.href}>
-              {i > 0 && (
-                <span className="h-4 w-px bg-black/10 dark:bg-white/15" />
+          {LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={cn(
+                "flex h-full items-center px-3 text-sm",
+                isCurrent(pathname, link.href)
+                  ? "text-neutral-900 dark:text-white"
+                  : "text-neutral-500 transition-colors duration-150 ease-out hover:text-neutral-900 dark:text-white/60 dark:hover:text-white",
               )}
-              <Link
-                href={link.href}
-                className={cn(
-                  "px-3.5 text-sm",
-                  isCurrent(pathname, link.href)
-                    ? "text-neutral-900 dark:text-white"
-                    : "text-neutral-500 transition-colors duration-150 ease-out hover:text-neutral-900 dark:text-white/60 dark:hover:text-white",
-                )}
-              >
-                {link.label}
-              </Link>
-            </Fragment>
+            >
+              {link.label}
+            </Link>
           ))}
         </motion.div>
 
         <motion.div
           {...layoutProps}
-          className="pointer-events-auto hidden items-center gap-2 md:flex"
+          className={cn(
+            pill,
+            "pointer-events-auto relative hidden h-12 items-center gap-0.5 px-1.5 md:flex",
+          )}
         >
+          <SnowCap shake={starHovered} />
           <a
             href={GITHUB_URL}
             target="_blank"
@@ -198,13 +201,9 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
             onMouseLeave={() => setStarHovered(false)}
             onFocus={() => setStarHovered(true)}
             onBlur={() => setStarHovered(false)}
-            className={cn(
-              pill,
-              "relative flex h-12 items-center transition-colors duration-200 ease-out hover:bg-neutral-100 dark:hover:bg-neutral-800",
-            )}
+            className={cn(action, "flex items-center")}
           >
-            <SnowCap shake={starHovered} />
-            <span className="relative flex h-12 w-12 items-center justify-center">
+            <span className="relative flex size-9 items-center justify-center">
               <motion.span
                 initial={false}
                 animate={{
@@ -216,7 +215,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
                 transition={reduceMotion ? { duration: 0 } : morphTransition}
                 className="flex items-center justify-center"
               >
-                <GithubIcon className="h-6 w-6 text-neutral-900 dark:text-white" />
+                <GithubIcon className="size-5" />
               </motion.span>
               <motion.span
                 initial={false}
@@ -235,7 +234,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
                 }
                 className="absolute inset-0 flex items-center justify-center text-[#FFC83D]"
               >
-                <StarIcon className="h-7 w-7" />
+                <StarIcon className="size-6" />
               </motion.span>
               <motion.span
                 initial={false}
@@ -255,7 +254,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
                         }
                       : { duration: 0.15 }
                 }
-                className="absolute right-2 top-2 text-[#FFE9A8]"
+                className="absolute right-1 top-1 text-[#FFE9A8]"
               >
                 <SparkleIcon className="h-2 w-2" />
               </motion.span>
@@ -277,35 +276,27 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
                         }
                       : { duration: 0.15 }
                 }
-                className="absolute bottom-2.5 left-2 text-[#FFE9A8]"
+                className="absolute bottom-1.5 left-1 text-[#FFE9A8]"
               >
                 <SparkleIcon className="h-1.5 w-1.5" />
               </motion.span>
             </span>
 
-            {liveStars != null && (
-              <span
-                className={cn(
-                  "pr-4 font-runde text-sm font-medium tabular-nums text-neutral-600 dark:text-white/80",
-                  PRO_ENABLED && "md:max-lg:hidden",
-                )}
-              >
+            {!PRO_ENABLED && liveStars != null && (
+              <span className="pr-3 font-runde text-sm font-medium tabular-nums">
                 {liveStars}
               </span>
             )}
           </a>
 
-          <span className="relative flex">
-            <ThemeToggle
-              className={cn(
-                pill,
-                "flex h-12 w-12 items-center justify-center p-0 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white [&_svg]:h-6 [&_svg]:w-6",
-              )}
-            />
-            <SnowCap className="inset-x-0 top-0" />
-          </span>
+          <ThemeToggle
+            className={cn(
+              action,
+              "flex w-9 items-center justify-center bg-transparent p-0",
+            )}
+          />
 
-          {PRO_ENABLED && <NavAccount className={pill} />}
+          {PRO_ENABLED && <NavAccount className={action} />}
         </motion.div>
 
         <motion.button

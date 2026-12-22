@@ -3,7 +3,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { CircleUserRound } from "lucide-react";
-import SnowCap from "@/components/SnowCap";
 import { fetchProfile, type Profile } from "@/lib/pro-account";
 import { setSignedIn, useSignedIn } from "@/lib/use-signed-in";
 import { cn } from "@/lib/utils";
@@ -60,22 +59,21 @@ function Avatar({ profile }: { profile: Profile }) {
         alt=""
         referrerPolicy="no-referrer"
         onError={() => setBroken(true)}
-        className="size-9 rounded-full object-cover"
+        className="size-8 rounded-full object-cover"
       />
     );
   }
   return (
-    <span className="flex size-9 items-center justify-center rounded-full bg-[#FC4C01] font-runde text-sm font-semibold uppercase text-white">
+    <span className="flex size-8 items-center justify-center rounded-full bg-[#FC4C01] font-runde text-sm font-semibold uppercase text-white">
       {Array.from(profile.name || profile.email)[0]}
     </span>
   );
 }
 
-const CIRCLE =
-  "relative flex size-12 items-center justify-center text-neutral-600 transition-colors duration-150 ease-out hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white";
+const CIRCLE = "flex w-9 items-center justify-center";
 
 const Skeleton = () => (
-  <span className="size-9 animate-pulse rounded-full bg-black/10 motion-reduce:animate-none dark:bg-white/10" />
+  <span className="size-8 animate-pulse rounded-full bg-black/10 motion-reduce:animate-none dark:bg-white/10" />
 );
 
 function GetPro({ className }: { className?: string }) {
@@ -83,11 +81,10 @@ function GetPro({ className }: { className?: string }) {
     <Link
       href="/pricing"
       className={cn(
-        "relative flex h-12 items-center whitespace-nowrap rounded-full bg-[#FC4C01] px-5 font-runde text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#e64500]",
+        "ml-1 flex h-9 items-center whitespace-nowrap rounded-full bg-[#FC4C01] px-4 font-runde text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#e64500]",
         className,
       )}
     >
-      <SnowCap />
       Get Pro
     </Link>
   );
@@ -99,7 +96,7 @@ function SignIn({ className }: { className?: string }) {
       href="/sign-in"
       className={cn(
         className,
-        "flex h-12 items-center whitespace-nowrap px-5 max-lg:hidden font-runde text-sm font-semibold text-neutral-600 transition-colors duration-150 ease-out hover:bg-neutral-100 hover:text-neutral-900 dark:text-white/80 dark:hover:bg-neutral-800 dark:hover:text-white",
+        "flex items-center whitespace-nowrap px-3 font-runde text-sm font-semibold max-lg:hidden",
       )}
     >
       Sign in
@@ -127,7 +124,6 @@ export default function NavAccount({ className }: { className?: string }) {
           aria-label="Account"
           className={cn(className, CIRCLE, "hidden in-data-member:flex")}
         >
-          <SnowCap />
           <Skeleton />
         </Link>
       </>
@@ -149,13 +145,12 @@ export default function NavAccount({ className }: { className?: string }) {
       aria-label="Account"
       className={cn(className, CIRCLE)}
     >
-      <SnowCap />
       {profile ? (
         <Avatar key={profile.image} profile={profile} />
       ) : loading ? (
         <Skeleton />
       ) : (
-        <CircleUserRound aria-hidden className="size-6" />
+        <CircleUserRound aria-hidden className="size-5" />
       )}
     </Link>
   );
