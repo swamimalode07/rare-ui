@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -169,19 +169,23 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
           )}
         >
           <SnowCap shake={linksHovered} />
-          {LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={cn(
-                "flex h-full items-center px-3 text-sm",
-                isCurrent(pathname, link.href)
-                  ? "text-neutral-900 dark:text-white"
-                  : "text-neutral-500 transition-colors duration-150 ease-out hover:text-neutral-900 dark:text-white/60 dark:hover:text-white",
+          {LINKS.map((link, i) => (
+            <Fragment key={link.href}>
+              {i > 0 && (
+                <span className="h-4 w-px bg-black/10 dark:bg-white/15" />
               )}
-            >
-              {link.label}
-            </Link>
+              <Link
+                href={link.href}
+                className={cn(
+                  "flex h-full items-center px-3 text-sm",
+                  isCurrent(pathname, link.href)
+                    ? "text-neutral-900 dark:text-white"
+                    : "text-neutral-500 transition-colors duration-150 ease-out hover:text-neutral-900 dark:text-white/60 dark:hover:text-white",
+                )}
+              >
+                {link.label}
+              </Link>
+            </Fragment>
           ))}
         </motion.div>
 
