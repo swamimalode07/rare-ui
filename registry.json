@@ -541,6 +541,20 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "mystery-tiles",
+      "type": "registry:ui",
+      "title": "Mystery Tiles",
+      "description": "A grid of glass question mark tiles that turn over to show a hidden prize.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "components/ui/mystery-tiles.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

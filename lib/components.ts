@@ -3574,6 +3574,122 @@ export function Demo() {
   )
 }`,
   },
+  {
+    name: "Mystery tiles",
+    href: "/components/mysterytiles",
+    category: "display",
+    isNew: true,
+    registry: "mystery-tiles",
+    description:
+      "A grid of glass question mark tiles that turn over to show a hidden prize.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/mystery-tiles.tsx`,
+    preview: "/componentdemos/mysterytiles.mp4",
+    dependencies: [
+      {
+        name: "motion",
+        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
+      },
+    ],
+    interaction:
+      "Move over the tiles and they tilt toward you while light slides along the glass, the question marks and the dots behind. Click one and it lifts, turns over and shows the prize, nudging its neighbors as a wave runs through the dots. Once your picks are used up the other marks dim.",
+    props: [
+      {
+        name: "prizes",
+        type: "MysteryPrize[]",
+        required: true,
+        description:
+          "One tile each, with an id, a label and the content shown on the back. Pick real winners on your server, since the list is sent to the browser.",
+      },
+      {
+        name: "columns",
+        type: "number",
+        default: "3",
+        description:
+          "Number of columns.",
+      },
+      {
+        name: "picks",
+        type: "number",
+        default: "1",
+        description:
+          "How many tiles can be opened.",
+      },
+      {
+        name: "color",
+        type: "string",
+        default: '"#ec1f2b"',
+        options: ["#ec1f2b", "#f97316", "#16a34a", "#2563eb", "#9333ea"],
+        control: "swatch",
+        optionColors: {
+          "#ec1f2b": "#ec1f2b",
+          "#f97316": "#f97316",
+          "#16a34a": "#16a34a",
+          "#2563eb": "#2563eb",
+          "#9333ea": "#9333ea",
+        },
+        description:
+          "Any CSS color for the open tile, the glow and the cursor.",
+      },
+      {
+        name: "hint",
+        type: "string",
+        default: '"Pick one"',
+        description:
+          "Text beside the cursor over a closed tile.",
+      },
+      {
+        name: "cursor",
+        type: "boolean",
+        default: "true",
+        description:
+          "Shows the custom cursor for mouse users. Turn it off to keep the normal one.",
+      },
+      {
+        name: "value",
+        type: "string[]",
+        description:
+          "Controls which tiles are open, by id. Set it to an empty array to close them all.",
+      },
+      {
+        name: "defaultValue",
+        type: "string[]",
+        default: "[]",
+        description:
+          "Tiles open at first when uncontrolled.",
+      },
+      {
+        name: "onValueChange",
+        type: "(value: string[]) => void",
+        description:
+          "Called with every open id when a tile is opened.",
+      },
+      {
+        name: "onReveal",
+        type: "(prize: MysteryPrize) => void",
+        description:
+          "Called with the prize that was just opened.",
+      },
+      {
+        name: "className",
+        type: "string",
+        description:
+          "Extra classes for the root, which is 460px wide by default.",
+      },
+    ],
+    usage: `import MysteryTiles from "@/components/ui/mystery-tiles"
+
+const prizes = ["🏁", "🚀", "💎", "🎟️", "👑", "🍰", "💿", "⚡️", "☕️"].map(
+  (emoji, i) => ({
+    id: String(i),
+    label: \`Prize \${i + 1}\`,
+    content: <span className="text-5xl">{emoji}</span>,
+  }),
+)
+
+export function Demo() {
+  return <MysteryTiles prizes={prizes} onReveal={(prize) => console.log(prize.id)} />
+}`,
+  },
 ];
 
 export const components = allComponents.filter((c) => isReleased(c.href));
@@ -3609,7 +3725,7 @@ export type ComponentSection = {
 };
 
 // pinned to the front of New releases, in this order
-const NEW_LEADS = ["/components/scratchcard", "/components/waitlistenvelope"];
+const NEW_LEADS = ["/components/mysterytiles", "/components/scratchcard", "/components/waitlistenvelope"];
 
 // gallery sections: New repeats its members so they still appear under their own category
 export const gallerySections: ComponentSection[] = [
