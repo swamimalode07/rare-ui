@@ -57,7 +57,7 @@ export const PRO_LICENSE = [
 // this repo and its browser code are public, so previews are videos and pro source never goes here
 const PRO_ITEMS: (Pick<
   ComponentItem,
-  "name" | "category" | "description" | "interaction" | "props"
+  "name" | "category" | "description" | "interaction" | "props" | "isNew"
 > & { registry: string })[] =
   process.env.PRO_ENABLED !== "true"
     ? []
@@ -189,6 +189,140 @@ const PRO_ITEMS: (Pick<
             "An AI image placeholder that solves itself like a sliding puzzle.",
           interaction:
             "Plain tiles keep sliding into the empty slot while the image generates. When it is ready, each tile slides home and the missing corner fills in last.",
+        },
+        {
+          name: "Date Range Picker",
+          registry: "date-range-picker",
+          category: "inputs",
+          isNew: true,
+          description:
+            "A calendar for picking a range of dates, with a year view to jump between months.",
+          interaction:
+            "Drag across the days, or click the first and then the last, and the bar stretches to follow. Take hold of either end to change just that one. The arrows roll the weeks up or down to another month, and the range rolls with them. Press the month name and the days shrink into their place in the year, then pick any month to zoom into it. Press the start or end date below to roll back to it. On a keyboard, move with the arrow keys, change month with Page Up and Page Down, press Enter to pick a day, and press Escape to drop a half-picked range.",
+          props: [
+            {
+              name: "value",
+              type: "{ from: string; to: string } | null",
+              description:
+                "Controls the range, with dates written as YYYY-MM-DD.",
+            },
+            {
+              name: "defaultValue",
+              type: "{ from: string; to: string } | null",
+              description: "Range shown at first when uncontrolled.",
+            },
+            {
+              name: "onValueChange",
+              type: "(range: { from: string; to: string }) => void",
+              description:
+                "Called once a range is finished, not while it is being dragged.",
+            },
+            {
+              name: "min",
+              type: "string",
+              description: "Earliest day that can be picked.",
+            },
+            {
+              name: "max",
+              type: "string",
+              description: "Latest day that can be picked.",
+            },
+            {
+              name: "presets",
+              type: "{ label: string; range: (today: string) => { from: string; to: string } }[]",
+              description:
+                "Quick picks under the calendar. Defaults to the next 7 days, the next 30 days and this month. Keep labels short, since they share one row. Pass an empty array to hide them.",
+            },
+            {
+              name: "weekStartsOn",
+              type: "0 | 1",
+              default: "1",
+              description: "First day of the week: 0 for Sunday, 1 for Monday.",
+            },
+            {
+              name: "locale",
+              type: "string",
+              default: '"en-US"',
+              description: "Language of the month, day names and numbers.",
+            },
+            {
+              name: "color",
+              type: "string",
+              default: '"#d84000"',
+              description:
+                "Any CSS color for the ends of the range, with the days between in a soft tint of it.",
+            },
+            {
+              name: "className",
+              type: "string",
+              description:
+                "Extra classes for the root, which is 340px wide by default.",
+            },
+          ],
+        },
+        {
+          name: "Dial Menu",
+          registry: "dial-menu",
+          category: "navigation",
+          isNew: true,
+          description:
+            "A rotary menu with a metal knob, a turning band of sections, and a fan of items beside it.",
+          interaction:
+            "Drag the knob or the band to turn it, or click an icon to bring it round. The section inside the hatched window fans its items out on the right. Drag or scroll the fan to move through them, and click one to select it. Press the knob to select the item in the middle. On a keyboard, arrow keys move through sections and items, and Enter selects.",
+          props: [
+            {
+              name: "sections",
+              type: "DialSection[]",
+              required: true,
+              description:
+                "The sections on the band, each with an id, label, icon and items. Three to eight read best.",
+            },
+            {
+              name: "section",
+              type: "string",
+              description: "Controls the open section by id.",
+            },
+            {
+              name: "defaultSection",
+              type: "string",
+              description:
+                "Section open at first when uncontrolled. Defaults to the first one.",
+            },
+            {
+              name: "accent",
+              type: "string",
+              default: '"#ff6a3d"',
+              options: ["#ff6a3d", "#3b82f6", "#22c55e", "#a855f7", "#f5b301"],
+              control: "swatch",
+              optionColors: {
+                "#ff6a3d": "#ff6a3d",
+                "#3b82f6": "#3b82f6",
+                "#22c55e": "#22c55e",
+                "#a855f7": "#a855f7",
+                "#f5b301": "#f5b301",
+              },
+              description:
+                "Any CSS color for the glow on the knob and the light that runs along the line.",
+            },
+            {
+              name: "onSectionChange",
+              type: "(section: DialSection) => void",
+              description:
+                "Called when another section reaches the window, including mid drag.",
+            },
+            {
+              name: "onSelect",
+              type: "(item: DialItem, section: DialSection) => void",
+              description:
+                "Called when an item is clicked, or chosen with the knob or Enter.",
+            },
+            {
+              name: "className",
+              type: "string",
+              description:
+                "Extra classes for the root, which is 640px wide by default. Below that the dial tucks into the left edge.",
+            },
+          ],
         },
       ];
 

@@ -3628,7 +3628,7 @@ export const gallerySections: ComponentSection[] = [
   {
     id: "new",
     label: "New releases",
-    items: components
+    items: [...components, ...proComponents]
       .filter((c) => c.isNew)
       .reverse()
       .sort(
