@@ -67,7 +67,7 @@ const pill =
   "rounded-full border border-black/[0.06] bg-white shadow-sm dark:border-transparent dark:border-apple dark:bg-neutral-900";
 
 const action =
-  "h-9 rounded-full text-neutral-600 transition-colors duration-150 ease-out hover:bg-black/[0.05] hover:text-neutral-900 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white";
+  "relative h-9 rounded-full text-neutral-600 after:absolute after:-inset-x-px after:-inset-y-1.5 transition-colors duration-150 ease-out hover:bg-black/[0.05] hover:text-neutral-900 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white";
 
 const isCurrent = (pathname: string, href: string) =>
   pathname === href || (href === "/docs" && pathname.startsWith("/docs/"));
@@ -139,17 +139,17 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
           PRO_ENABLED && "lg:max-w-[820px]",
         )}
       >
-        <motion.div
-          {...layoutProps}
-          className="pointer-events-auto"
-        >
+        <motion.div {...layoutProps} className="pointer-events-auto">
           <Link
             href="/"
             onMouseEnter={() => setLogoHovered(true)}
             onMouseLeave={() => setLogoHovered(false)}
             onFocus={() => setLogoHovered(true)}
             onBlur={() => setLogoHovered(false)}
-            className={cn(pill, "relative flex h-12 shrink-0 items-center gap-2 px-4")}
+            className={cn(
+              pill,
+              "relative flex h-12 shrink-0 items-center gap-2 px-4",
+            )}
           >
             <SnowCap shake={logoHovered} />
             <NavLogo hovered={logoHovered} />
