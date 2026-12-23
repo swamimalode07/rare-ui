@@ -62,8 +62,6 @@ export default function TemplatePreview({
         </div>
         <a
           href={src}
-          target="_blank"
-          rel="noreferrer"
           aria-label="Open full screen"
           title="Open full screen"
           className={cn(round, "-mr-2.5 md:ml-1 md:mr-0")}

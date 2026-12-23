@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProDemo from "@/components/pro/ProDemo";
+import PreviewActions from "@/components/templates/PreviewActions";
 import WaitlistPage from "@/components/templates/waitlist/page";
 import { findTemplate, templates } from "@/lib/templates";
 
@@ -24,17 +25,22 @@ export default async function TemplatePreviewPage({
 }) {
   const item = findTemplate((await params).slug);
   if (!item) notFound();
-  if (item.pro) {
-    return (
-      <ProDemo
-        registry={item.registry}
-        fallback={
-          <p className="m-auto p-6 text-center text-sm text-muted-foreground">
-            The preview didn&apos;t load. Refresh to try again.
-          </p>
-        }
-      />
-    );
-  }
-  return PAGES[item.slug];
+
+  return (
+    <>
+      <PreviewActions href={`/templates/${item.slug}`} pro={item.pro} />
+      {item.pro ? (
+        <ProDemo
+          registry={item.registry}
+          fallback={
+            <p className="m-auto p-6 text-center text-sm text-muted-foreground">
+              The preview didn&apos;t load. Refresh to try again.
+            </p>
+          }
+        />
+      ) : (
+        PAGES[item.slug]
+      )}
+    </>
+  );
 }

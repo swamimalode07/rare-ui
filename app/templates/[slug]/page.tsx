@@ -57,7 +57,7 @@ export default async function TemplatePage({ params }: Props) {
               . The code is yours to change.
             </p>
           </div>
-          <div className="min-w-0">
+          <div id="install" className="min-w-0 scroll-mt-28">
             <InstallCommand item={item} />
             <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground">
               Adds the page at{" "}
