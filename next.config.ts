@@ -17,18 +17,18 @@ const PRIVATE_PAGE = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
 ];
 
-const hasCheckout = Boolean(
-  (process.env.NEXT_PUBLIC_PRO_MONTHLY_CHECKOUT || PRO_CHECKOUT.monthly) &&
-    (process.env.NEXT_PUBLIC_PRO_LIFETIME_CHECKOUT || PRO_CHECKOUT.lifetime),
-);
-
-if (PRO_LIVE && !hasCheckout) {
+if (PRO_LIVE && !(PRO_CHECKOUT.monthly && PRO_CHECKOUT.lifetime)) {
   throw new Error("PRO_LIVE needs both checkout links in lib/flags.ts");
 }
 
-// only the flag counts on the live site; elsewhere checkout links alone show pro for testing
+// only the flag counts on the live site; elsewhere test links in the env also show pro
 const proEnabled =
-  process.env.VERCEL_ENV === "production" ? PRO_LIVE : hasCheckout;
+  PRO_LIVE ||
+  (process.env.VERCEL_ENV !== "production" &&
+    Boolean(
+      process.env.NEXT_PUBLIC_PRO_MONTHLY_CHECKOUT &&
+        process.env.NEXT_PUBLIC_PRO_LIFETIME_CHECKOUT,
+    ));
 
 const nextConfig: NextConfig = {
   env: {
