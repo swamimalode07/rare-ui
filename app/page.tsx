@@ -5,8 +5,10 @@ import { fetchStarCount } from "@/lib/github";
 import HeroCta from "@/components/HeroCta";
 import HeroIntro from "@/components/HeroIntro";
 import BackedBy from "@/components/BackedBy";
+import LovedBy from "@/components/LovedBy";
 import ComponentsShowcase from "@/components/ComponentsShowcase";
 import TestimonialsSection from "@/components/testimonials/TestimonialsSection";
+import ProPricing from "@/components/pro/ProPricing";
 import Footer from "@/components/Footer";
 import { FriendsGroup } from "@/components/sponsors/Friends";
 import SpiderWebs from "@/components/SpiderWebs";
@@ -17,6 +19,7 @@ import {
   PlatformSponsorCard,
   TierGroup,
 } from "@/components/sponsors/SponsorCards";
+import { PRO_ENABLED } from "@/lib/pro";
 import {
   PLATFORM_CARD_HEIGHT,
   PLATFORM_SPONSORS,
@@ -75,11 +78,32 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      <LovedBy />
       <ComponentsShowcase />
       <TestimonialsSection />
+      {PRO_ENABLED && <PricingSection />}
       <BackersSection />
       <Footer />
     </>
+  );
+}
+
+function PricingSection() {
+  return (
+    <section
+      id="pricing"
+      className="mx-auto w-full max-w-3xl scroll-mt-24 px-5 sm:px-6"
+    >
+      <header className="flex flex-col items-center gap-3 text-center">
+        <h2 className="text-balance font-runde text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
+          Go further with Rare UI Pro
+        </h2>
+        <p className="max-w-md text-balance text-sm font-medium text-muted-foreground sm:text-base">
+          Both plans unlock every pro component, with the full source code.
+        </p>
+      </header>
+      <ProPricing heading="h3" />
+    </section>
   );
 }
 
