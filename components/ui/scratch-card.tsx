@@ -21,7 +21,6 @@ const SWEEP_MS = 1100;
 const COPIED_MS = 1600;
 const SAMPLE_W = 64;
 const SAMPLE_H = 16;
-const REST = { x: 0.72, y: 0.16 };
 
 const FLOWER =
   "M155.7 142.6C146.1 139.9 142.5 128.3 148.7 120.5L187.8 71.5C197.9 58.8 216.2 56.4 229.2 66.1L255.6 85.8C261.7 90.3 264.3 98.3 262.1 105.6L251.4 139.8C246.6 155.4 230.1 164.2 214.4 159.7L155.7 142.6ZM143.4 115.9C137.8 124.1 125.6 124.1 120.1 115.7L85.6 63.4C76.7 49.9 80.1 31.7 93.3 22.4L120.2 3.3C126.4 -1.1 134.8 -1.1 141 3.3L170.2 24C183.6 33.4 186.9 51.8 177.7 65.3L143.4 115.9ZM115.1 118.1C121.2 126 117.3 137.6 107.7 140.2L47.3 156.9C31.7 161.2 15.5 152.3 10.6 136.9L0.8 105.4C-1.5 98.1 1.1 90.2 7.2 85.6L35.9 64.2C49 54.5 67.5 57 77.6 69.9L115.1 118.1ZM109.7 146.5C119.1 143.3 128.8 150.7 128.1 160.7L124.1 223.3C123 239.4 109.4 251.8 93.2 251.3L60.3 250.3C52.6 250.1 46 245.1 43.7 237.8L32.8 203.6C27.9 188.1 36.3 171.4 51.8 166.2L109.7 146.5ZM133.1 159.8C132.9 149.8 143 142.9 152.3 146.6L210.5 169.8C225.6 175.8 233.1 192.6 227.7 207.8L216.5 238.8C213.9 246 207.1 250.8 199.5 250.8L163.7 250.5C147.3 250.4 134.1 237.2 133.9 220.9L133.1 159.8Z";
@@ -81,8 +80,6 @@ const mask = (image: string, size = "100% 100%"): CSSProperties => ({
   WebkitMaskSize: size,
 });
 
-const LIGHT = "var(--light-x) var(--light-y)";
-
 const LAYERS: CSSProperties[] = [
   // broad tonal falloff of bent light on satin metal
   {
@@ -95,20 +92,6 @@ const LAYERS: CSSProperties[] = [
     ...mask(PATTERN_MASK),
   },
   {
-    background: `radial-gradient(circle 230px at ${LIGHT}, rgba(255,255,255,0.5), rgba(255,255,255,0.15) 45%, transparent 78%)`,
-    mixBlendMode: "soft-light",
-  },
-  {
-    background: `radial-gradient(circle 130px at ${LIGHT}, color-mix(in oklab, var(--metal), white 38%), transparent)`,
-    mixBlendMode: "screen",
-    opacity: 0.28,
-  },
-  // the pattern is glossier than the metal, so it picks up its own tighter highlight
-  {
-    background: `radial-gradient(circle 120px at ${LIGHT}, rgba(255,255,255,0.14), transparent)`,
-    ...mask(PATTERN_MASK),
-  },
-  {
     backgroundImage: GRAIN,
     backgroundSize: "90px 90px",
     mixBlendMode: "overlay",
@@ -118,8 +101,7 @@ const LAYERS: CSSProperties[] = [
     backgroundImage: FLAKE,
     backgroundSize: "84px 84px",
     mixBlendMode: "screen",
-    opacity: 0.42,
-    ...mask(`radial-gradient(circle 190px at ${LIGHT}, #000, transparent)`),
+    opacity: 0.2,
   },
 ];
 
@@ -321,67 +303,6 @@ function createStrip(
   };
 }
 
-// written straight to css variables so react never renders per frame
-function createLight(card: HTMLElement) {
-  let frame = 0;
-  let before = 0;
-  let sweep = 0;
-  const now = { ...REST };
-  const goal = { ...now };
-
-  const write = (x: number, y: number) => {
-    card.style.setProperty("--light-x", `${x * 100}%`);
-    card.style.setProperty("--light-y", `${y * 100}%`);
-  };
-
-  const tick = (time: number) => {
-    const step = before ? Math.min((time - before) / 16.7, 3) : 1;
-    before = time;
-    const ease = 1 - Math.pow(0.87, step);
-    let moving = false;
-    for (const k of ["x", "y"] as const) {
-      now[k] += (goal[k] - now[k]) * ease;
-      if (Math.abs(goal[k] - now[k]) < 0.0015) now[k] = goal[k];
-      else moving = true;
-    }
-    let { x, y } = now;
-    if (sweep) {
-      const t = clamp((time - sweep) / SWEEP_MS, 0, 1);
-      const blend = Math.sin(t * Math.PI);
-      x += (-0.2 + t * 1.4 - x) * blend;
-      y += (0.5 - y) * blend;
-      if (t === 1) sweep = 0;
-      else moving = true;
-    }
-    write(x, y);
-    frame = moving ? requestAnimationFrame(tick) : 0;
-    if (!moving) before = 0;
-  };
-
-  const wake = () => {
-    if (!frame) frame = requestAnimationFrame(tick);
-  };
-
-  return {
-    point(x: number, y: number) {
-      if (prefersReduced()) return;
-      goal.x = clamp(x, 0, 1);
-      goal.y = clamp(y, 0, 1);
-      wake();
-    },
-    rest() {
-      Object.assign(goal, REST);
-      wake();
-    },
-    sweep() {
-      if (prefersReduced()) return;
-      sweep = performance.now();
-      wake();
-    },
-    destroy: () => cancelAnimationFrame(frame),
-  };
-}
-
 function CopyButton({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
@@ -436,8 +357,6 @@ export default function ScratchCard({
   disabled = false,
   className,
   children,
-  onPointerMove,
-  onPointerLeave,
   ...props
 }: ScratchCardProps) {
   const [inner, setInner] = useState(defaultRevealed);
@@ -445,12 +364,11 @@ export default function ScratchCard({
   const [cleared, setCleared] = useState(open);
   if (!open && cleared) setCleared(false);
 
-  const cardRef = useRef<HTMLDivElement>(null);
   const codeRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stripRef = useRef<ReturnType<typeof createStrip> | null>(null);
-  const lightRef = useRef<ReturnType<typeof createLight> | null>(null);
+  const sheenRef = useRef<HTMLDivElement>(null);
   const pressedRef = useRef(false);
   const pointerRef = useRef(false);
   const focusRef = useRef(false);
@@ -469,13 +387,6 @@ export default function ScratchCard({
   useEffect(() => {
     optionsRef.current = { brushSize, threshold, onThreshold: reveal };
   });
-
-  useEffect(() => {
-    if (!cardRef.current) return;
-    const light = createLight(cardRef.current);
-    lightRef.current = light;
-    return light.destroy;
-  }, []);
 
   useEffect(() => {
     const button = buttonRef.current;
@@ -497,8 +408,12 @@ export default function ScratchCard({
     const strip = stripRef.current;
     // the strip unmounts mid-drag, so its pointerup may never arrive
     pressedRef.current = false;
-    lightRef.current?.rest();
-    lightRef.current?.sweep();
+    if (!prefersReduced()) {
+      sheenRef.current?.animate(
+        { translate: ["-100%", "100%"] },
+        { duration: SWEEP_MS, easing: "cubic-bezier(0.45, 0, 0.25, 1)" },
+      );
+    }
     const timer = window.setTimeout(() => {
       // skip it if the user has already tabbed away
       if (focusRef.current && document.activeElement === buttonRef.current) {
@@ -513,15 +428,6 @@ export default function ScratchCard({
     };
   }, [open, cleared]);
 
-  const moveLight = (e: ReactPointerEvent) => {
-    const rect = cardRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    lightRef.current?.point(
-      (e.clientX - rect.left) / rect.width,
-      (e.clientY - rect.top) / rect.height,
-    );
-  };
-
   const onStripDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (open || disabled || !e.isPrimary || e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -529,7 +435,6 @@ export default function ScratchCard({
     pointerRef.current = true;
     focusRef.current = false;
     stripRef.current?.press({ x: e.nativeEvent.offsetX, y: e.nativeEvent.offsetY });
-    moveLight(e);
   };
 
   const onStripMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
@@ -547,8 +452,6 @@ export default function ScratchCard({
   const onStripEnd = (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (!pressedRef.current || !e.isPrimary) return;
     pressedRef.current = false;
-    if (e.pointerType === "mouse") moveLight(e);
-    else lightRef.current?.rest();
     stripRef.current?.release();
   };
 
@@ -570,26 +473,11 @@ export default function ScratchCard({
         disabled && "opacity-50",
         className,
       )}
-      onPointerMove={(e) => {
-        onPointerMove?.(e);
-        if (!disabled && (e.pointerType === "mouse" || pressedRef.current)) moveLight(e);
-      }}
-      onPointerLeave={(e) => {
-        onPointerLeave?.(e);
-        if (!pressedRef.current) lightRef.current?.rest();
-      }}
       {...props}
     >
       <div
-        ref={cardRef}
         className="relative size-full rounded-[13px] shadow-[0_1px_0_color-mix(in_oklab,var(--metal),black_38%),0_2px_0_color-mix(in_oklab,var(--metal),black_55%),0_3px_4px_rgba(0,0,0,0.22),0_18px_30px_-10px_rgba(0,0,0,0.38)]"
-        style={
-          {
-            "--metal": color,
-            "--light-x": `${REST.x * 100}%`,
-            "--light-y": `${REST.y * 100}%`,
-          } as CSSProperties
-        }
+        style={{ "--metal": color } as CSSProperties}
       >
         <div
           aria-hidden
@@ -598,6 +486,10 @@ export default function ScratchCard({
           {LAYERS.map((style, i) => (
             <div key={i} className="absolute inset-0" style={style} />
           ))}
+          <div
+            ref={sheenRef}
+            className="absolute inset-0 -translate-x-full bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.45)_50%,transparent_75%)] mix-blend-soft-light"
+          />
           <div className="absolute inset-0 rounded-[inherit]" style={EDGE} />
         </div>
 

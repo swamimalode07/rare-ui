@@ -3469,7 +3469,7 @@ export function Toolbar() {
     preview: "/componentdemos/scratchcard.mp4",
     dependencies: [{ name: "lucide-react" }],
     interaction:
-      "Move over the card and the light slides across the metal, catching the grain and the glossy pattern. Rub the grey strip and it comes off in rough streaks, like a coin edge. Once enough is cleared the rest fades, the code sharpens, and a light sweeps across the card. Click anywhere on the code to copy it. On a keyboard, focus the strip and press Enter.",
+      "Rub the grey strip and it comes off in rough streaks, like a coin edge. Once enough is cleared the rest fades, the code sharpens, and a light sweeps across the card. Click anywhere on the code to copy it. On a keyboard, focus the strip and press Enter.",
     props: [
       {
         name: "children",
