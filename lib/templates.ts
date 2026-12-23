@@ -43,6 +43,26 @@ const ITEMS: TemplateItem[] = [
     route: "app/waitlist/page.tsx",
     pro: true,
   },
+  {
+    slug: "image-studio",
+    name: "Image Studio",
+    description:
+      "An image studio with a prompt box, five ways for a picture to appear, favorites and a full screen view.",
+    registry: "image-studio",
+    image: {
+      light: "/templates/image-studio-light.webp",
+      dark: "/templates/image-studio-dark.webp",
+    },
+    uses: [
+      { name: "Image Generation", href: "/components/pro/image-generation" },
+      { name: "Tile Reveal", href: "/components/pro/tile-reveal" },
+      { name: "Halftone Reveal", href: "/components/pro/halftone-reveal" },
+      { name: "LED Wall", href: "/components/pro/led-wall" },
+      { name: "Sliding Puzzle", href: "/components/pro/sliding-puzzle" },
+    ],
+    route: "app/studio/page.tsx",
+    pro: true,
+  },
 ];
 
 export const templates = PRO_ENABLED ? ITEMS : [];
