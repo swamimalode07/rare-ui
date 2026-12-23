@@ -24,8 +24,7 @@ export default function PreviewActions({
   return (
     <nav
       aria-label="Template"
-      // the template's own header makes room, so nothing sits under these buttons
-      className="fixed right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-50 flex items-center gap-2 sm:right-6 sm:top-6 [&~div_header]:pr-50! sm:[&~div_header]:pr-60!"
+      className="fixed right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-50 flex items-center gap-2 sm:right-6 sm:top-6"
     >
       <Link
         href={href}

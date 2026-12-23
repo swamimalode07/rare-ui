@@ -34,13 +34,14 @@ const ITEMS: TemplateItem[] = [
     name: "Waitlist",
     description:
       "A one page waitlist where the email field posts itself into an envelope.",
-    registry: "waitlist-page",
+    registry: "waitlist",
     image: {
       light: "/templates/waitlist-light.webp",
       dark: "/templates/waitlist-dark.webp",
     },
     uses: [{ name: "Waitlist Envelope", href: "/components/waitlistenvelope" }],
     route: "app/waitlist/page.tsx",
+    pro: true,
   },
 ];
 

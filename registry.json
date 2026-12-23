@@ -541,25 +541,6 @@
           "type": "registry:ui"
         }
       ]
-    },
-    {
-      "name": "waitlist-page",
-      "type": "registry:block",
-      "title": "Waitlist Template",
-      "description": "A one page waitlist where the email field posts itself into an envelope.",
-      "dependencies": ["motion"],
-      "registryDependencies": ["utils"],
-      "files": [
-        {
-          "path": "components/templates/waitlist/page.tsx",
-          "type": "registry:page",
-          "target": "app/waitlist/page.tsx"
-        },
-        {
-          "path": "components/ui/waitlist-envelope.tsx",
-          "type": "registry:ui"
-        }
-      ]
     }
   ]
 }
