@@ -28,6 +28,7 @@ type FooterLink = {
 const LINKS: FooterLink[] = [
   { label: "Home", href: "/" },
   { label: "Components", href: "/components" },
+  ...(PRO_ENABLED ? [{ label: "Templates", href: "/templates" }] : []),
   { label: "MCP", href: "/mcp" },
   { label: "Sponsors", href: "/sponsors" },
   ...(PRO_ENABLED ? [{ label: "Docs", href: "/docs" }] : []),

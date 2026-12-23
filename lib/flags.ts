@@ -1,4 +1,4 @@
-// true shows rare ui pro to everyone on the live site, false hides all of it
+// true shows rare ui pro and the templates to everyone on the live site, false hides all of it
 export const PRO_LIVE = false;
 
 // live dodo links; the build stops if pro is live without both
