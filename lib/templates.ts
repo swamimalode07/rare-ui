@@ -63,6 +63,20 @@ const ITEMS: TemplateItem[] = [
     route: "app/studio/page.tsx",
     pro: true,
   },
+  {
+    slug: "booking",
+    name: "Booking",
+    description:
+      "A booking page where visitors pick a day and time, add their details and save the meeting to their calendar.",
+    registry: "booking",
+    image: {
+      light: "/templates/booking-light.webp",
+      dark: "/templates/booking-dark.webp",
+    },
+    uses: [],
+    route: "app/book/page.tsx",
+    pro: true,
+  },
 ];
 
 export const templates = PRO_ENABLED ? ITEMS : [];

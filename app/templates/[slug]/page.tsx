@@ -45,16 +45,21 @@ export default async function TemplatePage({ params }: Props) {
               {item.description}
             </h2>
             <p className="mt-3 max-w-md text-pretty text-[15px] leading-relaxed text-muted-foreground">
-              Built with{" "}
-              {item.uses.map(({ name, href }, i) => (
-                <span key={href}>
-                  {i > 0 && (i === item.uses.length - 1 ? " and " : ", ")}
-                  <Link href={href} className={link}>
-                    {name}
-                  </Link>
-                </span>
-              ))}
-              . The code is yours to change.
+              {item.uses.length > 0 && (
+                <>
+                  Built with{" "}
+                  {item.uses.map(({ name, href }, i) => (
+                    <span key={href}>
+                      {i > 0 && (i === item.uses.length - 1 ? " and " : ", ")}
+                      <Link href={href} className={link}>
+                        {name}
+                      </Link>
+                    </span>
+                  ))}
+                  .{" "}
+                </>
+              )}
+              The code is yours to change.
             </p>
           </div>
           <div id="install" className="min-w-0 scroll-mt-28">
