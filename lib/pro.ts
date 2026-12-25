@@ -455,6 +455,105 @@ const PRO_ITEMS: (Pick<
             },
           ],
         },
+        {
+          name: "Data Table",
+          registry: "data-table",
+          category: "display",
+          isNew: true,
+          description:
+            "A table of rows you can sort, search, filter, select and page through.",
+          interaction:
+            "Press a column heading to sort up, then down, then back to the original order. Type in the search box or pick a value from a filter, and the rows narrow down without the table changing height. Tick rows to select them, or shift-click to select a run of them; the heading box selects the whole page and shows a dash when only some are ticked. Once anything is selected, the toolbar turns into a bar with the count and your actions. Page through with the arrows or change how many rows show at once.",
+          props: [
+            {
+              name: "data",
+              type: "T[]",
+              required: true,
+              description: "The rows.",
+            },
+            {
+              name: "columns",
+              type: "DataTableColumn<T>[]",
+              required: true,
+              description:
+                "Each column has a key and header. Add value to read or sort by something other than row[key], cell to render it, numeric to right-align it in tabular figures, and filter to give it a dropdown. Set sortable or searchable to false to leave a column out of those.",
+            },
+            {
+              name: "getRowId",
+              type: "(row: T) => string",
+              default: "row.id",
+              description: "A unique id for each row, used for selection.",
+            },
+            {
+              name: "selected",
+              type: "string[]",
+              description: "Controls the ids of the selected rows.",
+            },
+            {
+              name: "defaultSelected",
+              type: "string[]",
+              default: "[]",
+              description: "Selected ids at first when uncontrolled.",
+            },
+            {
+              name: "onSelectedChange",
+              type: "(ids: string[]) => void",
+              description: "Called whenever the selection changes.",
+            },
+            {
+              name: "sort",
+              type: '{ key: string; direction: "asc" | "desc" } | null',
+              description: "Controls the sorted column.",
+            },
+            {
+              name: "defaultSort",
+              type: '{ key: string; direction: "asc" | "desc" } | null',
+              default: "null",
+              description: "Sort at first when uncontrolled.",
+            },
+            {
+              name: "onSortChange",
+              type: "(sort) => void",
+              description: "Called when a heading is pressed.",
+            },
+            {
+              name: "actions",
+              type: "{ label: string; onAction: (rows: T[]) => void; destructive?: boolean }[]",
+              description:
+                "Buttons in the bar that shows while rows are selected. A destructive action is drawn in red.",
+            },
+            {
+              name: "pageSize",
+              type: "number",
+              default: "10",
+              description: "Rows per page at first.",
+            },
+            {
+              name: "pageSizes",
+              type: "number[]",
+              default: "[10, 20, 50]",
+              description: "Choices in the rows per page menu.",
+            },
+            {
+              name: "searchPlaceholder",
+              type: "string",
+              default: '"Search"',
+              description: "Placeholder and label of the search box.",
+            },
+            {
+              name: "emptyText",
+              type: "string",
+              default: '"No rows yet"',
+              description: "Shown when there are no rows at all.",
+            },
+            {
+              name: "label",
+              type: "string",
+              default: '"Table"',
+              description: "Accessible name of the table.",
+            },
+          ],
+        },
       ];
 
 export const proComponents: ComponentItem[] = PRO_ITEMS.map((item) => ({
