@@ -77,6 +77,90 @@ const ITEMS: TemplateItem[] = [
     route: "app/book/page.tsx",
     pro: true,
   },
+  {
+    slug: "pricing",
+    name: "Pricing",
+    description:
+      "A pricing page with plan cards, a monthly and yearly toggle, a plan comparison table and a FAQ.",
+    registry: "pricing",
+    image: {
+      light: "/templates/pricing-light.webp",
+      dark: "/templates/pricing-dark.webp",
+    },
+    uses: [],
+    route: "app/pricing/page.tsx",
+    pro: true,
+  },
+  {
+    slug: "settings",
+    name: "Settings",
+    description:
+      "A settings page with profile, billing, team members, API keys and a danger zone, with save states.",
+    registry: "settings",
+    image: {
+      light: "/templates/settings-light.webp",
+      dark: "/templates/settings-dark.webp",
+    },
+    uses: [],
+    route: "app/settings/page.tsx",
+    pro: true,
+  },
+  {
+    slug: "dashboard",
+    name: "Dashboard",
+    description:
+      "A dashboard shell with a sidebar, top bar, stat cards, a revenue chart and a live activity feed.",
+    registry: "dashboard",
+    image: {
+      light: "/templates/dashboard-light.webp",
+      dark: "/templates/dashboard-dark.webp",
+    },
+    uses: [],
+    route: "app/dashboard/page.tsx",
+    pro: true,
+  },
+  {
+    slug: "changelog",
+    name: "Changelog",
+    description:
+      "A changelog with dated entries, tags, media, tag filters and a new since your last visit marker.",
+    registry: "changelog",
+    image: {
+      light: "/templates/changelog-light.webp",
+      dark: "/templates/changelog-dark.webp",
+    },
+    uses: [],
+    route: "app/changelog/page.tsx",
+    pro: true,
+  },
+  {
+    slug: "onboarding",
+    name: "Onboarding",
+    description:
+      "A multi-step onboarding flow with progress, skippable steps, team invites and a finish screen.",
+    registry: "onboarding",
+    image: {
+      light: "/templates/onboarding-light.webp",
+      dark: "/templates/onboarding-dark.webp",
+    },
+    uses: [],
+    route: "app/onboarding/page.tsx",
+    pro: true,
+  },
+  {
+    slug: "launch",
+    name: "Launch",
+    description:
+      "A launch page with a hero, waitlist signup with your place in line, a countdown and social proof.",
+    registry: "launch",
+    image: {
+      light: "/templates/launch-light.webp",
+      dark: "/templates/launch-dark.webp",
+    },
+    uses: [],
+    route: "app/launch/page.tsx",
+    pro: true,
+  },
 ];
 
 export const templates = PRO_ENABLED ? ITEMS : [];
