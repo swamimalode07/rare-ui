@@ -307,6 +307,102 @@ const PRO_ITEMS: (Pick<
             },
           ],
         },
+        {
+          name: "Command Palette",
+          registry: "command-palette",
+          category: "navigation",
+          isNew: true,
+          description:
+            "A search box that opens with ⌘K to find pages, actions and settings.",
+          interaction:
+            "Press ⌘K, or Ctrl K, or click the search box. Type to filter, and the results stay grouped under their headings. Move with the arrow keys or the pointer and the highlight slides along. Press Enter to run one, or Escape to clear the search and then close. What you ran last shows under Recent.",
+          props: [
+            {
+              name: "groups",
+              type: "{ heading: string; items: CommandItem[] }[]",
+              required: true,
+              description:
+                "The results, in order. Each item has an id and a label, plus an optional hint, icon, shortcut, keywords and onSelect.",
+            },
+            {
+              name: "open",
+              type: "boolean",
+              description: "Controls whether the palette is open.",
+            },
+            {
+              name: "defaultOpen",
+              type: "boolean",
+              default: "false",
+              description: "Opens the palette at first when uncontrolled.",
+            },
+            {
+              name: "onOpenChange",
+              type: "(open: boolean) => void",
+              description: "Called when the palette opens or closes.",
+            },
+            {
+              name: "onSelect",
+              type: "(item: CommandItem) => void",
+              description:
+                "Called when an item runs, after its own onSelect. The palette then closes.",
+            },
+            {
+              name: "recent",
+              type: "string[]",
+              description:
+                "Controls the ids shown under Recent, newest first. Pass it with onRecentChange to keep them between visits.",
+            },
+            {
+              name: "defaultRecent",
+              type: "string[]",
+              default: "[]",
+              description: "Recent ids at first when uncontrolled.",
+            },
+            {
+              name: "onRecentChange",
+              type: "(ids: string[]) => void",
+              description: "Called with the new list after an item runs.",
+            },
+            {
+              name: "maxRecent",
+              type: "number",
+              default: "3",
+              description: "How many recent items to keep. 0 hides the group.",
+            },
+            {
+              name: "hotkey",
+              type: "string | false",
+              default: '"k"',
+              description:
+                "The letter that opens it with ⌘ or Ctrl. Pass false to turn the shortcut off.",
+            },
+            {
+              name: "hideTrigger",
+              type: "boolean",
+              default: "false",
+              description:
+                "Hides the built-in search box, for when you open it from your own button.",
+            },
+            {
+              name: "triggerLabel",
+              type: "string",
+              default: '"Search"',
+              description: "Text in the search box and the dialog's label.",
+            },
+            {
+              name: "placeholder",
+              type: "string",
+              default: '"Search for pages, actions and settings"',
+              description: "Placeholder in the search field.",
+            },
+            {
+              name: "emptyText",
+              type: "string",
+              default: '"No results"',
+              description: "Heading shown when nothing matches.",
+            },
+          ],
+        },
       ];
 
 export const proComponents: ComponentItem[] = PRO_ITEMS.map((item) => ({
