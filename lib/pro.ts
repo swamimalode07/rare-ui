@@ -28,7 +28,7 @@ export const PRO_PLANS: ProPlan[] = [
   {
     id: "lifetime",
     name: "Lifetime",
-    price: 249,
+    price: 259,
     period: "once",
     checkoutUrl:
       process.env.NEXT_PUBLIC_PRO_LIFETIME_CHECKOUT || PRO_CHECKOUT.lifetime,

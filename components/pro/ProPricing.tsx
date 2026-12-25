@@ -5,13 +5,12 @@ import SponsorCta from "@/components/sponsors/SponsorCta";
 import { MERCHANT_NAME } from "@/lib/legal";
 import { PRO_PLANS, type ProPlan } from "@/lib/pro";
 import { cn } from "@/lib/utils";
+import { LaunchBuy, LaunchPrice } from "./LaunchOffer";
 import Petals from "./Petals";
 
 const SQUIRCLE = { cornerShape: "squircle" } as CSSProperties;
 
 const [monthly, lifetime] = PRO_PLANS;
-
-const BREAK_EVEN = Math.ceil(lifetime.price / monthly.price);
 
 function PlanCard({
   plan,
@@ -20,7 +19,7 @@ function PlanCard({
   heading: Heading,
 }: {
   plan: ProPlan;
-  note: string;
+  note?: string;
   featured?: boolean;
   heading: "h2" | "h3";
 }) {
@@ -40,10 +39,20 @@ function PlanCard({
         <Heading className="font-runde font-semibold tracking-tight">
           {plan.name}
         </Heading>
-        <p className="font-runde text-5xl font-semibold leading-none tracking-[-0.04em] sm:text-6xl">
-          ${plan.price}
-        </p>
-        <p className="text-sm text-muted-foreground">{note}</p>
+        {plan.id === "lifetime" ? (
+          <LaunchPrice
+            fullPrice={plan.price}
+            monthlyPrice={monthly.price}
+            monthlyName={monthly.name}
+          />
+        ) : (
+          <>
+            <p className="font-runde text-5xl font-semibold leading-none tracking-[-0.04em] sm:text-6xl">
+              ${plan.price}
+            </p>
+            <p className="text-sm text-muted-foreground">{note}</p>
+          </>
+        )}
       </div>
 
       <ul className="flex flex-1 flex-col gap-3 text-sm text-foreground/80">
@@ -58,7 +67,10 @@ function PlanCard({
         ))}
       </ul>
 
-      {plan.checkoutUrl && (
+      {plan.id === "lifetime" && plan.checkoutUrl ? (
+        <LaunchBuy fallbackUrl={plan.checkoutUrl}>Get {plan.name}</LaunchBuy>
+      ) : (
+        plan.checkoutUrl && (
         <SponsorCta
           href={plan.checkoutUrl}
           variant={featured ? "solid" : "subtle"}
@@ -66,6 +78,7 @@ function PlanCard({
         >
           Get {plan.name}
         </SponsorCta>
+        )
       )}
     </div>
   );
@@ -81,7 +94,6 @@ export default function ProPricing({
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <PlanCard
           plan={lifetime}
-          note={`Paid once. Less than ${BREAK_EVEN} months of ${monthly.name}.`}
           featured
           heading={heading}
         />
