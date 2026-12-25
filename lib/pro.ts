@@ -28,7 +28,7 @@ export const PRO_PLANS: ProPlan[] = [
   {
     id: "lifetime",
     name: "Lifetime",
-    price: 249,
+    price: 259,
     period: "once",
     checkoutUrl:
       process.env.NEXT_PUBLIC_PRO_LIFETIME_CHECKOUT || PRO_CHECKOUT.lifetime,
@@ -304,6 +304,333 @@ const PRO_ITEMS: (Pick<
               type: "string",
               description:
                 "Extra classes for the root, which is 380px wide by default and shrinks to fit.",
+            },
+          ],
+        },
+        {
+          name: "Command Palette",
+          registry: "command-palette",
+          category: "navigation",
+          isNew: true,
+          description:
+            "A search box that opens with ⌘K to find pages, actions and settings.",
+          interaction:
+            "Press ⌘K, or Ctrl K, or click the search box. Type to filter, and the results stay grouped under their headings. Move with the arrow keys or the pointer and the highlight slides along. Press Enter to run one, or Escape to clear the search and then close. What you ran last shows under Recent.",
+          props: [
+            {
+              name: "groups",
+              type: "{ heading: string; items: CommandItem[] }[]",
+              required: true,
+              description:
+                "The results, in order. Each item has an id and a label, plus an optional hint, icon, shortcut, keywords and onSelect.",
+            },
+            {
+              name: "open",
+              type: "boolean",
+              description: "Controls whether the palette is open.",
+            },
+            {
+              name: "defaultOpen",
+              type: "boolean",
+              default: "false",
+              description: "Opens the palette at first when uncontrolled.",
+            },
+            {
+              name: "onOpenChange",
+              type: "(open: boolean) => void",
+              description: "Called when the palette opens or closes.",
+            },
+            {
+              name: "onSelect",
+              type: "(item: CommandItem) => void",
+              description:
+                "Called when an item runs, after its own onSelect. The palette then closes.",
+            },
+            {
+              name: "recent",
+              type: "string[]",
+              description:
+                "Controls the ids shown under Recent, newest first. Pass it with onRecentChange to keep them between visits.",
+            },
+            {
+              name: "defaultRecent",
+              type: "string[]",
+              default: "[]",
+              description: "Recent ids at first when uncontrolled.",
+            },
+            {
+              name: "onRecentChange",
+              type: "(ids: string[]) => void",
+              description: "Called with the new list after an item runs.",
+            },
+            {
+              name: "maxRecent",
+              type: "number",
+              default: "3",
+              description: "How many recent items to keep. 0 hides the group.",
+            },
+            {
+              name: "hotkey",
+              type: "string | false",
+              default: '"k"',
+              description:
+                "The letter that opens it with ⌘ or Ctrl. Pass false to turn the shortcut off.",
+            },
+            {
+              name: "hideTrigger",
+              type: "boolean",
+              default: "false",
+              description:
+                "Hides the built-in search box, for when you open it from your own button.",
+            },
+            {
+              name: "triggerLabel",
+              type: "string",
+              default: '"Search"',
+              description: "Text in the search box and the dialog's label.",
+            },
+            {
+              name: "placeholder",
+              type: "string",
+              default: '"Search for pages, actions and settings"',
+              description: "Placeholder in the search field.",
+            },
+            {
+              name: "emptyText",
+              type: "string",
+              default: '"No results"',
+              description: "Heading shown when nothing matches.",
+            },
+          ],
+        },
+        {
+          name: "Kanban Board",
+          registry: "kanban-board",
+          category: "display",
+          isNew: true,
+          description:
+            "Columns of cards you drag to reorder or move between stages.",
+          interaction:
+            "Drag a card up or down to reorder it, or across to another column, and the other cards slide aside to make room while the column under it shades in. Let go and it settles into place, and the column counts update. On touch screens, press and hold a card to pick it up, and drag near the edge to scroll. On a keyboard, focus a card, press Space to pick it up, move it with the arrow keys, then press Space to drop or Escape to cancel. Add card opens a dialog where you set the title, description, status, priority, assignee, tag and due date, then press Cmd+Enter or Ctrl+Enter to create it.",
+          props: [
+            {
+              name: "value",
+              type: "KanbanColumn[]",
+              description:
+                "Controls the columns, each with an id, title and cards. A card has an id and title, plus an optional description, tag, assignee, due date and priority (urgent, high, medium or low).",
+            },
+            {
+              name: "defaultValue",
+              type: "KanbanColumn[]",
+              description: "Columns shown at first when uncontrolled.",
+            },
+            {
+              name: "onValueChange",
+              type: "(columns: KanbanColumn[]) => void",
+              description:
+                "Called with the new columns after a move or a new card.",
+            },
+            {
+              name: "onMove",
+              type: "(cardId: string, to: KanbanPosition, from: KanbanPosition) => void",
+              description:
+                "Called once a card is dropped somewhere new, with the column id and index it left and landed on.",
+            },
+            {
+              name: "onAdd",
+              type: "(columnId: string, card: KanbanCard) => void",
+              description: "Called when a card is created from the dialog.",
+            },
+            {
+              name: "assignees",
+              type: "string[]",
+              description:
+                "People offered in the dialog's assignee menu, merged with those already on cards. New names can be typed in.",
+            },
+            {
+              name: "tags",
+              type: "string[]",
+              description:
+                "Tags offered in the dialog's tag menu, merged with those already on cards. New tags can be typed in.",
+            },
+            {
+              name: "emptyText",
+              type: "string",
+              default: '"No cards yet"',
+              description: "Shown in a column with no cards.",
+            },
+            {
+              name: "className",
+              type: "string",
+              description:
+                "Extra classes for the root. Columns are 272px wide and the board scrolls sideways when they don't fit.",
+            },
+          ],
+        },
+        {
+          name: "Data Table",
+          registry: "data-table",
+          category: "display",
+          isNew: true,
+          description:
+            "A table of rows you can sort, search, filter, select and page through.",
+          interaction:
+            "Press a column heading to sort up, then down, then back to the original order. Type in the search box or pick a value from a filter, and the rows narrow down without the table changing height. Tick rows to select them, or shift-click to select a run of them; the heading box selects the whole page and shows a dash when only some are ticked. Once anything is selected, the toolbar turns into a bar with the count and your actions. Page through with the arrows or change how many rows show at once.",
+          props: [
+            {
+              name: "data",
+              type: "T[]",
+              required: true,
+              description: "The rows.",
+            },
+            {
+              name: "columns",
+              type: "DataTableColumn<T>[]",
+              required: true,
+              description:
+                "Each column has a key and header. Add value to read or sort by something other than row[key], cell to render it, numeric to right-align it in tabular figures, and filter to give it a dropdown. Set sortable or searchable to false to leave a column out of those.",
+            },
+            {
+              name: "getRowId",
+              type: "(row: T) => string",
+              default: "row.id",
+              description: "A unique id for each row, used for selection.",
+            },
+            {
+              name: "selected",
+              type: "string[]",
+              description: "Controls the ids of the selected rows.",
+            },
+            {
+              name: "defaultSelected",
+              type: "string[]",
+              default: "[]",
+              description: "Selected ids at first when uncontrolled.",
+            },
+            {
+              name: "onSelectedChange",
+              type: "(ids: string[]) => void",
+              description: "Called whenever the selection changes.",
+            },
+            {
+              name: "sort",
+              type: '{ key: string; direction: "asc" | "desc" } | null',
+              description: "Controls the sorted column.",
+            },
+            {
+              name: "defaultSort",
+              type: '{ key: string; direction: "asc" | "desc" } | null',
+              default: "null",
+              description: "Sort at first when uncontrolled.",
+            },
+            {
+              name: "onSortChange",
+              type: "(sort) => void",
+              description: "Called when a heading is pressed.",
+            },
+            {
+              name: "actions",
+              type: "{ label: string; onAction: (rows: T[]) => void; destructive?: boolean }[]",
+              description:
+                "Buttons in the bar that shows while rows are selected. A destructive action is drawn in red.",
+            },
+            {
+              name: "pageSize",
+              type: "number",
+              default: "10",
+              description: "Rows per page at first.",
+            },
+            {
+              name: "pageSizes",
+              type: "number[]",
+              default: "[10, 20, 50]",
+              description: "Choices in the rows per page menu.",
+            },
+            {
+              name: "searchPlaceholder",
+              type: "string",
+              default: '"Search"',
+              description: "Placeholder and label of the search box.",
+            },
+            {
+              name: "emptyText",
+              type: "string",
+              default: '"No rows yet"',
+              description: "Shown when there are no rows at all.",
+            },
+            {
+              name: "label",
+              type: "string",
+              default: '"Table"',
+              description: "Accessible name of the table.",
+            },
+          ],
+        },
+        {
+          name: "File Upload",
+          registry: "file-upload",
+          category: "inputs",
+          isNew: true,
+          description:
+            "A drop zone for files with a list that shows each upload's progress.",
+          interaction:
+            "Drag files over the zone and it lights up; let go to add them. You can also click it, or focus it and press Enter, to browse. Each file gets a row with a thumbnail or its type, a progress bar and its percentage. A file that fails shows why, with a Retry button. Files of the wrong type, too large or past the limit are turned away with a note that says which and why. Remove any file, even mid-upload. When every file is done, the count turns into a check.",
+          props: [
+            {
+              name: "upload",
+              type: "(file: File, onProgress: (progress: number) => void, signal: AbortSignal) => Promise<void>",
+              description:
+                "Sends one file. Report progress from 0 to 1, resolve when done, and reject with an Error to show its message. The signal aborts when the file is removed. Leave it out to fake the upload while you build.",
+            },
+            {
+              name: "accept",
+              type: "string[]",
+              description:
+                'File types to allow, like "image/*", "application/pdf" or ".csv". Allows anything when empty.',
+            },
+            {
+              name: "maxSize",
+              type: "number",
+              description: "Largest file allowed, in bytes.",
+            },
+            {
+              name: "maxFiles",
+              type: "number",
+              description: "How many files the list can hold.",
+            },
+            {
+              name: "multiple",
+              type: "boolean",
+              default: "true",
+              description: "Takes several files at once. Set false for one.",
+            },
+            {
+              name: "onUpload",
+              type: "(file: File) => void",
+              description: "Called when a file finishes uploading.",
+            },
+            {
+              name: "onRemove",
+              type: "(file: File) => void",
+              description: "Called when a file is removed from the list.",
+            },
+            {
+              name: "onChange",
+              type: "(items: UploadItem[]) => void",
+              description:
+                "Called with every file, its status and progress whenever the list changes.",
+            },
+            {
+              name: "hint",
+              type: "string",
+              description:
+                "Replaces the line under the title, which lists the limits by default.",
+            },
+            {
+              name: "disabled",
+              type: "boolean",
+              default: "false",
+              description: "Turns the drop zone off.",
             },
           ],
         },

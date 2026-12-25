@@ -17,6 +17,7 @@ const LINKS = [
   { label: "Components", href: "/components" },
   ...(PRO_ENABLED
     ? [
+        { label: "Templates", href: "/templates" },
         { label: "Pricing", href: "/pricing" },
         { label: "Docs", href: "/docs" },
       ]
@@ -69,8 +70,12 @@ const pill =
 const action =
   "relative h-9 rounded-full text-neutral-600 after:absolute after:-inset-x-px after:-inset-y-1.5 transition-colors duration-150 ease-out hover:bg-black/[0.05] hover:text-neutral-900 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white";
 
+// all five links do not fit beside the pro buttons on tablets
+const isTight = (href: string) => PRO_ENABLED && href === "/sponsors";
+
 const isCurrent = (pathname: string, href: string) =>
-  pathname === href || (href === "/docs" && pathname.startsWith("/docs/"));
+  pathname === href ||
+  (["/docs", "/templates"].includes(href) && pathname.startsWith(`${href}/`));
 
 export default function GooeyNavbar({ stars }: { stars?: number | null }) {
   const pathname = usePathname();
@@ -136,7 +141,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
           scrolled
             ? "w-full max-w-3xl justify-between md:w-auto md:gap-2"
             : "w-full max-w-3xl justify-between",
-          PRO_ENABLED && "lg:max-w-[860px]",
+          PRO_ENABLED && "lg:max-w-[950px]",
         )}
       >
         <motion.div {...layoutProps} className="pointer-events-auto">
@@ -172,12 +177,18 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
           {LINKS.map((link, i) => (
             <Fragment key={link.href}>
               {i > 0 && (
-                <span className="h-4 w-px bg-black/10 dark:bg-white/15" />
+                <span
+                  className={cn(
+                    "h-4 w-px bg-black/10 dark:bg-white/15",
+                    isTight(link.href) && "md:max-lg:hidden",
+                  )}
+                />
               )}
               <Link
                 href={link.href}
                 className={cn(
                   "flex h-full items-center px-3 text-sm md:max-lg:px-2.5",
+                  isTight(link.href) && "md:max-lg:hidden",
                   isCurrent(pathname, link.href)
                     ? "text-neutral-900 dark:text-white"
                     : "text-neutral-500 transition-colors duration-150 ease-out hover:text-neutral-900 dark:text-white/60 dark:hover:text-white",

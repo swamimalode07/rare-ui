@@ -24,23 +24,26 @@ const SHARED = {
   "@site/use-media-query": { useIsMobile },
 };
 
-let styles: Promise<void> | null = null;
+const styles = new Map<string, Promise<void>>();
 const demos = new Map<string, Promise<Demo>>();
 
-function loadStyles() {
-  styles ??= new Promise<void>((resolve, reject) => {
+function loadStyles(version: string) {
+  const loaded = styles.get(version);
+  if (loaded) return loaded;
+  const loading = new Promise<void>((resolve, reject) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = `${PRO_API}/demo/styles.css`;
+    link.href = `${PRO_API}/demo/styles.css?v=${version}`;
     link.onload = () => resolve();
     link.onerror = () => {
       link.remove();
-      styles = null;
+      styles.delete(version);
       reject(new Error("styles failed"));
     };
     document.head.append(link);
   });
-  return styles;
+  styles.set(version, loading);
+  return loading;
 }
 
 function loadDemo(name: string) {
@@ -48,10 +51,12 @@ function loadDemo(name: string) {
   let demo = demos.get(name);
   if (!demo) {
     const url = `${PRO_API}/demo/${encodeURIComponent(name)}.js`;
-    demo = Promise.all([
-      loadStyles(),
-      import(/* webpackIgnore: true */ /* turbopackIgnore: true */ url),
-    ]).then(([, mod]: [void, { default: Demo }]) => mod.default);
+    demo = import(
+      /* webpackIgnore: true */ /* turbopackIgnore: true */ url
+    ).then(async (mod: { default: Demo; styles: string }) => {
+      await loadStyles(mod.styles);
+      return mod.default;
+    });
     demo.catch(() => demos.delete(name));
     demos.set(name, demo);
   }
