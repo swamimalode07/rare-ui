@@ -20,12 +20,12 @@ export const COMPANIES: Company[] = [
   {
     name: "Mastra",
     logo: "/logos/companies/mastra.svg",
-    height: 20,
+    height: 22,
   },
   {
     name: "TikTok",
     logo: "/logos/companies/tiktok.svg",
-    height: 26,
+    height: 24,
   },
   {
     name: "Mem0",
@@ -35,7 +35,7 @@ export const COMPANIES: Company[] = [
   {
     name: "Databuddy",
     logo: "/logos/companies/databuddy.svg",
-    height: 24,
+    height: 34,
   },
   {
     name: "Aave",
@@ -70,7 +70,7 @@ export const COMPANIES: Company[] = [
   {
     name: "Lunagraph",
     logo: "/logos/companies/lunagraph.svg",
-    height: 28,
+    height: 36,
   },
 ];
 
