@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { SUPPORT_EMAIL } from "@/lib/legal";
 import { PRO_ENABLED } from "@/lib/pro";
@@ -28,6 +29,7 @@ type FooterLink = {
 const LINKS: FooterLink[] = [
   { label: "Home", href: "/" },
   { label: "Components", href: "/components" },
+  ...(PRO_ENABLED ? [{ label: "Templates", href: "/templates" }] : []),
   { label: "MCP", href: "/mcp" },
   { label: "Sponsors", href: "/sponsors" },
   ...(PRO_ENABLED ? [{ label: "Docs", href: "/docs" }] : []),
@@ -163,19 +165,40 @@ export default function Footer() {
               &middot;
             </span>
             <span>Friends:</span>
-            {FRIENDS.map((friend, index) => (
-              <Fragment key={friend.href}>
-                {index > 0 && <span aria-hidden="true">,</span>}
+            {FRIENDS.map((friend) =>
+              friend.hidden ? (
                 <a
+                  key={friend.href}
                   href={friend.href}
                   target="_blank"
                   rel="noopener"
-                  className={HOVER}
+                  className="sr-only"
                 >
-                  <friend.logo className="h-3 w-auto" />
+                  {friend.name}
                 </a>
-              </Fragment>
-            ))}
+              ) : (
+                <a
+                  key={friend.href}
+                  href={friend.href}
+                  target="_blank"
+                  rel="noopener"
+                  data-track="friend_click"
+                  data-friend={friend.name}
+                  className={`inline-flex items-center gap-1.5 font-runde font-semibold ${HOVER}`}
+                >
+                  {friend.icon && (
+                    <Image
+                      src={friend.icon}
+                      alt=""
+                      width={14}
+                      height={14}
+                      className="size-3.5 brightness-0 invert"
+                    />
+                  )}
+                  {friend.name}
+                </a>
+              ),
+            )}
           </span>
           <span className="flex flex-wrap items-center gap-2.5">
             {UTILITY_LINKS.map((link, index) => (
