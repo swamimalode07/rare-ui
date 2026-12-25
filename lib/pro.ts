@@ -554,6 +554,74 @@ const PRO_ITEMS: (Pick<
             },
           ],
         },
+        {
+          name: "File Upload",
+          registry: "file-upload",
+          category: "inputs",
+          isNew: true,
+          description:
+            "A drop zone for files with a list that shows each upload's progress.",
+          interaction:
+            "Drag files over the zone and it lights up; let go to add them. You can also click it, or focus it and press Enter, to browse. Each file gets a row with a thumbnail or its type, a progress bar and its percentage. A file that fails shows why, with a Retry button. Files of the wrong type, too large or past the limit are turned away with a note that says which and why. Remove any file, even mid-upload. When every file is done, the count turns into a check.",
+          props: [
+            {
+              name: "upload",
+              type: "(file: File, onProgress: (progress: number) => void, signal: AbortSignal) => Promise<void>",
+              description:
+                "Sends one file. Report progress from 0 to 1, resolve when done, and reject with an Error to show its message. The signal aborts when the file is removed. Leave it out to fake the upload while you build.",
+            },
+            {
+              name: "accept",
+              type: "string[]",
+              description:
+                'File types to allow, like "image/*", "application/pdf" or ".csv". Allows anything when empty.',
+            },
+            {
+              name: "maxSize",
+              type: "number",
+              description: "Largest file allowed, in bytes.",
+            },
+            {
+              name: "maxFiles",
+              type: "number",
+              description: "How many files the list can hold.",
+            },
+            {
+              name: "multiple",
+              type: "boolean",
+              default: "true",
+              description: "Takes several files at once. Set false for one.",
+            },
+            {
+              name: "onUpload",
+              type: "(file: File) => void",
+              description: "Called when a file finishes uploading.",
+            },
+            {
+              name: "onRemove",
+              type: "(file: File) => void",
+              description: "Called when a file is removed from the list.",
+            },
+            {
+              name: "onChange",
+              type: "(items: UploadItem[]) => void",
+              description:
+                "Called with every file, its status and progress whenever the list changes.",
+            },
+            {
+              name: "hint",
+              type: "string",
+              description:
+                "Replaces the line under the title, which lists the limits by default.",
+            },
+            {
+              name: "disabled",
+              type: "boolean",
+              default: "false",
+              description: "Turns the drop zone off.",
+            },
+          ],
+        },
       ];
 
 export const proComponents: ComponentItem[] = PRO_ITEMS.map((item) => ({
