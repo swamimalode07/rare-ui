@@ -411,13 +411,13 @@ const PRO_ITEMS: (Pick<
           description:
             "Columns of cards you drag to reorder or move between stages.",
           interaction:
-            "Drag a card up or down to reorder it, or across to another column, and the other cards slide aside to make room. Let go and it settles into place. On touch screens, press and hold a card to pick it up, and drag near the edge to scroll. On a keyboard, focus a card, press Space to pick it up, move it with the arrow keys, then press Space to drop or Escape to cancel. Each column has an Add card button and shows its count.",
+            "Drag a card up or down to reorder it, or across to another column, and the other cards slide aside to make room while the column under it shades in. Let go and it settles into place, and the column counts update. On touch screens, press and hold a card to pick it up, and drag near the edge to scroll. On a keyboard, focus a card, press Space to pick it up, move it with the arrow keys, then press Space to drop or Escape to cancel. Add card opens a dialog where you set the title, description, status, priority, assignee, tag and due date, then press Cmd+Enter or Ctrl+Enter to create it.",
           props: [
             {
               name: "value",
               type: "KanbanColumn[]",
               description:
-                "Controls the columns, each with an id, title and cards. A card has an id and title, plus an optional description, tag and assignee.",
+                "Controls the columns, each with an id, title and cards. A card has an id and title, plus an optional description, tag, assignee, due date and priority (urgent, high, medium or low).",
             },
             {
               name: "defaultValue",
@@ -439,7 +439,19 @@ const PRO_ITEMS: (Pick<
             {
               name: "onAdd",
               type: "(columnId: string, card: KanbanCard) => void",
-              description: "Called when a card is added from a column's form.",
+              description: "Called when a card is created from the dialog.",
+            },
+            {
+              name: "assignees",
+              type: "string[]",
+              description:
+                "People offered in the dialog's assignee menu, merged with those already on cards. New names can be typed in.",
+            },
+            {
+              name: "tags",
+              type: "string[]",
+              description:
+                "Tags offered in the dialog's tag menu, merged with those already on cards. New tags can be typed in.",
             },
             {
               name: "emptyText",
