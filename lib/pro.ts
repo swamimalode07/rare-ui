@@ -403,6 +403,58 @@ const PRO_ITEMS: (Pick<
             },
           ],
         },
+        {
+          name: "Kanban Board",
+          registry: "kanban-board",
+          category: "display",
+          isNew: true,
+          description:
+            "Columns of cards you drag to reorder or move between stages.",
+          interaction:
+            "Drag a card up or down to reorder it, or across to another column, and the other cards slide aside to make room. Let go and it settles into place. On touch screens, press and hold a card to pick it up, and drag near the edge to scroll. On a keyboard, focus a card, press Space to pick it up, move it with the arrow keys, then press Space to drop or Escape to cancel. Each column has an Add card button and shows its count.",
+          props: [
+            {
+              name: "value",
+              type: "KanbanColumn[]",
+              description:
+                "Controls the columns, each with an id, title and cards. A card has an id and title, plus an optional description, tag and assignee.",
+            },
+            {
+              name: "defaultValue",
+              type: "KanbanColumn[]",
+              description: "Columns shown at first when uncontrolled.",
+            },
+            {
+              name: "onValueChange",
+              type: "(columns: KanbanColumn[]) => void",
+              description:
+                "Called with the new columns after a move or a new card.",
+            },
+            {
+              name: "onMove",
+              type: "(cardId: string, to: KanbanPosition, from: KanbanPosition) => void",
+              description:
+                "Called once a card is dropped somewhere new, with the column id and index it left and landed on.",
+            },
+            {
+              name: "onAdd",
+              type: "(columnId: string, card: KanbanCard) => void",
+              description: "Called when a card is added from a column's form.",
+            },
+            {
+              name: "emptyText",
+              type: "string",
+              default: '"No cards yet"',
+              description: "Shown in a column with no cards.",
+            },
+            {
+              name: "className",
+              type: "string",
+              description:
+                "Extra classes for the root. Columns are 272px wide and the board scrolls sideways when they don't fit.",
+            },
+          ],
+        },
       ];
 
 export const proComponents: ComponentItem[] = PRO_ITEMS.map((item) => ({
