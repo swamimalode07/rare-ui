@@ -762,6 +762,12 @@ const PRO_ITEMS: (Pick<
                 "PresenceCursors only. Your own id, so your cursor is never drawn.",
             },
             {
+              name: "you",
+              type: "PresencePerson",
+              description:
+                "PresenceCursors only. Turns your pointer into a named cursor while it is over the content.",
+            },
+            {
               name: "children",
               type: "ReactNode",
               description:
