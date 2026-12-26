@@ -109,7 +109,7 @@ const ITEMS: TemplateItem[] = [
     slug: "dashboard",
     name: "Dashboard",
     description:
-      "A dashboard shell with a sidebar, top bar, stat cards, a revenue chart and a live activity feed.",
+      "A business dashboard with grouped sidebar, range switch, revenue and traffic charts with a brush, orders, service checks and connect states.",
     registry: "dashboard",
     image: {
       light: "/templates/dashboard-light.webp",
@@ -151,7 +151,7 @@ const ITEMS: TemplateItem[] = [
     slug: "launch",
     name: "Launch",
     description:
-      "A launch page with a hero, waitlist signup with your place in line, a countdown and social proof.",
+      "A launch page with a waitlist and your place in line, a countdown, a product shot, features, a roadmap and quotes.",
     registry: "launch",
     image: {
       light: "/templates/launch-light.webp",
