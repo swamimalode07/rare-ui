@@ -642,7 +642,7 @@ const PRO_ITEMS: (Pick<
           description:
             "A before and after view of a file that highlights every added and removed line.",
           interaction:
-            "Switch between one column and side by side; on a phone it always shows one column. Changed words inside an edited line get a stronger tint. Unchanged stretches fold away behind a bar that shows how many lines it hides; press it to open them. Step through the changes with the arrows, or focus the code and press n and p, and the current change gets an orange edge. Copy grabs the new version. Hover a line number and it turns into a plus you can press, for things like review comments.",
+            "Switch between one column and side by side; on a phone it always shows one column. Changed words inside an edited line get a stronger tint. Unchanged stretches fold away behind a bar that shows how many lines it hides; press it to open them. Long lines scroll sideways instead of wrapping. Copy grabs the new version.",
           props: [
             {
               name: "before",
@@ -697,18 +697,6 @@ const PRO_ITEMS: (Pick<
               type: "number",
               description:
                 "Caps the code area's height in pixels so it scrolls. Grows to fit when left out.",
-            },
-            {
-              name: "onLineClick",
-              type: "(line: CodeDiffLine) => void",
-              description:
-                "Turns each line number into a button. Gets the line's side, number, text and kind.",
-            },
-            {
-              name: "renderLineExtra",
-              type: "(line: CodeDiffLine) => ReactNode",
-              description:
-                "Renders a full-width row under a line, like a comment thread. Return null to show nothing. Rows remount when the layout changes, so keep drafts in your own state.",
             },
           ],
         },
