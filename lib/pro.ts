@@ -642,7 +642,7 @@ const PRO_ITEMS: (Pick<
           description:
             "A before and after view of a file that highlights every added and removed line.",
           interaction:
-            "Switch between one column and side by side; on a phone it always shows one column. Changed words inside an edited line get a stronger tint. Unchanged stretches fold away behind a bar that shows how many lines it hides; press it to open them. Long lines scroll sideways instead of wrapping. Copy grabs the new version.",
+            "Switch between one column and side by side; on a phone it always shows one column. Changed words inside an edited line get a stronger tint. Unchanged stretches fold away behind a bar that shows how many lines it hides; press it to open them and again to fold them back. Long lines scroll sideways instead of wrapping. Copy grabs the new version.",
           props: [
             {
               name: "before",
