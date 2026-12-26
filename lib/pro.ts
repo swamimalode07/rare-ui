@@ -634,6 +634,556 @@ const PRO_ITEMS: (Pick<
             },
           ],
         },
+        {
+          name: "Code Diff",
+          registry: "code-diff",
+          category: "display",
+          isNew: true,
+          description:
+            "A before and after view of a file that highlights every added and removed line.",
+          interaction:
+            "Switch between one column and side by side; on a phone it always shows one column. Changed words inside an edited line get a stronger tint. Unchanged stretches fold away behind a bar that shows how many lines it hides; press it to open them. Step through the changes with the arrows, or focus the code and press n and p, and the current change gets an orange edge. Copy grabs the new version. Hover a line number and it turns into a plus you can press, for things like review comments.",
+          props: [
+            {
+              name: "before",
+              type: "string",
+              required: true,
+              description: "The old text.",
+            },
+            {
+              name: "after",
+              type: "string",
+              required: true,
+              description: "The new text. The copy button copies this.",
+            },
+            {
+              name: "filename",
+              type: "string",
+              default: '"Untitled"',
+              description:
+                "Shown in the header and used to name the code region.",
+            },
+            {
+              name: "language",
+              type: '"ts" | "js" | "css" | "plain"',
+              default: '"ts"',
+              description: 'Picks the syntax colors. "plain" turns them off.',
+            },
+            {
+              name: "view",
+              type: '"unified" | "split"',
+              description: "Controls the layout.",
+            },
+            {
+              name: "defaultView",
+              type: '"unified" | "split"',
+              default: '"split"',
+              description: "Layout at first when uncontrolled.",
+            },
+            {
+              name: "onViewChange",
+              type: "(view) => void",
+              description: "Called when the layout toggle is pressed.",
+            },
+            {
+              name: "context",
+              type: "number",
+              default: "3",
+              description:
+                "Unchanged lines kept around each change before the rest folds away.",
+            },
+            {
+              name: "maxHeight",
+              type: "number",
+              description:
+                "Caps the code area's height in pixels so it scrolls. Grows to fit when left out.",
+            },
+            {
+              name: "onLineClick",
+              type: "(line: CodeDiffLine) => void",
+              description:
+                "Turns each line number into a button. Gets the line's side, number, text and kind.",
+            },
+            {
+              name: "renderLineExtra",
+              type: "(line: CodeDiffLine) => ReactNode",
+              description:
+                "Renders a full-width row under a line, like a comment thread. Return null to show nothing. Rows remount when the layout changes, so keep drafts in your own state.",
+            },
+          ],
+        },
+        {
+          name: "Presence Avatars",
+          registry: "presence-avatars",
+          category: "display",
+          isNew: true,
+          description:
+            "A stack of who is viewing right now, plus their live cursors over your content.",
+          interaction:
+            "Each face has a ring in that person's color and a dot for active, idle or away. People who join slide in at the end, and the stack closes up when someone leaves. Hover or focus a face to see their name and what they're doing. Click a face to follow that person, and click again to stop. The +N chip opens everyone here, each with a Follow button. Teammates' cursors glide across your content with their name, which fades when they stop moving and comes back when they move. A cursor can show a chat bubble while its owner types.",
+          props: [
+            {
+              name: "people",
+              type: "{ id; name; avatar?; color?; status; location? }[]",
+              required: true,
+              description:
+                'Everyone here, in order. status is "active", "idle" or "away"; location is a short line like "Viewing Pricing". Without an avatar a gradient face is drawn from the id.',
+            },
+            {
+              name: "max",
+              type: "number",
+              default: "4",
+              description:
+                "Most faces shown in the stack. Past it, the last slot becomes a +N chip.",
+            },
+            {
+              name: "following",
+              type: "string | null",
+              description:
+                "Controls who is followed, by id. The followed face gets an orange ring; on PresenceCursors, that person's name stays showing.",
+            },
+            {
+              name: "onFollow",
+              type: "(id: string | null) => void",
+              description:
+                "Called when a face or Follow button is pressed. Gets null when following stops.",
+            },
+            {
+              name: "cursors",
+              type: "{ id; x; y; message? }[]",
+              required: true,
+              description:
+                "PresenceCursors only. x and y go from 0 to 1 across the content; cursors outside that range fade out. message shows a chat bubble, and an empty string shows typing dots.",
+            },
+            {
+              name: "self",
+              type: "string",
+              description:
+                "PresenceCursors only. Your own id, so your cursor is never drawn.",
+            },
+            {
+              name: "children",
+              type: "ReactNode",
+              description:
+                "PresenceCursors only. The content the cursors move over.",
+            },
+          ],
+        },
+        {
+          name: "Color Picker",
+          registry: "color-picker",
+          category: "inputs",
+          isNew: true,
+          description:
+            "A color field that opens a panel for picking, typing and saving colors.",
+          interaction:
+            "Press the swatch to open the panel. Drag in the square to set saturation and brightness, or focus it and use the arrow keys, holding Shift for bigger steps. The sliders set hue and opacity. Switch between HEX, RGB, HSL and OKLCH and type exact values; Enter or leaving the field applies them, and a value that doesn't parse goes back. Paste any CSS color into the hex field. Drag a channel's letter to scrub it. Pick a color from the screen where the browser allows it, copy the value, or save it to the swatches; a focused saved swatch is removed with Delete. The line at the bottom shows how the color reads as text on white and on black.",
+          props: [
+            {
+              name: "value",
+              type: "string",
+              description:
+                "Controls the color. Takes any CSS color.",
+            },
+            {
+              name: "defaultValue",
+              type: "string",
+              default: '"#FC4C01"',
+              description: "Color at first when uncontrolled.",
+            },
+            {
+              name: "onValueChange",
+              type: "(value: string) => void",
+              description:
+                "Called on every change, with the color written in the current format.",
+            },
+            {
+              name: "onValueCommit",
+              type: "(value: string) => void",
+              description:
+                "Called once a change is final: a drag ends, a key is pressed, a value is typed or a swatch is picked.",
+            },
+            {
+              name: "format",
+              type: '"hex" | "rgb" | "hsl" | "oklch"',
+              description: "Controls the format of the inputs and the value.",
+            },
+            {
+              name: "defaultFormat",
+              type: '"hex" | "rgb" | "hsl" | "oklch"',
+              default: '"hex"',
+              description: "Format at first when uncontrolled.",
+            },
+            {
+              name: "onFormatChange",
+              type: "(format) => void",
+              description: "Called when the format tabs change.",
+            },
+            {
+              name: "alpha",
+              type: "boolean",
+              default: "true",
+              description:
+                "Shows the opacity slider and input. Turn it off for solid colors only.",
+            },
+            {
+              name: "swatches",
+              type: "string[]",
+              description:
+                "Preset colors shown under the inputs. Eight Rare UI colors by default.",
+            },
+            {
+              name: "saved",
+              type: "string[]",
+              description:
+                "Controls the saved colors, newest first. Pass it with onSavedChange to keep them between visits.",
+            },
+            {
+              name: "defaultSaved",
+              type: "string[]",
+              default: "[]",
+              description: "Saved colors at first when uncontrolled.",
+            },
+            {
+              name: "onSavedChange",
+              type: "(saved: string[]) => void",
+              description: "Called when a color is saved or removed. Keeps up to 8.",
+            },
+            {
+              name: "label",
+              type: "string",
+              default: '"Color"',
+              description: "Names the button and the panel for screen readers.",
+            },
+            {
+              name: "name",
+              type: "string",
+              description: "Submits the value with a form under this name.",
+            },
+            {
+              name: "side",
+              type: '"top" | "bottom" | "left" | "right"',
+              default: '"bottom"',
+              description: "Where the panel opens. It flips when there isn't room.",
+            },
+            {
+              name: "align",
+              type: '"start" | "center" | "end"',
+              default: '"start"',
+              description: "How the panel lines up with the button.",
+            },
+            {
+              name: "open",
+              type: "boolean",
+              description: "Controls whether the panel is open. Pair it with onOpenChange.",
+            },
+            {
+              name: "disabled",
+              type: "boolean",
+              default: "false",
+              description: "Turns the button off.",
+            },
+          ],
+        },
+        {
+          name: "Comment Thread",
+          registry: "comment-thread",
+          category: "display",
+          isNew: true,
+          description:
+            "A discussion thread with replies, mentions, reactions and a resolve state.",
+          interaction:
+            "Write in the box at the bottom and press Cmd or Ctrl and Enter, or the send button. Your comment shows up at once, faded until it is saved; if saving fails you can retry or discard it. Type @ to mention someone: pick with the arrow keys and Enter or Tab. Reply to start a thread under a comment, and press Escape to cancel. Long threads fold to show the newest reply and a count of the rest. Hover a comment to react, reply, edit or delete your own; delete asks again and gives up after 3 seconds. Hover a reaction to see who left it, and press it to add or remove yours. Resolve folds the whole thread to one line you can reopen.",
+          props: [
+            {
+              name: "currentUser",
+              type: "CommentPerson",
+              required: true,
+              description:
+                "Who is writing. Their comments get edit and delete, and mentions of them are highlighted.",
+            },
+            {
+              name: "people",
+              type: "CommentPerson[]",
+              default: "[]",
+              description:
+                "Everyone who can comment or be mentioned. Each has an id, a name and an optional avatar URL; without one they get a gradient face.",
+            },
+            {
+              name: "comments",
+              type: "ThreadComment[]",
+              description:
+                "Controls the comments. Replies point to their parent with parentId; mentions are written as <@id> in the body.",
+            },
+            {
+              name: "defaultComments",
+              type: "ThreadComment[]",
+              default: "[]",
+              description: "Comments at first when uncontrolled.",
+            },
+            {
+              name: "onCommentsChange",
+              type: "(comments: ThreadComment[]) => void",
+              description:
+                "Called with the full list after every send, edit, delete or reaction.",
+            },
+            {
+              name: "onSend",
+              type: "(comment: ThreadComment) => void | Promise<void | ThreadComment>",
+              description:
+                "Saves a new comment. Return a promise to show it as sending; a rejected promise marks it failed with a retry. Resolve with the saved comment to swap in its real id.",
+            },
+            {
+              name: "onEdit",
+              type: "(id: string, body: string) => void",
+              description: "Called when you save an edit.",
+            },
+            {
+              name: "onDelete",
+              type: "(id: string) => void",
+              description:
+                "Called when you delete a comment. A comment with replies stays as a deleted placeholder.",
+            },
+            {
+              name: "onReact",
+              type: "(id: string, emoji: string, active: boolean) => void",
+              description:
+                "Called when you add or remove a reaction. active is true when it was added.",
+            },
+            {
+              name: "resolved",
+              type: "CommentResolution | null",
+              description: "Controls whether the thread is resolved, by whom and when.",
+            },
+            {
+              name: "defaultResolved",
+              type: "CommentResolution | null",
+              default: "null",
+              description: "Resolved state at first when uncontrolled.",
+            },
+            {
+              name: "onResolve",
+              type: "(resolution: CommentResolution | null) => void",
+              description: "Called on resolve, and with null on reopen.",
+            },
+            {
+              name: "typing",
+              type: "string[]",
+              default: "[]",
+              description: "Ids of people typing right now, shown under the last comment.",
+            },
+            {
+              name: "title",
+              type: "ReactNode",
+              default: '"Comments"',
+              description: "The heading beside the comment count.",
+            },
+            {
+              name: "emojis",
+              type: "string[]",
+              default: '["👍", "❤️", "🎉", "👀", "🔥", "✅"]',
+              description: "The reactions offered in the picker.",
+            },
+            {
+              name: "placeholder",
+              type: "string",
+              default: '"Add a comment"',
+              description: "Placeholder text for the comment box.",
+            },
+            {
+              name: "maxHeight",
+              type: "number",
+              description:
+                "Caps the comment list in px and scrolls it, with soft fades at the edges. Grows freely when unset.",
+            },
+          ],
+        },
+        {
+          name: "File Tree",
+          registry: "file-tree",
+          category: "navigation",
+          isNew: true,
+          description:
+            "A file explorer of folders and files you can open, search, rename and rearrange.",
+          interaction:
+            "Press a folder to open or close it; the guide line of the branch under your pointer darkens. Arrow keys move through the tree, Right opens a folder or steps into it, Left closes it or jumps to its parent, Home and End go to the ends, and typing a name jumps to it. Enter or a click selects. Press F2 or double click to rename, Enter to save and Escape to cancel. Drag a file onto a folder to move it; a closed folder opens if you hold it there, and on touch you press and hold first. From the keyboard, cut with Cmd or Ctrl+X and paste into a folder with Cmd or Ctrl+V. Search keeps the folders around each match open and marks the matching letters. Changed files show their added and removed lines.",
+          props: [
+            {
+              name: "data",
+              type: "FileTreeNode[]",
+              description:
+                "Controls the tree. A node is { id, name, children?, status?, additions?, deletions? }; one with children is a folder. Status is added, modified or deleted.",
+            },
+            {
+              name: "defaultData",
+              type: "FileTreeNode[]",
+              default: "[]",
+              description: "The tree at first when uncontrolled.",
+            },
+            {
+              name: "onDataChange",
+              type: "(data: FileTreeNode[]) => void",
+              description: "Called with the new tree after a move or rename.",
+            },
+            {
+              name: "expanded",
+              type: "string[]",
+              description: "Controls the ids of the open folders.",
+            },
+            {
+              name: "defaultExpanded",
+              type: "string[]",
+              default: "[]",
+              description: "Open folders at first when uncontrolled.",
+            },
+            {
+              name: "onExpandedChange",
+              type: "(ids: string[]) => void",
+              description: "Called when a folder opens or closes.",
+            },
+            {
+              name: "selected",
+              type: "string | null",
+              description: "Controls the id of the selected item.",
+            },
+            {
+              name: "defaultSelected",
+              type: "string | null",
+              default: "null",
+              description: "Selected item at first when uncontrolled.",
+            },
+            {
+              name: "onSelect",
+              type: "(id: string, node: FileTreeNode) => void",
+              description: "Called when a file or folder is selected.",
+            },
+            {
+              name: "onMove",
+              type: "(id: string, parentId: string | null, index: number) => void",
+              description:
+                "Called after an item moves. parentId is null for the top level; the item lands folders first, in name order.",
+            },
+            {
+              name: "onRename",
+              type: "(id: string, name: string) => void",
+              description:
+                "Called after a rename. Empty names, slashes and names already used in the folder are turned away.",
+            },
+            {
+              name: "searchable",
+              type: "boolean",
+              default: "true",
+              description: "Shows the search box. Without it the label is shown.",
+            },
+            {
+              name: "searchPlaceholder",
+              type: "string",
+              default: '"Search files"',
+              description: "Placeholder and label of the search box.",
+            },
+            {
+              name: "emptyText",
+              type: "string",
+              default: '"No files yet"',
+              description: "Shown when the tree is empty.",
+            },
+            {
+              name: "label",
+              type: "string",
+              default: '"Files"',
+              description: "Accessible name of the tree.",
+            },
+          ],
+        },
+        {
+          name: "Image Cropper",
+          registry: "image-cropper",
+          category: "inputs",
+          isNew: true,
+          description:
+            "An editor that crops a photo to a frame before upload, like an avatar or a cover.",
+          interaction:
+            "Drag the photo to move it inside the frame; it never leaves a gap. Pinch, scroll or use the slider to zoom toward where you point. Rotate a quarter turn with the buttons, or drag the ruler to straighten by up to 45 degrees. A thirds grid shows while you drag. Pick a ratio and the frame glides to it; in Free, drag a corner to resize. With the photo focused, arrows move it, plus and minus zoom, R rotates and 0 resets; in Free, Alt and the arrows resize.",
+          props: [
+            {
+              name: "src",
+              type: "string",
+              description:
+                "The photo to crop. Shows an empty state when left out.",
+            },
+            {
+              name: "aspect",
+              type: '"1:1" | "4:5" | "16:9" | "free"',
+              description: "Controls the frame ratio.",
+            },
+            {
+              name: "defaultAspect",
+              type: '"1:1" | "4:5" | "16:9" | "free"',
+              default: '"1:1"',
+              description: "Frame ratio at first when uncontrolled.",
+            },
+            {
+              name: "onAspectChange",
+              type: "(aspect) => void",
+              description: "Called when a ratio is picked.",
+            },
+            {
+              name: "aspects",
+              type: "CropAspect[]",
+              default: '["1:1", "4:5", "16:9", "free"]',
+              description: "The ratios offered. With one, the picker hides.",
+            },
+            {
+              name: "shape",
+              type: '"rect" | "round"',
+              default: '"rect"',
+              description:
+                'The frame shape. "round" also clips the result to a circle, so keep a PNG or WebP output.',
+            },
+            {
+              name: "outputSize",
+              type: "number",
+              default: "512",
+              description:
+                "Longest side of the result in CSS pixels. It is multiplied by the screen's pixel ratio, up to 3.",
+            },
+            {
+              name: "outputType",
+              type: '"image/png" | "image/jpeg" | "image/webp"',
+              default: '"image/png"',
+              description: "File type of the result.",
+            },
+            {
+              name: "maxZoom",
+              type: "number",
+              default: "4",
+              description: "How far the photo can zoom in.",
+            },
+            {
+              name: "applyLabel",
+              type: "string",
+              default: '"Apply"',
+              description: "Text on the apply button.",
+            },
+            {
+              name: "onCrop",
+              type: "({ blob, dataUrl, area, width, height }) => void",
+              description:
+                "Gets the cropped image when Apply is pressed. area is the crop in the source photo's pixels, measured on the rotated photo, plus the rotation in degrees.",
+            },
+            {
+              name: "onError",
+              type: "(error) => void",
+              description:
+                "Called when the crop can't be made, for example a photo from another site that blocks reading its pixels.",
+            },
+            {
+              name: "className",
+              type: "string",
+              description: "Merged onto the root.",
+            },
+          ],
+        },
       ];
 
 export const proComponents: ComponentItem[] = PRO_ITEMS.map((item) => ({
