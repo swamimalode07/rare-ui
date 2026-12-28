@@ -1089,6 +1089,54 @@ const PRO_ITEMS: (Pick<
             },
           ],
         },
+        {
+          name: "Reactions",
+          registry: "reactions",
+          category: "feedback",
+          isNew: true,
+          description:
+            "A row of emoji reactions people can add, toggle and see who reacted.",
+        },
+        {
+          name: "Selection Menu",
+          registry: "selection-menu",
+          category: "navigation",
+          isNew: true,
+          description:
+            "A floating action pill that appears over selected text.",
+        },
+        {
+          name: "Number Scrubber",
+          registry: "number-scrubber",
+          category: "inputs",
+          isNew: true,
+          description:
+            "A numeric field you change by dragging across it.",
+        },
+        {
+          name: "Status Badge",
+          registry: "status-badge",
+          category: "display",
+          isNew: true,
+          description:
+            "Status badges with live progress glyphs, labeled or icon only.",
+        },
+        {
+          name: "Repeat Picker",
+          registry: "repeat-picker",
+          category: "inputs",
+          isNew: true,
+          description:
+            "A frequency picker for setting how often something repeats.",
+        },
+        {
+          name: "Filter Chips",
+          registry: "filter-chips",
+          category: "inputs",
+          isNew: true,
+          description:
+            "A row of toggle chips for filtering a list, with a live results count.",
+        },
       ];
 
 export const proComponents: ComponentItem[] = PRO_ITEMS.map((item) => ({
