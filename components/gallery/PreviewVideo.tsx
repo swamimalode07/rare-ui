@@ -50,6 +50,8 @@ export default function PreviewVideo({
     <video
       ref={ref}
       src={src}
+      // every preview mp4 needs a first-frame webp beside it: in-app browsers block autoplay
+      poster={src.replace(/\.mp4$/, ".webp")}
       muted
       loop
       playsInline
