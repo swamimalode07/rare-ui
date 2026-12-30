@@ -47,13 +47,23 @@ export default function SignInForm({ failed }: { failed: boolean }) {
 
   const [captcha, setCaptcha] = useState<string | null>(null);
   const [captchaRound, setCaptchaRound] = useState(0);
+  const [captchaFailed, setCaptchaFailed] = useState(false);
 
   useRestored(() => setPending(null));
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (TURNSTILE_SITE_KEY && !captcha) {
-      setError("Checking you're not a bot. Try again in a second.");
+      if (captchaFailed) {
+        // a blocked or flaky check gets a fresh try instead of a dead end
+        setCaptchaFailed(false);
+        setCaptchaRound((round) => round + 1);
+        setError(
+          "Couldn't load the bot check. Try again, or continue with Google.",
+        );
+      } else {
+        setError("Checking you're not a bot. Try again in a second.");
+      }
       return;
     }
     setPending("email");
@@ -139,6 +149,7 @@ export default function SignInForm({ failed }: { failed: boolean }) {
             key={captchaRound}
             siteKey={TURNSTILE_SITE_KEY}
             onToken={setCaptcha}
+            onError={() => setCaptchaFailed(true)}
           />
         )}
         <button type="submit" disabled={pending !== null} className={SOLID}>

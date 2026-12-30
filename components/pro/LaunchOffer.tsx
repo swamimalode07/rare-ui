@@ -16,10 +16,15 @@ type State = { status: "loading" | "failed" } | ({ status: "ready" } & Launch);
 
 let pending: Promise<Launch> | null = null;
 
+class LaunchBusy extends Error {}
+
 function loadLaunch() {
   pending ??= fetch(`${PRO_API}/launch`)
     .then((res) => {
-      if (!res.ok) throw new Error(String(res.status));
+      if (!res.ok)
+        throw res.status === 503
+          ? new LaunchBusy()
+          : new Error(String(res.status));
       return res.json() as Promise<Launch>;
     })
     .catch((error) => {
@@ -29,18 +34,27 @@ function loadLaunch() {
   return pending;
 }
 
-const RETRY_MS = 3000;
+// longer than the worker's 5s pause after a failed dodo read, so the retry gets a fresh answer
+const RETRY_MS = 6000;
 
 function useLaunch() {
   const [state, setState] = useState<State>({ status: "loading" });
   useEffect(() => {
     let live = true;
     let retry: ReturnType<typeof setTimeout> | undefined;
-    const ready = (launch: Launch) => live && setState({ status: "ready", ...launch });
+    const ready = (launch: Launch) =>
+      live && setState({ status: "ready", ...launch });
     // a busy moment on launch day shouldn't drop everyone to the plain full-price link, so ask once more
-    loadLaunch().then(ready, () => {
+    loadLaunch().then(ready, (error: unknown) => {
+      // an unreachable worker can't take the checkout form either, so go straight to the plain link
+      if (!(error instanceof LaunchBusy))
+        return live && setState({ status: "failed" });
       retry = setTimeout(
-        () => loadLaunch().then(ready, () => live && setState({ status: "failed" })),
+        () =>
+          loadLaunch().then(
+            ready,
+            () => live && setState({ status: "failed" }),
+          ),
         RETRY_MS,
       );
     });

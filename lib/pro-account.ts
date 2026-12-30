@@ -6,6 +6,7 @@ export type ProAccount = {
   active: boolean;
   key: string | null;
   billing: boolean;
+  canRotate?: boolean;
 };
 
 export type Profile = {

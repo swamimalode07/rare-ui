@@ -286,7 +286,7 @@ export default function AccountPanel() {
             {account.key ? (
               <>
                 <LicenseKey key={account.key} value={account.key} />
-                {account.billing && <RotateKey onRotated={setAccount} />}
+                {account.canRotate && <RotateKey onRotated={setAccount} />}
               </>
             ) : (
               <p className="text-sm text-muted-foreground">

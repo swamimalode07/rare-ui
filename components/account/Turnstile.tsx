@@ -34,15 +34,15 @@ function loadTurnstile() {
     const script = document.createElement("script");
     script.src = SCRIPT;
     script.async = true;
-    script.onload = () =>
-      window.turnstile
-        ? resolve(window.turnstile)
-        : reject(new Error("turnstile"));
-    script.onerror = () => {
+    // a failed load is forgotten, so remounting the widget tries again
+    const fail = () => {
       script.remove();
       loading = null;
       reject(new Error("turnstile"));
     };
+    script.onload = () =>
+      window.turnstile ? resolve(window.turnstile) : fail();
+    script.onerror = fail;
     document.head.append(script);
   });
   return loading;
@@ -52,15 +52,19 @@ function loadTurnstile() {
 export default function Turnstile({
   siteKey,
   onToken,
+  onError,
 }: {
   siteKey: string;
   onToken: (token: string | null) => void;
+  onError: () => void;
 }) {
   const element = useRef<HTMLDivElement>(null);
   const report = useRef(onToken);
+  const fail = useRef(onError);
 
   useEffect(() => {
     report.current = onToken;
+    fail.current = onError;
   });
 
   useEffect(() => {
@@ -78,10 +82,13 @@ export default function Turnstile({
           appearance: "interaction-only",
           callback: (token) => report.current(token),
           "expired-callback": () => report.current(null),
-          "error-callback": () => report.current(null),
+          "error-callback": () => {
+            report.current(null);
+            fail.current();
+          },
         });
       },
-      () => {},
+      () => live && fail.current(),
     );
     return () => {
       live = false;
