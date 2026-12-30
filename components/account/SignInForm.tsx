@@ -8,6 +8,7 @@ import {
 } from "@/lib/pro-account";
 import { useRestored } from "@/lib/use-restored";
 import { INPUT, SOLID, SUBTLE } from "./styles";
+import Turnstile, { TURNSTILE_SITE_KEY } from "./Turnstile";
 
 const GoogleLogo = () => (
   <svg viewBox="0 0 24 24" className="size-4.5" aria-hidden="true">
@@ -30,9 +31,10 @@ const GoogleLogo = () => (
   </svg>
 );
 
+// the worker's own 429 text says which limit was hit, so it beats a generic line
 const messageFor = (error: unknown, fallback: string) =>
   error instanceof AccountError && error.status === 429
-    ? "Too many tries. Wait a minute and try again."
+    ? error.message || "Too many tries. Wait a minute and try again."
     : fallback;
 
 export default function SignInForm({ failed }: { failed: boolean }) {
@@ -43,18 +45,26 @@ export default function SignInForm({ failed }: { failed: boolean }) {
     failed ? "That sign-in didn't work or the link expired. Try again." : null,
   );
 
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [captchaRound, setCaptchaRound] = useState(0);
+
   useRestored(() => setPending(null));
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (TURNSTILE_SITE_KEY && !captcha) {
+      setError("Checking you're not a bot. Try again in a second.");
+      return;
+    }
     setPending("email");
     setError(null);
     try {
-      await sendSignInLink(email.trim());
+      await sendSignInLink(email.trim(), captcha);
       setSentTo(email.trim());
     } catch (cause) {
       setError(messageFor(cause, "Couldn't send the link. Try again."));
     }
+    if (TURNSTILE_SITE_KEY) setCaptchaRound((round) => round + 1);
     setPending(null);
   };
 
@@ -124,6 +134,13 @@ export default function SignInForm({ failed }: { failed: boolean }) {
           onChange={(event) => setEmail(event.target.value)}
           className={INPUT}
         />
+        {TURNSTILE_SITE_KEY && (
+          <Turnstile
+            key={captchaRound}
+            siteKey={TURNSTILE_SITE_KEY}
+            onToken={setCaptcha}
+          />
+        )}
         <button type="submit" disabled={pending !== null} className={SOLID}>
           {pending === "email" ? "Sending link…" : "Send sign-in link"}
         </button>

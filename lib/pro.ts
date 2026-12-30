@@ -668,7 +668,7 @@ const SOURCE_ERRORS: Record<number, string> = {
 
 export type ProSourceResult =
   | { code: string }
-  | { error: string; rejected: boolean };
+  | { error: string; rejected: boolean; signedOut?: boolean };
 
 export async function fetchProSource(name: string): Promise<ProSourceResult> {
   try {
@@ -683,10 +683,12 @@ export async function fetchProSource(name: string): Promise<ProSourceResult> {
       };
     }
     if (!res.ok) {
+      const body: { reason?: string } | null = await res.json().catch(() => null);
       return {
         error:
           SOURCE_ERRORS[res.status] ?? "Couldn't load the code. Try again.",
         rejected: res.status === 401 || res.status === 403,
+        signedOut: body?.reason === "signed_out",
       };
     }
     const item: { files: { path: string; content: string }[] } =

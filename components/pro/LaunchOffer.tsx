@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Squircle } from "@squircle-js/react";
 import { PRO_API } from "@/lib/pro";
 import { cn } from "@/lib/utils";
@@ -91,6 +91,30 @@ export function LaunchPrice({
   );
 }
 
+const RETURN_MESSAGES: Record<string, string> = {
+  busy: "Checkout is busy right now. Try again in a few seconds.",
+  retry: "Checkout didn't open. Try again.",
+};
+
+const noSubscribe = () => () => {};
+
+// the worker sends a buyer back here with ?checkout=busy or retry instead of showing a raw error
+function useCheckoutReturn() {
+  const reason = useSyncExternalStore(
+    noSubscribe,
+    () => new URLSearchParams(window.location.search).get("checkout"),
+    () => null,
+  );
+  return reason ? (RETURN_MESSAGES[reason] ?? RETURN_MESSAGES.retry) : null;
+}
+
+function clearCheckoutReturn() {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has("checkout")) return;
+  url.searchParams.delete("checkout");
+  window.history.replaceState(window.history.state, "", url);
+}
+
 const BUTTON =
   "flex h-12 w-full cursor-pointer items-center justify-center bg-[#FC4C01] px-6 font-runde text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#e64500]";
 
@@ -103,6 +127,7 @@ export function LaunchBuy({
 }) {
   const state = useLaunch();
   const [sending, setSending] = useState(false);
+  const returnMessage = useCheckoutReturn();
 
   // coming back from checkout restores the page from cache with the button still disabled
   useEffect(() => {
@@ -126,7 +151,10 @@ export function LaunchBuy({
     <form
       method="post"
       action={`${PRO_API}/checkout/lifetime`}
-      onSubmit={() => setSending(true)}
+      onSubmit={() => {
+        clearCheckoutReturn();
+        setSending(true);
+      }}
     >
       <Squircle asChild cornerRadius={16} cornerSmoothing={1}>
         <button
@@ -137,6 +165,12 @@ export function LaunchBuy({
           {sending ? "Opening checkout…" : children}
         </button>
       </Squircle>
+      <p
+        role="alert"
+        className="mt-3 text-center text-sm font-medium text-red-600 empty:hidden dark:text-red-400"
+      >
+        {!sending && returnMessage}
+      </p>
     </form>
   );
 }

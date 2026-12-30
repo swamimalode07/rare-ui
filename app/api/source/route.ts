@@ -14,7 +14,11 @@ export async function GET(request: Request) {
   try {
     const code = await readFile(path.join(process.cwd(), file), "utf8");
     return new Response(code, {
-      headers: { "content-type": "text/plain; charset=utf-8" },
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        // the source only changes on deploy, and vercel clears its cache on every deploy
+        "cache-control": "public, s-maxage=86400, stale-while-revalidate=604800",
+      },
     });
   } catch {
     return new Response("Unable to read source.", { status: 500 });

@@ -6,7 +6,7 @@ import { SOLID } from "@/components/account/styles";
 import PanelCode from "@/components/Description/PanelCode";
 import { SOURCE_LOADING } from "@/components/Description/fetchSource";
 import { fetchProSource, type ProSourceResult } from "@/lib/pro";
-import { useSignedIn } from "@/lib/use-signed-in";
+import { setSignedIn, useSignedIn } from "@/lib/use-signed-in";
 import { cn } from "@/lib/utils";
 import { ProIcon } from "./ProBadge";
 
@@ -76,7 +76,10 @@ export default function ProSource({
     if (!active || !signedIn) return;
     let cancelled = false;
     fetchProSource(registry).then((next) => {
-      if (!cancelled) setResult(next);
+      if (cancelled) return;
+      // the session ended but the hint stayed, so show the sign in button instead of "no plan"
+      if ("signedOut" in next && next.signedOut) setSignedIn(false);
+      else setResult(next);
     });
     return () => {
       cancelled = true;
