@@ -61,7 +61,7 @@ export const PRO_LICENSE = [
 const PRO_ITEMS: (Pick<
   ComponentItem,
   "name" | "category" | "description" | "interaction" | "props" | "isNew"
-> & { registry: string })[] =
+> & { registry: string; packages?: string[] })[] =
   process.env.PRO_ENABLED !== "true"
     ? []
     : [
@@ -766,6 +766,7 @@ const PRO_ITEMS: (Pick<
         {
           name: "Color Picker",
           registry: "color-picker",
+          packages: ["@base-ui/react"],
           category: "inputs",
           isNew: true,
           description:
@@ -1092,6 +1093,7 @@ const PRO_ITEMS: (Pick<
         {
           name: "Reactions",
           registry: "reactions",
+          packages: ["@base-ui/react", "motion"],
           category: "feedback",
           isNew: true,
           description:
@@ -1108,6 +1110,7 @@ const PRO_ITEMS: (Pick<
         {
           name: "Number Scrubber",
           registry: "number-scrubber",
+          packages: [],
           category: "inputs",
           isNew: true,
           description:
@@ -1132,6 +1135,7 @@ const PRO_ITEMS: (Pick<
         {
           name: "Filter Chips",
           registry: "filter-chips",
+          packages: ["@base-ui/react", "motion"],
           category: "inputs",
           isNew: true,
           description:
@@ -1139,13 +1143,15 @@ const PRO_ITEMS: (Pick<
         },
       ];
 
-export const proComponents: ComponentItem[] = PRO_ITEMS.map((item) => ({
-  ...item,
-  href: `/components/pro/${item.registry}`,
-  preview: `/componentdemos/pro-${item.registry}.mp4`,
-  dependencies: [{ name: "motion" }],
-  pro: true,
-}));
+export const proComponents: ComponentItem[] = PRO_ITEMS.map(
+  ({ packages = ["motion"], ...item }) => ({
+    ...item,
+    href: `/components/pro/${item.registry}`,
+    preview: `/componentdemos/pro-${item.registry}.mp4`,
+    dependencies: packages.map((name) => ({ name })),
+    pro: true,
+  }),
+);
 
 export const PRO_REGISTRY_CONFIG = `{
   "registries": {
