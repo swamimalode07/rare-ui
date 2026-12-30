@@ -46,11 +46,14 @@ function loadStyles(version: string) {
   return loading;
 }
 
+const demoUrl = (name: string) =>
+  `${PRO_API}/demo/${encodeURIComponent(name)}.js`;
+
 function loadDemo(name: string) {
   Object.assign(globalThis, { __rareuiPro: SHARED });
   let demo = demos.get(name);
   if (!demo) {
-    const url = `${PRO_API}/demo/${encodeURIComponent(name)}.js`;
+    const url = demoUrl(name);
     demo = import(
       /* webpackIgnore: true */ /* turbopackIgnore: true */ url
     ).then(async (mod: { default: Demo; styles: string }) => {
@@ -89,6 +92,9 @@ export default function ProDemo({
     null,
   );
   const [failed, setFailed] = React.useState<string | null>(null);
+
+  // server rendered, so the script downloads with the page instead of after hydration
+  ReactDOM.preloadModule(demoUrl(registry), { as: "script" });
 
   React.useEffect(() => {
     let cancelled = false;
