@@ -29,16 +29,24 @@ function loadLaunch() {
   return pending;
 }
 
+const RETRY_MS = 3000;
+
 function useLaunch() {
   const [state, setState] = useState<State>({ status: "loading" });
   useEffect(() => {
     let live = true;
-    loadLaunch().then(
-      (launch) => live && setState({ status: "ready", ...launch }),
-      () => live && setState({ status: "failed" }),
-    );
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const ready = (launch: Launch) => live && setState({ status: "ready", ...launch });
+    // a busy moment on launch day shouldn't drop everyone to the plain full-price link, so ask once more
+    loadLaunch().then(ready, () => {
+      retry = setTimeout(
+        () => loadLaunch().then(ready, () => live && setState({ status: "failed" })),
+        RETRY_MS,
+      );
+    });
     return () => {
       live = false;
+      clearTimeout(retry);
     };
   }, []);
   return state;
@@ -137,13 +145,31 @@ export function LaunchBuy({
   }, []);
 
   // without the launch info the worker may be down, so the plain full-price link is the safe way to pay
+  const alert = (
+    <p
+      role="alert"
+      className="mt-3 text-center text-sm font-medium text-red-600 empty:hidden dark:text-red-400"
+    >
+      {!sending && returnMessage}
+    </p>
+  );
+
   if (state.status === "failed") {
     return (
-      <Squircle asChild cornerRadius={16} cornerSmoothing={1}>
-        <a href={fallbackUrl} target="_blank" rel="noreferrer" className={BUTTON}>
-          {children}
-        </a>
-      </Squircle>
+      <div>
+        <Squircle asChild cornerRadius={16} cornerSmoothing={1}>
+          <a
+            href={fallbackUrl}
+            target="_blank"
+            rel="noreferrer"
+            onClick={clearCheckoutReturn}
+            className={BUTTON}
+          >
+            {children}
+          </a>
+        </Squircle>
+        {alert}
+      </div>
     );
   }
 
@@ -165,12 +191,7 @@ export function LaunchBuy({
           {sending ? "Opening checkout…" : children}
         </button>
       </Squircle>
-      <p
-        role="alert"
-        className="mt-3 text-center text-sm font-medium text-red-600 empty:hidden dark:text-red-400"
-      >
-        {!sending && returnMessage}
-      </p>
+      {alert}
     </form>
   );
 }
