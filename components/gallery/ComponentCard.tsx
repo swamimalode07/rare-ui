@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { ComponentItem } from "@/lib/components";
 import ProBadge from "@/components/pro/ProBadge";
 import { cn } from "@/lib/utils";
@@ -37,14 +38,23 @@ export default function ComponentCard({
   className?: string;
 }) {
   const [active, setActive] = useState(false);
+  const router = useRouter();
+
+  // prefetch on intent, not per visible card; router.prefetch isn't cancelled when the pointer leaves
+  const start = () => {
+    setActive(true);
+    router.prefetch(item.href);
+  };
 
   return (
     <Link
       href={item.href}
-      onMouseEnter={() => setActive(true)}
+      prefetch={false}
+      onMouseEnter={start}
       onMouseLeave={() => setActive(false)}
-      onFocus={() => setActive(true)}
+      onFocus={start}
       onBlur={() => setActive(false)}
+      onTouchStart={() => router.prefetch(item.href)}
       className={cn(
         "group flex flex-col rounded-[32px] border border-black/[0.04] bg-[#F5F5F7] p-2 transition-colors duration-200 ease-out dark:border-transparent dark:border-apple dark:bg-[#121212] dark:hover:bg-muted",
         large && "lg:h-full",

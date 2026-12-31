@@ -61,7 +61,7 @@ export const PRO_LICENSE = [
 const PRO_ITEMS: (Pick<
   ComponentItem,
   "name" | "category" | "description" | "interaction" | "props" | "isNew"
-> & { registry: string })[] =
+> & { registry: string; packages?: string[] })[] =
   process.env.PRO_ENABLED !== "true"
     ? []
     : [
@@ -634,15 +634,524 @@ const PRO_ITEMS: (Pick<
             },
           ],
         },
+        {
+          name: "Code Diff",
+          registry: "code-diff",
+          category: "display",
+          isNew: true,
+          description:
+            "A before and after view of a file that highlights every added and removed line.",
+          interaction:
+            "Switch between one column and side by side; on a phone it always shows one column. Changed words inside an edited line get a stronger tint. Unchanged stretches fold away behind a bar that shows how many lines it hides; press it to open them and again to fold them back. Long lines scroll sideways instead of wrapping. Copy grabs the new version.",
+          props: [
+            {
+              name: "before",
+              type: "string",
+              required: true,
+              description: "The old text.",
+            },
+            {
+              name: "after",
+              type: "string",
+              required: true,
+              description: "The new text. The copy button copies this.",
+            },
+            {
+              name: "filename",
+              type: "string",
+              default: '"Untitled"',
+              description:
+                "Shown in the header and used to name the code region.",
+            },
+            {
+              name: "language",
+              type: '"ts" | "js" | "css" | "plain"',
+              default: '"ts"',
+              description: 'Picks the syntax colors. "plain" turns them off.',
+            },
+            {
+              name: "view",
+              type: '"unified" | "split"',
+              description: "Controls the layout.",
+            },
+            {
+              name: "defaultView",
+              type: '"unified" | "split"',
+              default: '"split"',
+              description: "Layout at first when uncontrolled.",
+            },
+            {
+              name: "onViewChange",
+              type: "(view) => void",
+              description: "Called when the layout toggle is pressed.",
+            },
+            {
+              name: "context",
+              type: "number",
+              default: "3",
+              description:
+                "Unchanged lines kept around each change before the rest folds away.",
+            },
+            {
+              name: "maxHeight",
+              type: "number",
+              description:
+                "Caps the code area's height in pixels so it scrolls. Grows to fit when left out.",
+            },
+          ],
+        },
+        {
+          name: "Presence Avatars",
+          registry: "presence-avatars",
+          category: "display",
+          isNew: true,
+          description:
+            "A stack of who is viewing right now, plus their live cursors over your content.",
+          interaction:
+            "Each face has a ring in that person's color and a dot for active, idle or away. People who join slide in at the end, and the stack closes up when someone leaves. Hover or focus a face to see their name and what they're doing. Click a face to follow that person, and click again to stop. The +N chip opens everyone here, each with a Follow button. Teammates' cursors glide across your content with their name, which fades when they stop moving and comes back when they move. A cursor can show a chat bubble while its owner types.",
+          props: [
+            {
+              name: "people",
+              type: "{ id; name; avatar?; color?; status; location? }[]",
+              required: true,
+              description:
+                'Everyone here, in order. status is "active", "idle" or "away"; location is a short line like "Viewing Pricing". Without an avatar a gradient face is drawn from the id.',
+            },
+            {
+              name: "max",
+              type: "number",
+              default: "4",
+              description:
+                "Most faces shown in the stack. Past it, the last slot becomes a +N chip.",
+            },
+            {
+              name: "following",
+              type: "string | null",
+              description:
+                "Controls who is followed, by id. The followed face gets an orange ring; on PresenceCursors, that person's name stays showing.",
+            },
+            {
+              name: "onFollow",
+              type: "(id: string | null) => void",
+              description:
+                "Called when a face or Follow button is pressed. Gets null when following stops.",
+            },
+            {
+              name: "cursors",
+              type: "{ id; x; y; message? }[]",
+              required: true,
+              description:
+                "PresenceCursors only. x and y go from 0 to 1 across the content; cursors outside that range fade out. message shows a chat bubble, and an empty string shows typing dots.",
+            },
+            {
+              name: "self",
+              type: "string",
+              description:
+                "PresenceCursors only. Your own id, so your cursor is never drawn.",
+            },
+            {
+              name: "you",
+              type: "PresencePerson",
+              description:
+                "PresenceCursors only. Turns your pointer into a named cursor while it is over the content.",
+            },
+            {
+              name: "children",
+              type: "ReactNode",
+              description:
+                "PresenceCursors only. The content the cursors move over.",
+            },
+          ],
+        },
+        {
+          name: "Color Picker",
+          registry: "color-picker",
+          packages: ["@base-ui/react"],
+          category: "inputs",
+          isNew: true,
+          description:
+            "A color field that opens a panel for picking, typing and saving colors.",
+          interaction:
+            "Press the swatch to open the panel. Drag in the square to set saturation and brightness, or focus it and use the arrow keys, holding Shift for bigger steps. The sliders set hue and opacity. Switch between HEX, RGB, HSL and OKLCH and type exact values; Enter or leaving the field applies them, and a value that doesn't parse goes back. Paste any CSS color into the hex field. Drag a channel's letter to scrub it. Pick a color from the screen where the browser allows it, copy the value, or save it to the swatches; a focused saved swatch is removed with Delete. The line at the bottom shows how the color reads as text on white and on black.",
+          props: [
+            {
+              name: "value",
+              type: "string",
+              description:
+                "Controls the color. Takes any CSS color.",
+            },
+            {
+              name: "defaultValue",
+              type: "string",
+              default: '"#FC4C01"',
+              description: "Color at first when uncontrolled.",
+            },
+            {
+              name: "onValueChange",
+              type: "(value: string) => void",
+              description:
+                "Called on every change, with the color written in the current format.",
+            },
+            {
+              name: "onValueCommit",
+              type: "(value: string) => void",
+              description:
+                "Called once a change is final: a drag ends, a key is pressed, a value is typed or a swatch is picked.",
+            },
+            {
+              name: "format",
+              type: '"hex" | "rgb" | "hsl" | "oklch"',
+              description: "Controls the format of the inputs and the value.",
+            },
+            {
+              name: "defaultFormat",
+              type: '"hex" | "rgb" | "hsl" | "oklch"',
+              default: '"hex"',
+              description: "Format at first when uncontrolled.",
+            },
+            {
+              name: "onFormatChange",
+              type: "(format) => void",
+              description: "Called when the format tabs change.",
+            },
+            {
+              name: "alpha",
+              type: "boolean",
+              default: "true",
+              description:
+                "Shows the opacity slider and input. Turn it off for solid colors only.",
+            },
+            {
+              name: "swatches",
+              type: "string[]",
+              description:
+                "Preset colors shown under the inputs. Eight Rare UI colors by default.",
+            },
+            {
+              name: "saved",
+              type: "string[]",
+              description:
+                "Controls the saved colors, newest first. Pass it with onSavedChange to keep them between visits.",
+            },
+            {
+              name: "defaultSaved",
+              type: "string[]",
+              default: "[]",
+              description: "Saved colors at first when uncontrolled.",
+            },
+            {
+              name: "onSavedChange",
+              type: "(saved: string[]) => void",
+              description: "Called when a color is saved or removed. Keeps up to 8.",
+            },
+            {
+              name: "label",
+              type: "string",
+              default: '"Color"',
+              description: "Names the button and the panel for screen readers.",
+            },
+            {
+              name: "name",
+              type: "string",
+              description: "Submits the value with a form under this name.",
+            },
+            {
+              name: "side",
+              type: '"top" | "bottom" | "left" | "right"',
+              default: '"bottom"',
+              description: "Where the panel opens. It flips when there isn't room.",
+            },
+            {
+              name: "align",
+              type: '"start" | "center" | "end"',
+              default: '"start"',
+              description: "How the panel lines up with the button.",
+            },
+            {
+              name: "open",
+              type: "boolean",
+              description: "Controls whether the panel is open. Pair it with onOpenChange.",
+            },
+            {
+              name: "disabled",
+              type: "boolean",
+              default: "false",
+              description: "Turns the button off.",
+            },
+          ],
+        },
+        {
+          name: "Comment Thread",
+          registry: "comment-thread",
+          category: "display",
+          isNew: true,
+          description:
+            "A discussion thread with replies, mentions, reactions and a resolve state.",
+          interaction:
+            "Write in the box at the bottom and press Cmd or Ctrl and Enter, or the send button. Your comment shows up at once, faded until it is saved; if saving fails you can retry or discard it. Type @ to mention someone: pick with the arrow keys and Enter or Tab. Reply to start a thread under a comment, and press Escape to cancel. Long threads fold to show the newest reply and a count of the rest. Hover a comment to react, reply, edit or delete your own; delete asks again and gives up after 3 seconds. Hover a reaction to see who left it, and press it to add or remove yours. Resolve folds the whole thread to one line you can reopen.",
+          props: [
+            {
+              name: "currentUser",
+              type: "CommentPerson",
+              required: true,
+              description:
+                "Who is writing. Their comments get edit and delete, and mentions of them are highlighted.",
+            },
+            {
+              name: "people",
+              type: "CommentPerson[]",
+              default: "[]",
+              description:
+                "Everyone who can comment or be mentioned. Each has an id, a name and an optional avatar URL; without one they get a gradient face.",
+            },
+            {
+              name: "comments",
+              type: "ThreadComment[]",
+              description:
+                "Controls the comments. Replies point to their parent with parentId; mentions are written as <@id> in the body.",
+            },
+            {
+              name: "defaultComments",
+              type: "ThreadComment[]",
+              default: "[]",
+              description: "Comments at first when uncontrolled.",
+            },
+            {
+              name: "onCommentsChange",
+              type: "(comments: ThreadComment[]) => void",
+              description:
+                "Called with the full list after every send, edit, delete or reaction.",
+            },
+            {
+              name: "onSend",
+              type: "(comment: ThreadComment) => void | Promise<void | ThreadComment>",
+              description:
+                "Saves a new comment. Return a promise to show it as sending; a rejected promise marks it failed with a retry. Resolve with the saved comment to swap in its real id.",
+            },
+            {
+              name: "onEdit",
+              type: "(id: string, body: string) => void",
+              description: "Called when you save an edit.",
+            },
+            {
+              name: "onDelete",
+              type: "(id: string) => void",
+              description:
+                "Called when you delete a comment. A comment with replies stays as a deleted placeholder.",
+            },
+            {
+              name: "onReact",
+              type: "(id: string, emoji: string, active: boolean) => void",
+              description:
+                "Called when you add or remove a reaction. active is true when it was added.",
+            },
+            {
+              name: "resolved",
+              type: "CommentResolution | null",
+              description: "Controls whether the thread is resolved, by whom and when.",
+            },
+            {
+              name: "defaultResolved",
+              type: "CommentResolution | null",
+              default: "null",
+              description: "Resolved state at first when uncontrolled.",
+            },
+            {
+              name: "onResolve",
+              type: "(resolution: CommentResolution | null) => void",
+              description: "Called on resolve, and with null on reopen.",
+            },
+            {
+              name: "typing",
+              type: "string[]",
+              default: "[]",
+              description: "Ids of people typing right now, shown under the last comment.",
+            },
+            {
+              name: "title",
+              type: "ReactNode",
+              default: '"Comments"',
+              description: "The heading beside the comment count.",
+            },
+            {
+              name: "emojis",
+              type: "string[]",
+              default: '["👍", "❤️", "🎉", "👀", "🔥", "✅"]',
+              description: "The reactions offered in the picker.",
+            },
+            {
+              name: "placeholder",
+              type: "string",
+              default: '"Add a comment"',
+              description: "Placeholder text for the comment box.",
+            },
+            {
+              name: "maxHeight",
+              type: "number",
+              description:
+                "Caps the comment list in px and scrolls it, with soft fades at the edges. Grows freely when unset.",
+            },
+          ],
+        },
+        {
+          name: "File Tree",
+          registry: "file-tree",
+          category: "navigation",
+          isNew: true,
+          description:
+            "A file explorer of folders and files you can open, search, rename and rearrange.",
+          interaction:
+            "Press a folder to open or close it; the guide line of the branch under your pointer darkens. Arrow keys move through the tree, Right opens a folder or steps into it, Left closes it or jumps to its parent, Home and End go to the ends, and typing a name jumps to it. Enter or a click selects. Press F2 or double click to rename, Enter to save and Escape to cancel. Drag a file onto a folder to move it; a closed folder opens if you hold it there, and on touch you press and hold first. From the keyboard, cut with Cmd or Ctrl+X and paste into a folder with Cmd or Ctrl+V. Search keeps the folders around each match open and marks the matching letters. Changed files show their added and removed lines.",
+          props: [
+            {
+              name: "data",
+              type: "FileTreeNode[]",
+              description:
+                "Controls the tree. A node is { id, name, children?, status?, additions?, deletions? }; one with children is a folder. Status is added, modified or deleted.",
+            },
+            {
+              name: "defaultData",
+              type: "FileTreeNode[]",
+              default: "[]",
+              description: "The tree at first when uncontrolled.",
+            },
+            {
+              name: "onDataChange",
+              type: "(data: FileTreeNode[]) => void",
+              description: "Called with the new tree after a move or rename.",
+            },
+            {
+              name: "expanded",
+              type: "string[]",
+              description: "Controls the ids of the open folders.",
+            },
+            {
+              name: "defaultExpanded",
+              type: "string[]",
+              default: "[]",
+              description: "Open folders at first when uncontrolled.",
+            },
+            {
+              name: "onExpandedChange",
+              type: "(ids: string[]) => void",
+              description: "Called when a folder opens or closes.",
+            },
+            {
+              name: "selected",
+              type: "string | null",
+              description: "Controls the id of the selected item.",
+            },
+            {
+              name: "defaultSelected",
+              type: "string | null",
+              default: "null",
+              description: "Selected item at first when uncontrolled.",
+            },
+            {
+              name: "onSelect",
+              type: "(id: string, node: FileTreeNode) => void",
+              description: "Called when a file or folder is selected.",
+            },
+            {
+              name: "onMove",
+              type: "(id: string, parentId: string | null, index: number) => void",
+              description:
+                "Called after an item moves. parentId is null for the top level; the item lands folders first, in name order.",
+            },
+            {
+              name: "onRename",
+              type: "(id: string, name: string) => void",
+              description:
+                "Called after a rename. Empty names, slashes and names already used in the folder are turned away.",
+            },
+            {
+              name: "searchable",
+              type: "boolean",
+              default: "true",
+              description: "Shows the search box. Without it the label is shown.",
+            },
+            {
+              name: "searchPlaceholder",
+              type: "string",
+              default: '"Search files"',
+              description: "Placeholder and label of the search box.",
+            },
+            {
+              name: "emptyText",
+              type: "string",
+              default: '"No files yet"',
+              description: "Shown when the tree is empty.",
+            },
+            {
+              name: "label",
+              type: "string",
+              default: '"Files"',
+              description: "Accessible name of the tree.",
+            },
+          ],
+        },
+        {
+          name: "Reactions",
+          registry: "reactions",
+          packages: ["@base-ui/react", "motion"],
+          category: "feedback",
+          isNew: true,
+          description:
+            "A row of emoji reactions people can add, toggle and see who reacted.",
+        },
+        {
+          name: "Selection Menu",
+          registry: "selection-menu",
+          category: "navigation",
+          isNew: true,
+          description:
+            "A floating action pill that appears over selected text.",
+        },
+        {
+          name: "Number Scrubber",
+          registry: "number-scrubber",
+          packages: [],
+          category: "inputs",
+          isNew: true,
+          description:
+            "A numeric field you change by dragging across it.",
+        },
+        {
+          name: "Status Badge",
+          registry: "status-badge",
+          category: "display",
+          isNew: true,
+          description:
+            "Status badges with live progress glyphs, labeled or icon only.",
+        },
+        {
+          name: "Repeat Picker",
+          registry: "repeat-picker",
+          category: "inputs",
+          isNew: true,
+          description:
+            "A frequency picker for setting how often something repeats.",
+        },
+        {
+          name: "Filter Chips",
+          registry: "filter-chips",
+          packages: ["@base-ui/react", "motion"],
+          category: "inputs",
+          isNew: true,
+          description:
+            "A row of toggle chips for filtering a list, with a live results count.",
+        },
       ];
 
-export const proComponents: ComponentItem[] = PRO_ITEMS.map((item) => ({
-  ...item,
-  href: `/components/pro/${item.registry}`,
-  preview: `/componentdemos/pro-${item.registry}.mp4`,
-  dependencies: [{ name: "motion" }],
-  pro: true,
-}));
+export const proComponents: ComponentItem[] = PRO_ITEMS.map(
+  ({ packages = ["motion"], ...item }) => ({
+    ...item,
+    href: `/components/pro/${item.registry}`,
+    preview: `/componentdemos/pro-${item.registry}.mp4`,
+    dependencies: packages.map((name) => ({ name })),
+    pro: true,
+  }),
+);
 
 export const PRO_REGISTRY_CONFIG = `{
   "registries": {
@@ -668,7 +1177,7 @@ const SOURCE_ERRORS: Record<number, string> = {
 
 export type ProSourceResult =
   | { code: string }
-  | { error: string; rejected: boolean };
+  | { error: string; rejected: boolean; signedOut?: boolean };
 
 export async function fetchProSource(name: string): Promise<ProSourceResult> {
   try {
@@ -683,10 +1192,12 @@ export async function fetchProSource(name: string): Promise<ProSourceResult> {
       };
     }
     if (!res.ok) {
+      const body: { reason?: string } | null = await res.json().catch(() => null);
       return {
         error:
           SOURCE_ERRORS[res.status] ?? "Couldn't load the code. Try again.",
         rejected: res.status === 401 || res.status === 403,
+        signedOut: body?.reason === "signed_out",
       };
     }
     const item: { files: { path: string; content: string }[] } =

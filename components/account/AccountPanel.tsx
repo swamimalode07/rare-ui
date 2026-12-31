@@ -10,6 +10,7 @@ import {
   claimKey,
   fetchAccount,
   openBilling,
+  rotateKey,
   signOut,
   type ProAccount,
 } from "@/lib/pro-account";
@@ -21,6 +22,66 @@ import { CARD, INPUT, SOLID, SUBTLE } from "./styles";
 const PLAN_NAMES = { monthly: "Monthly", lifetime: "Lifetime" };
 
 const ERROR = "text-sm font-medium text-red-600 empty:hidden dark:text-red-400";
+
+function RotateKey({ onRotated }: { onRotated: (next: ProAccount) => void }) {
+  const [step, setStep] = useState<"idle" | "confirm" | "sending">("idle");
+  const [error, setError] = useState<string | null>(null);
+
+  const rotate = async () => {
+    setStep("sending");
+    setError(null);
+    try {
+      onRotated(await rotateKey());
+      setStep("idle");
+    } catch (cause) {
+      setError(
+        cause instanceof AccountError && cause.status !== 500
+          ? cause.message
+          : "Couldn't make a new key. Try again.",
+      );
+      setStep("confirm");
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      {step === "idle" ? (
+        <button
+          type="button"
+          onClick={() => setStep("confirm")}
+          className="cursor-pointer self-start text-sm font-semibold underline decoration-foreground/25 underline-offset-4"
+        >
+          Make a new key
+        </button>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <span className="text-muted-foreground">
+            Your current key stops working everywhere.
+          </span>
+          <button
+            type="button"
+            disabled={step === "sending"}
+            onClick={rotate}
+            className="cursor-pointer font-semibold text-red-600 disabled:cursor-default disabled:opacity-60 dark:text-red-400"
+          >
+            {step === "sending" ? "Making a new key…" : "Replace it"}
+          </button>
+          <button
+            type="button"
+            disabled={step === "sending"}
+            onClick={() => setStep("idle")}
+            className="cursor-pointer font-semibold text-foreground/60 disabled:cursor-default"
+          >
+            Cancel
+          </button>
+        </div>
+      )}
+      <p role="alert" className={ERROR}>
+        {error}
+      </p>
+    </div>
+  );
+}
 
 function LicenseKey({ value }: { value: string }) {
   const [shown, setShown] = useState(false);
@@ -223,7 +284,10 @@ export default function AccountPanel() {
         {account.active ? (
           <>
             {account.key ? (
-              <LicenseKey value={account.key} />
+              <>
+                <LicenseKey key={account.key} value={account.key} />
+                {account.canRotate && <RotateKey onRotated={setAccount} />}
+              </>
             ) : (
               <p className="text-sm text-muted-foreground">
                 Your key isn&apos;t ready yet. Reload in a minute, or email{" "}
