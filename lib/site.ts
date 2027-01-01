@@ -19,10 +19,10 @@ export const HALLOWEEN_LOGO_ENABLED = true;
 export const HALLOWEEN_WEBS_ENABLED = true;
 export const DIWALI_LOGO_ENABLED = true;
 export const DIWALI_LIGHTS_ENABLED = true;
-export const CHRISTMAS_LOGO_ENABLED = true;
-export const CHRISTMAS_SNOW_ENABLED = true;
-export const CHRISTMAS_SNOWFALL_ENABLED = true;
-export const CHRISTMAS_DROP_MODAL_ENABLED = true;
+export const CHRISTMAS_LOGO_ENABLED = false;
+export const CHRISTMAS_SNOW_ENABLED = false;
+export const CHRISTMAS_SNOWFALL_ENABLED = false;
+export const CHRISTMAS_DROP_MODAL_ENABLED = false;
 
 // popups stay off the pages where people read docs, pay, sign in or try a template
 const QUIET_PAGES = [
