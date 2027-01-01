@@ -1136,6 +1136,107 @@ const PRO_ITEMS: (Pick<
           description:
             "A row of toggle chips for filtering a list, with a live results count.",
         },
+        {
+          name: "Globe",
+          registry: "globe",
+          packages: ["d3-geo", "topojson-client", "world-atlas"],
+          category: "display",
+          description:
+            "A globe of countries laid out like puzzle pieces, with pins you can place.",
+          interaction:
+            "Hover a country and it lifts off the globe like a puzzle piece, with its name and continent beside it. Click one and the globe turns to face it. Drag to spin it and let go to keep it rolling. It turns slowly on its own when left alone, and arrow keys turn it when focused. Pins on the far side fade out.",
+          props: [
+            {
+              name: "highlight",
+              type: '"country" | "continent"',
+              default: '"country"',
+              options: ["country", "continent"],
+              description:
+                "What lifts under the pointer: the one country, or its whole continent.",
+            },
+            {
+              name: "color",
+              type: "string",
+              default: '"#FC4C01"',
+              control: "swatch",
+              options: ["#FC4C01", "#3B82F6", "#10B981", "#8B5CF6", "#F43F5E"],
+              optionColors: {
+                "#FC4C01": "#FC4C01",
+                "#3B82F6": "#3B82F6",
+                "#10B981": "#10B981",
+                "#8B5CF6": "#8B5CF6",
+                "#F43F5E": "#F43F5E",
+              },
+              description:
+                "The color of a lifted piece, also used by pins that don't set their own.",
+            },
+            {
+              name: "autoRotate",
+              type: "boolean",
+              default: "true",
+              description:
+                "Turns the globe slowly when idle. It stops under the pointer and when reduced motion is on.",
+            },
+            {
+              name: "defaultCenter",
+              type: "[lng: number, lat: number]",
+              default: "[10, 22]",
+              description: "The point facing you when the globe first draws.",
+            },
+            {
+              name: "onCountryClick",
+              type: "(country: GlobeCountry) => void",
+              description:
+                "Called with the clicked country's name, continent and ISO numeric id.",
+            },
+            {
+              name: "onCountryHover",
+              type: "(country: GlobeCountry | null) => void",
+              description:
+                "Called when the pointer moves onto a country, and with null when it leaves.",
+            },
+            {
+              name: "children",
+              type: "ReactNode",
+              description: "GlobePin elements to place on the globe.",
+            },
+            {
+              name: "GlobePin lat, lng",
+              type: "number",
+              description:
+                "Where the pin's tip sits, in degrees.",
+            },
+            {
+              name: "GlobePin label",
+              type: "ReactNode",
+              description:
+                "A small tag above the pin, shown on hover or keyboard focus.",
+            },
+            {
+              name: "GlobePin showLabel",
+              type: "boolean",
+              default: "false",
+              description: "Keeps the label visible all the time.",
+            },
+            {
+              name: "GlobePin color",
+              type: "string",
+              description: "The pin color. Defaults to the globe's color.",
+            },
+            {
+              name: "GlobePin size",
+              type: "number",
+              default: "26",
+              description: "The pin's height in pixels.",
+            },
+            {
+              name: "GlobePin children",
+              type: "ReactNode",
+              description:
+                "Replaces the pin and label with your own content, centered on the point.",
+            },
+          ],
+        },
       ];
 
 export const proComponents: ComponentItem[] = PRO_ITEMS.map(
