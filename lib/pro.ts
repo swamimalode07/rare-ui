@@ -1144,7 +1144,7 @@ const PRO_ITEMS: (Pick<
           description:
             "A numbered FAQ set in big display type, with one answer open at a time.",
           interaction:
-            "Closed questions sit dim and cropped at the line below them. Point at one and it lifts a little, then opens: the whole headline rises into view, turns bright and its answer fades in below. The last one you pointed at stays open. Click, tap or press Enter to open a question, and use the arrow keys, Home and End to move between them.",
+            "Closed questions sit dim, cropped at the line below them. Point at one and after a short pause it opens: the headline comes fully into view, turns bright and its answer fades in below. The last one you pointed at stays open. Click, tap or press Enter to open a question, and use the arrow keys, Home and End to move between them.",
           props: [
             {
               name: "items",
