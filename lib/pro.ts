@@ -1137,6 +1137,157 @@ const PRO_ITEMS: (Pick<
             "A row of toggle chips for filtering a list, with a live results count.",
         },
         {
+          name: "Index FAQ",
+          registry: "index-faq",
+          packages: [],
+          category: "display",
+          description:
+            "A numbered FAQ set in big display type, with one answer open at a time.",
+          interaction:
+            "Closed questions sit dim, cropped at the line below them. Point at one and after a short pause it opens: the headline comes fully into view, turns bright and its answer fades in below. The last one you pointed at stays open. Click, tap or press Enter to open a question, and use the arrow keys, Home and End to move between them.",
+          props: [
+            {
+              name: "items",
+              type: "{ question: ReactNode; answer: ReactNode }[]",
+              description:
+                "The questions and answers. Short questions suit the big type; a closed row shows only the first line.",
+            },
+            {
+              name: "value",
+              type: "number | null",
+              description:
+                "The index of the open question, for controlled use. null closes them all.",
+            },
+            {
+              name: "defaultValue",
+              type: "number | null",
+              default: "0",
+              description: "The question open at first when uncontrolled.",
+            },
+            {
+              name: "onValueChange",
+              type: "(value: number | null) => void",
+              description:
+                "Called with the new index when a question opens or closes.",
+            },
+            {
+              name: "trigger",
+              type: '"hover" | "click"',
+              default: '"hover"',
+              description:
+                "Whether pointing at a question opens it after a short pause, or only a click does. Touch and keyboard always work.",
+            },
+            {
+              name: "numbered",
+              type: "boolean",
+              default: "true",
+              description:
+                "Shows each question's number at its top left. The open one turns orange.",
+            },
+            {
+              name: "casing",
+              type: '"upper" | "sentence"',
+              default: '"upper"',
+              description: "Sets the questions in capitals or as written.",
+            },
+            {
+              name: "size",
+              type: '"sm" | "md" | "lg"',
+              default: '"md"',
+              description:
+                "The size of the display type. It also scales with the width of its container.",
+            },
+          ],
+        },
+        {
+          name: "Pop Out",
+          registry: "pop-out",
+          category: "display",
+          description:
+            "A wrapper that lifts any element off the page as a 3D block on hover or focus.",
+          interaction:
+            "Hover a chip or tile and a raised copy lifts up and to the right, with edges joining it back to its spot. The spot it left stays tinted. Move away and it settles back, even mid-lift. Tabbing to it pops it too, and on touch it pops while pressed. In a group, only one item is raised at a time.",
+          props: [
+            {
+              name: "children",
+              type: "ReactNode",
+              description:
+                "What gets lifted. The raised copy is for looks only, so clicks on it go to the real element underneath.",
+            },
+            {
+              name: "className",
+              type: "string",
+              description:
+                "Styles the resting surface: background, padding, radius. The raised copy and its edges use the same radius.",
+            },
+            {
+              name: "color",
+              type: "string",
+              default: '"#FC4C01"',
+              control: "swatch",
+              options: ["#FC4C01", "#3B82F6", "#8B5CF6", "#10B981", "#F43F5E"],
+              optionColors: {
+                "#FC4C01": "#FC4C01",
+                "#3B82F6": "#3B82F6",
+                "#8B5CF6": "#8B5CF6",
+                "#10B981": "#10B981",
+                "#F43F5E": "#F43F5E",
+              },
+              description:
+                "The outline, edges and tint of the spot left behind.",
+            },
+            {
+              name: "depth",
+              type: "number",
+              default: "40",
+              description: "How far the copy lifts, in pixels.",
+            },
+            {
+              name: "angle",
+              type: "number",
+              default: "45",
+              description:
+                "The direction it lifts, in degrees. 45 is up and to the right, 135 is up and to the left.",
+            },
+            {
+              name: "trigger",
+              type: '"hover" | "focus" | "manual"',
+              default: '"hover"',
+              description:
+                'What pops it. "hover" covers the pointer, a touch press and keyboard focus. "focus" pops on any focus inside. "manual" only follows popped.',
+            },
+            {
+              name: "popped",
+              type: "boolean",
+              description:
+                "Controls whether it is raised. When set, it wins over the trigger and the group.",
+            },
+            {
+              name: "onPoppedChange",
+              type: "(popped: boolean) => void",
+              description:
+                "Called when it wants to pop or settle. In a group, called when it actually does.",
+            },
+            {
+              name: "value",
+              type: "string",
+              description:
+                "Names the item inside a PopOutGroup. Falls back to an automatic id.",
+            },
+            {
+              name: "PopOutGroup value",
+              type: "string | null",
+              description:
+                "The item that stays raised when nothing is hovered or focused.",
+            },
+            {
+              name: "PopOutGroup onActiveChange",
+              type: "(active: string | null) => void",
+              description: "Called with the raised item's value when it changes.",
+            },
+          ],
+        },
+        {
           name: "Height Ruler",
           registry: "height-ruler",
           category: "inputs",
