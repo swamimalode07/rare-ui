@@ -1137,6 +1137,69 @@ const PRO_ITEMS: (Pick<
             "A row of toggle chips for filtering a list, with a live results count.",
         },
         {
+          name: "Index FAQ",
+          registry: "index-faq",
+          packages: [],
+          category: "display",
+          description:
+            "A numbered FAQ set in big display type, with one answer open at a time.",
+          interaction:
+            "Closed questions sit dim, cropped at the line below them. Point at one and after a short pause it opens: the headline comes fully into view, turns bright and its answer fades in below. The last one you pointed at stays open. Click, tap or press Enter to open a question, and use the arrow keys, Home and End to move between them.",
+          props: [
+            {
+              name: "items",
+              type: "{ question: ReactNode; answer: ReactNode }[]",
+              description:
+                "The questions and answers. Short questions suit the big type; a closed row shows only the first line.",
+            },
+            {
+              name: "value",
+              type: "number | null",
+              description:
+                "The index of the open question, for controlled use. null closes them all.",
+            },
+            {
+              name: "defaultValue",
+              type: "number | null",
+              default: "0",
+              description: "The question open at first when uncontrolled.",
+            },
+            {
+              name: "onValueChange",
+              type: "(value: number | null) => void",
+              description:
+                "Called with the new index when a question opens or closes.",
+            },
+            {
+              name: "trigger",
+              type: '"hover" | "click"',
+              default: '"hover"',
+              description:
+                "Whether pointing at a question opens it after a short pause, or only a click does. Touch and keyboard always work.",
+            },
+            {
+              name: "numbered",
+              type: "boolean",
+              default: "true",
+              description:
+                "Shows each question's number at its top left. The open one turns orange.",
+            },
+            {
+              name: "casing",
+              type: '"upper" | "sentence"',
+              default: '"upper"',
+              description: "Sets the questions in capitals or as written.",
+            },
+            {
+              name: "size",
+              type: '"sm" | "md" | "lg"',
+              default: '"md"',
+              description:
+                "The size of the display type. It also scales with the width of its container.",
+            },
+          ],
+        },
+        {
           name: "Pop Out",
           registry: "pop-out",
           category: "display",
