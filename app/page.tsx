@@ -99,7 +99,7 @@ function PricingSection() {
   return (
     <section
       id="pricing"
-      className="mx-auto w-full max-w-3xl scroll-mt-24 px-5 sm:px-6"
+      className="mx-auto w-full max-w-3xl scroll-mt-24 px-5 pb-24 sm:px-6 md:pb-32"
     >
       <header className="flex flex-col items-center gap-3 text-center">
         <h2 className="text-balance font-runde text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">

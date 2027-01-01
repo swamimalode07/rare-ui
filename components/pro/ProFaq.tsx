@@ -58,7 +58,7 @@ export default function ProFaq({
   heading?: "h2" | "h3";
 }) {
   return (
-    <section className="mx-auto mt-24 flex w-full max-w-3xl flex-col gap-8 md:mt-28">
+    <section className="mx-auto mt-24 flex w-full max-w-3xl flex-col gap-8 md:mt-32">
       <Heading className="text-balance text-center font-runde text-3xl font-bold tracking-tight sm:text-4xl">
         Frequently asked questions
       </Heading>
