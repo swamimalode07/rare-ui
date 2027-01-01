@@ -86,10 +86,10 @@ export default async function Home() {
       </section>
       <LovedBy />
       <ComponentsShowcase />
-      <TestimonialsSection />
-      <BackersSection />
       {PRO_ENABLED && <ProShowcase />}
+      <TestimonialsSection />
       {PRO_ENABLED && <PricingSection />}
+      <BackersSection />
       <Footer />
     </>
   );
