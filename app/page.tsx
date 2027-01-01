@@ -8,6 +8,7 @@ import BackedBy from "@/components/BackedBy";
 import LovedBy from "@/components/LovedBy";
 import ComponentsShowcase from "@/components/ComponentsShowcase";
 import TestimonialsSection from "@/components/testimonials/TestimonialsSection";
+import ProFaq from "@/components/pro/ProFaq";
 import ProPricing from "@/components/pro/ProPricing";
 import Footer from "@/components/Footer";
 import SpiderWebs from "@/components/SpiderWebs";
@@ -98,10 +99,11 @@ function PricingSection() {
           Go further with Rare UI Pro
         </h2>
         <p className="max-w-md text-balance text-sm font-medium text-muted-foreground sm:text-base">
-          Both plans unlock every pro component, with the full source code.
+          Both plans unlock every pro component and template, with the full source code.
         </p>
       </header>
       <ProPricing heading="h3" />
+      <ProFaq heading="h3" />
     </section>
   );
 }

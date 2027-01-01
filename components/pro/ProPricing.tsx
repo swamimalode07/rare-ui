@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import SponsorCta from "@/components/sponsors/SponsorCta";
 import { MERCHANT_NAME } from "@/lib/legal";
-import { PRO_PLANS, type ProPlan } from "@/lib/pro";
+import { PRO_PLANS, proComponents, type ProPlan } from "@/lib/pro";
+import { templates } from "@/lib/templates";
 import { cn } from "@/lib/utils";
 import { LaunchBuy, LaunchPrice } from "./LaunchOffer";
 import Petals from "./Petals";
@@ -11,6 +12,11 @@ import Petals from "./Petals";
 const SQUIRCLE = { cornerShape: "squircle" } as CSSProperties;
 
 const [monthly, lifetime] = PRO_PLANS;
+
+const INCLUDED = [
+  `All ${proComponents.length} pro components`,
+  `All ${templates.filter((t) => t.pro).length} pro templates`,
+];
 
 function PlanCard({
   plan,
@@ -26,13 +32,25 @@ function PlanCard({
   return (
     <div
       className={cn(
-        "group relative isolate flex flex-col gap-10 overflow-hidden rounded-[44px] p-8 sm:p-9",
-        featured ? "bg-card dark:bg-muted" : "bg-card/50 dark:bg-muted/50",
+        "group relative isolate flex flex-col gap-10 rounded-[44px] p-8 sm:p-9",
+        featured
+          ? "bg-card ring-1 ring-[#FC4C01] dark:bg-muted"
+          : "bg-card/50 dark:bg-muted/50",
       )}
       style={SQUIRCLE}
     >
       {featured && (
-        <Petals className="absolute -right-24 -top-28 -z-10 w-64 text-black/[0.035] dark:text-white/[0.04]" />
+        <>
+          <div
+            className="absolute inset-0 -z-10 overflow-hidden rounded-[inherit]"
+            style={SQUIRCLE}
+          >
+            <Petals className="absolute -right-24 -top-28 w-64 text-black/[0.035] dark:text-white/[0.04]" />
+          </div>
+          <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-[#FC4C01] px-3 py-1 font-runde text-[10px] font-bold uppercase tracking-[0.14em] text-white">
+            Best value
+          </span>
+        </>
       )}
 
       <div className="flex flex-col gap-4">
@@ -56,11 +74,14 @@ function PlanCard({
       </div>
 
       <ul className="flex flex-1 flex-col gap-3 text-sm text-foreground/80">
-        {plan.perks.map((perk) => (
+        {[...INCLUDED, ...plan.perks].map((perk) => (
           <li key={perk} className="flex items-center gap-2.5">
             <Check
               aria-hidden
-              className="size-3.5 shrink-0 text-muted-foreground"
+              className={cn(
+                "size-3.5 shrink-0",
+                featured ? "text-[#FC4C01]" : "text-muted-foreground",
+              )}
             />
             {perk}
           </li>

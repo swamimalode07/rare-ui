@@ -141,10 +141,12 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
           scrolled
             ? "w-full max-w-3xl justify-between md:w-auto md:gap-2"
             : "w-full max-w-3xl justify-between",
-          PRO_ENABLED && "lg:max-w-[950px]",
+          // the pro buttons outweigh the logo, so only a grid keeps the links centered
+          PRO_ENABLED && "lg:max-w-[1120px]",
+          PRO_ENABLED && !scrolled && "md:grid md:grid-cols-[1fr_auto_1fr]",
         )}
       >
-        <motion.div {...layoutProps} className="pointer-events-auto">
+        <motion.div {...layoutProps} className="pointer-events-auto md:justify-self-start">
           <Link
             href="/"
             onMouseEnter={() => setLogoHovered(true)}
@@ -202,7 +204,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
 
         <motion.div
           {...layoutProps}
-          className="pointer-events-auto hidden items-center gap-2 md:flex"
+          className="pointer-events-auto hidden items-center gap-2 md:flex md:justify-self-end"
         >
           <div
             className={cn(pill, "relative flex h-12 items-center gap-1 px-1.5")}
