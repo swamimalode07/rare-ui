@@ -1287,6 +1287,183 @@ const PRO_ITEMS: (Pick<
             },
           ],
         },
+        {
+          name: "Height Ruler",
+          registry: "height-ruler",
+          category: "inputs",
+          description:
+            "A tick ruler for picking a height, in feet and inches or centimeters.",
+          interaction:
+            "Drag or scroll the ruler under the orange marker, or flick it and let it glide. It always settles on a mark, and tapping a mark jumps to it. The big number rolls digit by digit as it moves. Arrow keys step one mark, Shift steps ten, and Home and End jump to the ends. Pull past an end and the ruler stretches while the end mark and number turn red. Switching units keeps the same height.",
+          props: [
+            {
+              name: "value",
+              type: "number",
+              description:
+                "The height in centimeters, for a controlled ruler. It stays in centimeters whichever unit is shown.",
+            },
+            {
+              name: "defaultValue",
+              type: "number",
+              default: "168",
+              description: "The starting height in centimeters when uncontrolled.",
+            },
+            {
+              name: "onChange",
+              type: "(value: number) => void",
+              description:
+                "Called with the new height in centimeters each time the ruler lands on a new mark.",
+            },
+            {
+              name: "min",
+              type: "number",
+              default: "90",
+              description: "The shortest height in centimeters.",
+            },
+            {
+              name: "max",
+              type: "number",
+              default: "240",
+              description: "The tallest height in centimeters.",
+            },
+            {
+              name: "step",
+              type: "number",
+              default: "1",
+              description:
+                "The gap between marks in the shown unit: inches or centimeters.",
+            },
+            {
+              name: "unit",
+              type: '"ft-in" | "cm"',
+              description: "The shown unit, for a controlled toggle.",
+            },
+            {
+              name: "defaultUnit",
+              type: '"ft-in" | "cm"',
+              default: '"ft-in"',
+              description: "The unit shown first when uncontrolled.",
+            },
+            {
+              name: "onUnitChange",
+              type: '(unit: "ft-in" | "cm") => void',
+              description: "Called when the unit toggle is switched.",
+            },
+            {
+              name: "unitToggle",
+              type: "boolean",
+              default: "true",
+              description:
+                "Shows the ft/in and cm toggle. Turn it off to lock the ruler to one unit.",
+            },
+            {
+              name: "label",
+              type: "ReactNode",
+              default: '"Height"',
+              description: "The title above the number, also used to name the slider.",
+            },
+            {
+              name: "disabled",
+              type: "boolean",
+              default: "false",
+              description: "Dims the ruler and ignores input.",
+            },
+            {
+              name: "name",
+              type: "string",
+              description:
+                "Adds a hidden input with the height in centimeters, for forms.",
+            },
+          ],
+        },
+        {
+          name: "Weight Dial",
+          registry: "weight-dial",
+          category: "inputs",
+          description: "A curved dial for picking a weight, in pounds or kilograms.",
+          interaction:
+            "Drag or scroll to turn the dial under the orange marker, or flick it and let it spin down. It always settles on a mark, and tapping a mark turns to it. The big number rolls digit by digit as it turns. Arrow keys step one mark, Shift steps ten, and Home and End jump to the ends. Turn past an end and the dial stretches while the end mark and number turn red. Switching units keeps the same weight.",
+          props: [
+            {
+              name: "value",
+              type: "number",
+              description:
+                "The weight in kilograms, for a controlled dial. It stays in kilograms whichever unit is shown.",
+            },
+            {
+              name: "defaultValue",
+              type: "number",
+              default: "68",
+              description: "The starting weight in kilograms when uncontrolled.",
+            },
+            {
+              name: "onChange",
+              type: "(value: number) => void",
+              description:
+                "Called with the new weight in kilograms each time the dial lands on a new mark.",
+            },
+            {
+              name: "min",
+              type: "number",
+              default: "20",
+              description: "The lightest weight in kilograms.",
+            },
+            {
+              name: "max",
+              type: "number",
+              default: "250",
+              description: "The heaviest weight in kilograms.",
+            },
+            {
+              name: "step",
+              type: "number",
+              default: "1",
+              description:
+                "The gap between marks in the shown unit: pounds or kilograms.",
+            },
+            {
+              name: "unit",
+              type: '"lbs" | "kg"',
+              description: "The shown unit, for a controlled toggle.",
+            },
+            {
+              name: "defaultUnit",
+              type: '"lbs" | "kg"',
+              default: '"lbs"',
+              description: "The unit shown first when uncontrolled.",
+            },
+            {
+              name: "onUnitChange",
+              type: '(unit: "lbs" | "kg") => void',
+              description: "Called when the unit toggle is switched.",
+            },
+            {
+              name: "unitToggle",
+              type: "boolean",
+              default: "true",
+              description:
+                "Shows the lbs and kg toggle. Turn it off to lock the dial to one unit.",
+            },
+            {
+              name: "label",
+              type: "ReactNode",
+              default: '"Weight"',
+              description: "The title above the number, also used to name the slider.",
+            },
+            {
+              name: "disabled",
+              type: "boolean",
+              default: "false",
+              description: "Dims the dial and ignores input.",
+            },
+            {
+              name: "name",
+              type: "string",
+              description:
+                "Adds a hidden input with the weight in kilograms, for forms.",
+            },
+          ],
+        },
       ];
 
 export const proComponents: ComponentItem[] = PRO_ITEMS.map(
