@@ -1554,7 +1554,7 @@ const PRO_ITEMS: (Pick<
             {
               name: "GlobePin size",
               type: "number",
-              default: "26",
+              default: "27",
               description: "The pin's height in pixels.",
             },
             {
