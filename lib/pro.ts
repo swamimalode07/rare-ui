@@ -209,7 +209,6 @@ const PRO_ITEMS: (Pick<
           name: "Date Range Picker",
           registry: "date-range-picker",
           category: "inputs",
-          isNew: true,
           description:
             "A calendar for picking a range of dates, with a year view to jump between months.",
           interaction:
@@ -279,7 +278,6 @@ const PRO_ITEMS: (Pick<
           name: "Dial Menu",
           registry: "dial-menu",
           category: "navigation",
-          isNew: true,
           description:
             "A round menu of sections, where each slice opens into its own items.",
           interaction:
@@ -323,7 +321,6 @@ const PRO_ITEMS: (Pick<
           name: "Command Palette",
           registry: "command-palette",
           category: "navigation",
-          isNew: true,
           description:
             "A search box that opens with ⌘K to find pages, actions and settings.",
           interaction:
@@ -419,7 +416,6 @@ const PRO_ITEMS: (Pick<
           name: "Kanban Board",
           registry: "kanban-board",
           category: "display",
-          isNew: true,
           description:
             "Columns of cards you drag to reorder or move between stages.",
           interaction:
@@ -483,7 +479,6 @@ const PRO_ITEMS: (Pick<
           name: "Data Table",
           registry: "data-table",
           category: "display",
-          isNew: true,
           description:
             "A table of rows you can sort, search, filter, select and page through.",
           interaction:
@@ -582,7 +577,6 @@ const PRO_ITEMS: (Pick<
           name: "File Upload",
           registry: "file-upload",
           category: "inputs",
-          isNew: true,
           description:
             "A drop zone for files with a list that shows each upload's progress.",
           interaction:
@@ -650,7 +644,6 @@ const PRO_ITEMS: (Pick<
           name: "Code Diff",
           registry: "code-diff",
           category: "display",
-          isNew: true,
           description:
             "A before and after view of a file that highlights every added and removed line.",
           interaction:
@@ -716,7 +709,6 @@ const PRO_ITEMS: (Pick<
           name: "Presence Avatars",
           registry: "presence-avatars",
           category: "display",
-          isNew: true,
           description:
             "A stack of who is viewing right now, plus their live cursors over your content.",
           interaction:
@@ -780,7 +772,6 @@ const PRO_ITEMS: (Pick<
           registry: "color-picker",
           packages: ["@base-ui/react"],
           category: "inputs",
-          isNew: true,
           description:
             "A color field that opens a panel for picking, typing and saving colors.",
           interaction:
@@ -896,7 +887,6 @@ const PRO_ITEMS: (Pick<
           name: "Comment Thread",
           registry: "comment-thread",
           category: "display",
-          isNew: true,
           description:
             "A discussion thread with replies, mentions, reactions and a resolve state.",
           interaction:
@@ -1009,7 +999,6 @@ const PRO_ITEMS: (Pick<
           name: "File Tree",
           registry: "file-tree",
           category: "navigation",
-          isNew: true,
           description:
             "A file explorer of folders and files you can open, search, rename and rearrange.",
           interaction:
@@ -1107,7 +1096,6 @@ const PRO_ITEMS: (Pick<
           registry: "reactions",
           packages: ["@base-ui/react", "motion"],
           category: "feedback",
-          isNew: true,
           description:
             "A row of emoji reactions people can add, toggle and see who reacted.",
         },
@@ -1115,7 +1103,6 @@ const PRO_ITEMS: (Pick<
           name: "Selection Menu",
           registry: "selection-menu",
           category: "navigation",
-          isNew: true,
           description:
             "A floating action pill that appears over selected text.",
         },
@@ -1124,7 +1111,6 @@ const PRO_ITEMS: (Pick<
           registry: "number-scrubber",
           packages: [],
           category: "inputs",
-          isNew: true,
           description:
             "A numeric field you change by dragging across it.",
         },
@@ -1132,7 +1118,6 @@ const PRO_ITEMS: (Pick<
           name: "Status Badge",
           registry: "status-badge",
           category: "display",
-          isNew: true,
           description:
             "Status badges with live progress glyphs, labeled or icon only.",
         },
@@ -1140,7 +1125,6 @@ const PRO_ITEMS: (Pick<
           name: "Repeat Picker",
           registry: "repeat-picker",
           category: "inputs",
-          isNew: true,
           description:
             "A frequency picker for setting how often something repeats.",
         },
@@ -1149,7 +1133,6 @@ const PRO_ITEMS: (Pick<
           registry: "filter-chips",
           packages: ["@base-ui/react", "motion"],
           category: "inputs",
-          isNew: true,
           description:
             "A row of toggle chips for filtering a list, with a live results count.",
         },
