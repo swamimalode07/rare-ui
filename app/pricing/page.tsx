@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
 import GooeyNavbar from "@/components/GooeyNavbar";
+import ProFaq from "@/components/pro/ProFaq";
 import ProPricing from "@/components/pro/ProPricing";
-import { Faq, type FaqItem } from "@/components/ui/faq";
 import { fetchStarCount } from "@/lib/github";
 import { PRO_ENABLED, proMetadata } from "@/lib/pro";
 
@@ -14,38 +14,6 @@ export const metadata = proMetadata({
   description: DESCRIPTION,
   alternates: { canonical: "/pricing" },
 });
-
-const QUESTIONS: FaqItem[] = [
-  {
-    id: "free",
-    question: "Are the free components staying free?",
-    answer: "Yes. Everything that is free today stays free.",
-  },
-  {
-    id: "code",
-    question: "How do I get the code?",
-    answer:
-      "Your license key arrives by email. Use it to install with the shadcn CLI, or sign in to read and copy the code on the site.",
-  },
-  {
-    id: "cancel",
-    question: "What happens when I cancel Monthly?",
-    answer:
-      "Your key works until the end of the month you paid for. Code you already installed stays in your project.",
-  },
-  {
-    id: "client",
-    question: "Can I use Pro in client and commercial work?",
-    answer:
-      "Yes, in any number of projects. Each license covers one person. You can't resell, share or republish the source code or your license key.",
-  },
-  {
-    id: "refund",
-    question: "Can I get a refund?",
-    answer:
-      "You get the source code straight away, so sales are final. If Pro is faulty or not as described, email us within 7 days of buying Lifetime, or of your first Monthly payment, and we'll fix it or refund you.",
-  },
-];
 
 export default async function PricingPage() {
   if (!PRO_ENABLED) notFound();
@@ -61,23 +29,14 @@ export default async function PricingPage() {
             Pay monthly, or pay once.
           </h1>
           <p className="max-w-md text-balance font-medium text-muted-foreground">
-            Both plans unlock every Rare UI Pro component, with the full source
-            code.
+            Both plans unlock every Rare UI Pro component and template, with the
+            full source code.
           </p>
         </header>
 
         <ProPricing />
 
-        <section className="mx-auto mt-24 flex max-w-xl flex-col gap-8 md:mt-28">
-          <h2 className="text-center font-runde text-2xl font-bold tracking-tight">
-            Frequently asked questions
-          </h2>
-          <Faq
-            items={QUESTIONS}
-            defaultValue="code"
-            accent="#FC4C01"
-          />
-        </section>
+        <ProFaq />
       </main>
 
       <Footer />

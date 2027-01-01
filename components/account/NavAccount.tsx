@@ -97,7 +97,7 @@ export function NavGetPro() {
     <Link
       href="/pricing"
       className={cn(
-        "relative flex h-12 items-center whitespace-nowrap rounded-full bg-[#FC4C01] px-5 font-runde text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#e64500] max-lg:px-4",
+        "relative flex h-[46px] items-center whitespace-nowrap rounded-full bg-[#FC4C01] px-5 font-runde text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#e64500] max-lg:px-4",
         !hydrated && "in-data-member:hidden",
       )}
     >

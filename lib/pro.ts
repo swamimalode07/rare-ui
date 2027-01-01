@@ -20,8 +20,12 @@ export const PRO_PLANS: ProPlan[] = [
     checkoutUrl:
       process.env.NEXT_PUBLIC_PRO_MONTHLY_CHECKOUT || PRO_CHECKOUT.monthly,
     perks: [
-      "Every pro component",
-      "New ones while subscribed",
+      "New releases while subscribed",
+      "Full source code, yours to edit",
+      "Unlimited personal and client projects",
+      "Install with the shadcn CLI",
+      "Works with AI tools through MCP",
+      "Switch to Lifetime anytime",
       "Cancel anytime",
     ],
   },
@@ -32,7 +36,15 @@ export const PRO_PLANS: ProPlan[] = [
     period: "once",
     checkoutUrl:
       process.env.NEXT_PUBLIC_PRO_LIFETIME_CHECKOUT || PRO_CHECKOUT.lifetime,
-    perks: ["Every pro component", "Every new one we add", "No renewals"],
+    perks: [
+      "Every new release, forever",
+      "Full source code, yours to edit",
+      "Unlimited personal and client projects",
+      "Install with the shadcn CLI",
+      "Works with AI tools through MCP",
+      "Priority email support",
+      "Pay once, no renewals",
+    ],
   },
 ];
 
