@@ -1115,7 +1115,6 @@ export function Demo() {
     name: "Waitlist envelope",
     href: "/components/waitlistenvelope",
     category: "inputs",
-    isNew: true,
     christmasDrop: true,
     registry: "waitlist-envelope",
     description:
@@ -1393,7 +1392,6 @@ export function Demo() {
     name: "Subscription calendar",
     href: "/components/subscriptioncalendar",
     category: "display",
-    isNew: true,
     christmasDrop: true,
     registry: "subscription-calendar",
     description:
@@ -1542,7 +1540,6 @@ export function Demo() {
     name: "Orbit list",
     href: "/components/orbitlist",
     category: "display",
-    isNew: true,
     christmasDrop: true,
     registry: "orbit-list",
     description:
@@ -1657,7 +1654,6 @@ export function Demo() {
     name: "Glow Orb",
     href: "/components/gloworb",
     category: "ai",
-    isNew: true,
     christmasDrop: true,
     registry: "glow-orb",
     description:
@@ -3461,7 +3457,6 @@ export function Toolbar() {
     name: "Scratch card",
     href: "/components/scratchcard",
     category: "display",
-    isNew: true,
     registry: "scratch-card",
     description:
       "A grained metal scratch card with a latex strip you rub off with a finger or cursor to uncover a code.",
