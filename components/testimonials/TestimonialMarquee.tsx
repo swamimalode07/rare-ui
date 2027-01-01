@@ -1,9 +1,14 @@
 import { TESTIMONIALS, type Testimonial } from "@/lib/testimonials";
+import { PRO_ENABLED } from "@/lib/pro";
 import { cn } from "@/lib/utils";
 import TestimonialCard from "./TestimonialCard";
 
-const VIEWPORT =
-  "relative h-[560px] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_10%,#000_90%,transparent)] motion-reduce:h-auto motion-reduce:[mask-image:none] lg:h-[700px]";
+const VIEWPORT = cn(
+  "relative h-[560px] overflow-hidden motion-reduce:h-auto motion-reduce:[mask-image:none] lg:h-[700px]",
+  PRO_ENABLED
+    ? "[mask-image:linear-gradient(to_bottom,transparent,#000_5%,#000_95%,transparent)]"
+    : "[mask-image:linear-gradient(to_bottom,transparent,#000_10%,#000_90%,transparent)]",
+);
 
 const TRACK =
   "will-change-transform group-hover:[animation-play-state:paused] motion-reduce:[animation:none]";
@@ -36,7 +41,7 @@ function MarqueeColumn({
   ));
 
   return (
-    <div className={cn(VIEWPORT, className)}>
+    <div className={cn(PRO_ENABLED && "group", VIEWPORT, className)}>
       <div className={cn(TRACK, animation)}>
         {copy}
         <div className="motion-reduce:hidden" aria-hidden="true" inert>
@@ -54,7 +59,11 @@ export default function TestimonialMarquee({
 }) {
   return (
     <div
-      className={cn("group grid grid-cols-1 gap-4 lg:grid-cols-3", className)}
+      className={cn(
+        "grid grid-cols-1 gap-4 lg:grid-cols-3",
+        !PRO_ENABLED && "group",
+        className,
+      )}
     >
       <MarqueeColumn
         items={TESTIMONIALS}

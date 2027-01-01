@@ -8,7 +8,9 @@ import BackedBy from "@/components/BackedBy";
 import LovedBy from "@/components/LovedBy";
 import ComponentsShowcase from "@/components/ComponentsShowcase";
 import TestimonialsSection from "@/components/testimonials/TestimonialsSection";
+import HeroWorksWith from "@/components/HeroWorksWith";
 import ProFaq from "@/components/pro/ProFaq";
+import ProShowcase from "@/components/pro/ProShowcase";
 import ProPricing from "@/components/pro/ProPricing";
 import Footer from "@/components/Footer";
 import SpiderWebs from "@/components/SpiderWebs";
@@ -20,6 +22,7 @@ import {
   TierGroup,
 } from "@/components/sponsors/SponsorCards";
 import { PRO_ENABLED } from "@/lib/pro";
+import { cn } from "@/lib/utils";
 import {
   PLATFORM_CARD_HEIGHT,
   PLATFORM_SPONSORS,
@@ -62,9 +65,11 @@ export default async function Home() {
               headline="Tasteful Components, Made to Stand Out."
               sub={
                 <>
-                  Rare UI is a free, open-source collection of rare animated
-                  React components. Browse them in action below and install any
-                  component with the shadcn CLI or{" "}
+                  {PRO_ENABLED
+                    ? "Rare UI is a collection of rare animated React components, free and pro. "
+                    : "Rare UI is a free, open-source collection of rare animated React components. "}
+                  Browse them in action below and install any component with
+                  the shadcn CLI or{" "}
                   <Link href="/mcp" className="text-inherit">
                     MCP
                   </Link>
@@ -76,10 +81,12 @@ export default async function Home() {
               <HeroCta />
             </HeroIntro>
           </div>
+          {PRO_ENABLED && <HeroWorksWith />}
         </div>
       </section>
       <LovedBy />
       <ComponentsShowcase />
+      {PRO_ENABLED && <ProShowcase />}
       <TestimonialsSection />
       {PRO_ENABLED && <PricingSection />}
       <BackersSection />
@@ -92,11 +99,11 @@ function PricingSection() {
   return (
     <section
       id="pricing"
-      className="mx-auto w-full max-w-3xl scroll-mt-24 px-5 sm:px-6"
+      className="mx-auto w-full max-w-3xl scroll-mt-24 px-5 pb-24 sm:px-6 md:pb-32"
     >
       <header className="flex flex-col items-center gap-3 text-center">
         <h2 className="text-balance font-runde text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
-          Go further with Rare UI Pro
+          Pay monthly, or pay once.
         </h2>
         <p className="max-w-md text-balance text-sm font-medium text-muted-foreground sm:text-base">
           Both plans unlock every pro component and template, with the full source code.
@@ -112,7 +119,10 @@ function BackersSection() {
   return (
     <section
       id="sponsors"
-      className="mx-auto flex w-full max-w-7xl scroll-mt-24 flex-col items-center gap-12 px-6 py-24 text-center md:py-32"
+      className={cn(
+        "mx-auto flex w-full max-w-7xl scroll-mt-24 flex-col items-center gap-12 px-6 pb-24 text-center md:pb-32",
+        !PRO_ENABLED && "pt-24 md:pt-32",
+      )}
     >
       <h2 className="max-w-2xl text-balance font-runde text-3xl font-bold tracking-tight sm:text-4xl">
         Rare UI is backed and supported by the finest
