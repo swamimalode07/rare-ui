@@ -541,6 +541,34 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "jigsaw",
+      "type": "registry:ui",
+      "title": "Jigsaw",
+      "description": "A jigsaw puzzle cut from any image, with a tray of pieces to drag into place.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "components/ui/jigsaw.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "mystery-tiles",
+      "type": "registry:ui",
+      "title": "Mystery Tiles",
+      "description": "A grid of glass question mark tiles that turn over to show a hidden prize.",
+      "dependencies": ["motion"],
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "components/ui/mystery-tiles.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

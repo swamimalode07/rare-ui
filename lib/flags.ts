@@ -16,6 +16,8 @@ export const COMPONENT_FLAGS: Record<string, boolean> = {
   "/components/waitlistenvelope": true,
   "/components/gloworb": true,
   "/components/scratchcard": true,
+  "/components/jigsaw": true,
+  "/components/mysterytiles": true,
 };
 
 export function isReleased(href: string) {

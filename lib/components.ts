@@ -3576,6 +3576,232 @@ export function Demo() {
   )
 }`,
   },
+  {
+    name: "Jigsaw",
+    href: "/components/jigsaw",
+    category: "display",
+    isNew: true,
+    registry: "jigsaw",
+    description:
+      "A jigsaw puzzle cut from any image, with a tray of pieces to drag into place.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/jigsaw.tsx`,
+    preview: "/componentdemos/jigsaw.mp4",
+    dependencies: [
+      {
+        name: "motion",
+        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
+      },
+    ],
+    interaction:
+      "The picture is shown whole for a moment, then breaks up and tumbles into the tray. Pick a piece up from the tray and it grows, straightens and swings from where you hold it. Let go near the right slot and it presses in flush, nudging the pieces beside it. In the wrong slot it sits askew, it is outlined in red, and it shakes and hops back to the tray. You can also tap a piece and then tap a slot. Once every piece is in, the seams fade from corner to corner and the picture is whole. On a keyboard, press Enter to pick a piece up, move it with the arrow keys, and press Enter again to place it.",
+    props: [
+      {
+        name: "image",
+        type: "string",
+        required: true,
+        description:
+          "URL of the picture to cut up. It is cropped to fill the board.",
+      },
+      {
+        name: "alt",
+        type: "string",
+        required: true,
+        description:
+          "Describes the picture to screen readers.",
+      },
+      {
+        name: "rows",
+        type: "number",
+        default: "3",
+        description:
+          "Number of rows.",
+      },
+      {
+        name: "cols",
+        type: "number",
+        default: "3",
+        description:
+          "Number of columns.",
+      },
+      {
+        name: "seed",
+        type: "number",
+        default: "1",
+        description:
+          "Decides the cut and the shuffle. Changing it, or the image, starts a new puzzle.",
+      },
+      {
+        name: "guide",
+        type: "boolean",
+        default: "true",
+        description:
+          "Prints the picture faintly on the board. Turn it off for a harder puzzle.",
+      },
+      {
+        name: "sound",
+        type: "boolean",
+        default: "false",
+        control: "sound",
+        description:
+          "Plays a click when a piece fits and a knock when it does not. The sounds are made in code, so there are no audio files.",
+      },
+      {
+        name: "defaultPlaced",
+        type: "number[]",
+        description:
+          "Pieces that start in place, counted from 0 at the top left. Use the same seed to restore a saved game.",
+      },
+      {
+        name: "onPlace",
+        type: "(placed: number[], total: number) => void",
+        description:
+          "Called each time a piece clicks in, with the numbers of all the placed pieces. Save them to restore the game later.",
+      },
+      {
+        name: "onComplete",
+        type: "() => void",
+        description:
+          "Called once when the last piece clicks in.",
+      },
+      {
+        name: "className",
+        type: "string",
+        description:
+          "Extra classes for the root, which is 400px wide by default.",
+      },
+    ],
+    usage: `"use client"
+
+import Jigsaw from "@/components/ui/jigsaw"
+
+export function Demo() {
+  return (
+    <Jigsaw
+      image="/photo.jpg"
+      alt="A lighthouse at dusk"
+      onComplete={() => console.log("solved")}
+    />
+  )
+}`,
+  },
+  {
+    name: "Mystery tiles",
+    href: "/components/mysterytiles",
+    category: "display",
+    isNew: true,
+    registry: "mystery-tiles",
+    description:
+      "A grid of glass question mark tiles that turn over to show a hidden prize.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/mystery-tiles.tsx`,
+    preview: "/componentdemos/mysterytiles.mp4",
+    dependencies: [
+      {
+        name: "motion",
+        icon: createElement(MotionIcon, { className: "h-4 w-4" }),
+      },
+    ],
+    interaction:
+      "Move over the tiles and they tilt toward you while light slides along the glass, the question marks and the dots behind. Click one and it lifts, turns over and shows the prize, nudging its neighbors as a wave runs through the dots. Once your picks are used up the other marks dim.",
+    props: [
+      {
+        name: "prizes",
+        type: "MysteryPrize[]",
+        required: true,
+        description:
+          "One tile each, with an id, a label and the content shown on the back. Pick real winners on your server, since the list is sent to the browser.",
+      },
+      {
+        name: "columns",
+        type: "number",
+        default: "3",
+        description:
+          "Number of columns.",
+      },
+      {
+        name: "picks",
+        type: "number",
+        default: "1",
+        description:
+          "How many tiles can be opened.",
+      },
+      {
+        name: "color",
+        type: "string",
+        default: '"#ec1f2b"',
+        options: ["#ec1f2b", "#f97316", "#16a34a", "#2563eb", "#9333ea"],
+        control: "swatch",
+        optionColors: {
+          "#ec1f2b": "#ec1f2b",
+          "#f97316": "#f97316",
+          "#16a34a": "#16a34a",
+          "#2563eb": "#2563eb",
+          "#9333ea": "#9333ea",
+        },
+        description:
+          "Any CSS color for the open tile, the glow and the cursor.",
+      },
+      {
+        name: "hint",
+        type: "string",
+        default: '"Pick one"',
+        description:
+          "Text beside the cursor over a closed tile.",
+      },
+      {
+        name: "cursor",
+        type: "boolean",
+        default: "true",
+        description:
+          "Shows the custom cursor for mouse users. Turn it off to keep the normal one.",
+      },
+      {
+        name: "value",
+        type: "string[]",
+        description:
+          "Controls which tiles are open, by id. Set it to an empty array to close them all.",
+      },
+      {
+        name: "defaultValue",
+        type: "string[]",
+        default: "[]",
+        description:
+          "Tiles open at first when uncontrolled.",
+      },
+      {
+        name: "onValueChange",
+        type: "(value: string[]) => void",
+        description:
+          "Called with every open id when a tile is opened.",
+      },
+      {
+        name: "onReveal",
+        type: "(prize: MysteryPrize) => void",
+        description:
+          "Called with the prize that was just opened.",
+      },
+      {
+        name: "className",
+        type: "string",
+        description:
+          "Extra classes for the root, which is 460px wide by default.",
+      },
+    ],
+    usage: `"use client"
+
+import MysteryTiles from "@/components/ui/mystery-tiles"
+
+const prizes = ["🏁", "🚀", "💎", "🎟️", "👑", "🍰", "💿", "⚡️", "☕️"].map(
+  (emoji, i) => ({
+    id: String(i),
+    label: \`Prize \${i + 1}\`,
+    content: <span className="text-5xl">{emoji}</span>,
+  }),
+)
+
+export function Demo() {
+  return <MysteryTiles prizes={prizes} onReveal={(prize) => console.log(prize.id)} />
+}`,
+  },
 ];
 
 export const components = allComponents.filter((c) => isReleased(c.href));
@@ -3621,7 +3847,12 @@ export function categoryItems(category: ComponentCategory): ComponentItem[] {
 }
 
 // pinned to the front of New releases, in this order
-const NEW_LEADS = ["/components/scratchcard", "/components/waitlistenvelope"];
+const NEW_LEADS = [
+  "/components/jigsaw",
+  "/components/mysterytiles",
+  "/components/scratchcard",
+  "/components/waitlistenvelope",
+];
 
 // gallery sections: New repeats its members so they still appear under their own category
 export const gallerySections: ComponentSection[] = [
