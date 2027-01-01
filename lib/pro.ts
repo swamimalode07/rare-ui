@@ -1199,6 +1199,94 @@ const PRO_ITEMS: (Pick<
             },
           ],
         },
+        {
+          name: "Pop Out",
+          registry: "pop-out",
+          category: "display",
+          description:
+            "A wrapper that lifts any element off the page as a 3D block on hover or focus.",
+          interaction:
+            "Hover a chip or tile and a raised copy lifts up and to the right, with edges joining it back to its spot. The spot it left stays tinted. Move away and it settles back, even mid-lift. Tabbing to it pops it too, and on touch it pops while pressed. In a group, only one item is raised at a time.",
+          props: [
+            {
+              name: "children",
+              type: "ReactNode",
+              description:
+                "What gets lifted. The raised copy is for looks only, so clicks on it go to the real element underneath.",
+            },
+            {
+              name: "className",
+              type: "string",
+              description:
+                "Styles the resting surface: background, padding, radius. The raised copy and its edges use the same radius.",
+            },
+            {
+              name: "color",
+              type: "string",
+              default: '"#FC4C01"',
+              control: "swatch",
+              options: ["#FC4C01", "#3B82F6", "#8B5CF6", "#10B981", "#F43F5E"],
+              optionColors: {
+                "#FC4C01": "#FC4C01",
+                "#3B82F6": "#3B82F6",
+                "#8B5CF6": "#8B5CF6",
+                "#10B981": "#10B981",
+                "#F43F5E": "#F43F5E",
+              },
+              description:
+                "The outline, edges and tint of the spot left behind.",
+            },
+            {
+              name: "depth",
+              type: "number",
+              default: "40",
+              description: "How far the copy lifts, in pixels.",
+            },
+            {
+              name: "angle",
+              type: "number",
+              default: "45",
+              description:
+                "The direction it lifts, in degrees. 45 is up and to the right, 135 is up and to the left.",
+            },
+            {
+              name: "trigger",
+              type: '"hover" | "focus" | "manual"',
+              default: '"hover"',
+              description:
+                'What pops it. "hover" covers the pointer, a touch press and keyboard focus. "focus" pops on any focus inside. "manual" only follows popped.',
+            },
+            {
+              name: "popped",
+              type: "boolean",
+              description:
+                "Controls whether it is raised. When set, it wins over the trigger and the group.",
+            },
+            {
+              name: "onPoppedChange",
+              type: "(popped: boolean) => void",
+              description:
+                "Called when it wants to pop or settle. In a group, called when it actually does.",
+            },
+            {
+              name: "value",
+              type: "string",
+              description:
+                "Names the item inside a PopOutGroup. Falls back to an automatic id.",
+            },
+            {
+              name: "PopOutGroup value",
+              type: "string | null",
+              description:
+                "The item that stays raised when nothing is hovered or focused.",
+            },
+            {
+              name: "PopOutGroup onActiveChange",
+              type: "(active: string | null) => void",
+              description: "Called with the raised item's value when it changes.",
+            },
+          ],
+        },
       ];
 
 export const proComponents: ComponentItem[] = PRO_ITEMS.map(
